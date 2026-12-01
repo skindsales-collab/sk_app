@@ -46,6 +46,8 @@ def write(user: str, *, customer: str, items: list[dict], deal: str | None = Non
 	owner for a quote file); else the person making it. Returns the saved draft."""
 	from sk_app.cabin_quote import _deal_to_quotation, _new_ref
 
+	if not revise and deal:  # SK 1-Dec (Swati, deal 00160): a new quote on a deal with a draft replaces that draft (one quote per deal)
+		revise = frappe.db.get_value("Quotation", {"crm_deal": deal, "docstatus": 0, "party_name": customer}, "name", order_by="creation desc")
 	old = frappe.get_doc("Quotation", revise) if revise else None
 	how = revision({"party_name": old.party_name, "docstatus": old.docstatus, "sk_quote_ref": old.get("sk_quote_ref"),
 		"sk_rev": old.get("sk_rev")} if old else None, customer)

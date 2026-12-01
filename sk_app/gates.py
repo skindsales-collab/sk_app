@@ -134,6 +134,10 @@ def status_missing(doctype: str, doc, status: str) -> list:
 	if step is None or step == "New":
 		return []
 	missing = record_missing(doctype, doc)
+	if step == "Quotation" and doctype == "CRM Deal":  # SK 1-Dec (deal 00160): the quote stage names the customer data still missing
+		from sk_app.erp_flow import customer_of
+
+		missing += [(k, w) for k, w in customer_missing(customer_of(doc.name), segment=True) if k != "customer"]
 	if step in ("Quotation", "Negotiations", "Won"):
 		missing += R.deal_step_needs(step, *erp_docs(deal_of(doctype, doc), doc.name if doctype == "CRM Lead" else None))
 	return missing

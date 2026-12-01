@@ -7439,7 +7439,16 @@
 				toast(t("saved"));
 				return go("dept_visits");
 			}
-			if (act === "status-locked") { toast(`🔒 ${t("g_locked")}: ${el.dataset.why}`, true); return; }
+			if (act === "status-locked") { // SK 1-Dec (deal 00160): a clear red block naming each missing item, with the way to fill it
+				const why = (el.dataset.why || "").split(" · ").filter(Boolean);
+				const card = document.getElementById("sk-custcard");
+				sheet(`<h3 class="sk-h sk-due">⛔ ${t("g_locked")}: ${esc(el.textContent.replace("🔒", "").trim())}</h3>
+					<p class="sk-note"><b>${t("qb_missing")}:</b><br>${why.map((w) => "• " + esc(w)).join("<br>")}</p>
+					${card ? `<button class="sk-btn go wide" data-act="go-custcard">🧾 ${t("qb_fill")}</button>` : ""}
+					<button class="sk-btn wide" data-act="close-sheet">${t("back")}</button>`);
+				return;
+			}
+			if (act === "go-custcard") { closeSheet(); const c = document.getElementById("sk-custcard"); if (c) c.scrollIntoView({ behavior: "smooth" }); return; }
 			if (act === "gate-save") {
 				const values = {};
 				(S.gateKeys || []).forEach((k) => { if (document.getElementById("g-" + k)) values[k] = val("g-" + k); });
