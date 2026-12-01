@@ -150,9 +150,51 @@ def order_of_deal(deal: str, customer: str | None = None) -> str | None:
 	by_po = [o for o in orders_by_po([deal, frappe.db.get_value("CRM Deal", deal, "lead")]) if o.docstatus == 1]
 	if by_po:
 		return sorted(by_po, key=lambda o: str(o.transaction_date), reverse=True)[0].name
-	if customer:
-		return frappe.db.get_value("Sales Order", {"customer": customer, "docstatus": 1}, "name", order_by="transaction_date desc")
+	# SK 1-Dec (Fix 16, CEO tile "Won deals waiting for a sales order" 62): the deal's customer, its customer link, then the same
+	# company by name (deals made before the customer was cleaned up point to an empty duplicate customer)
+	d = frappe.db.get_value("CRM Deal", deal, ["erpnext_customer", "organization"] + (["sk_customer"] if frappe.get_meta("CRM Deal").has_field("sk_customer") else []),
+		as_dict=True) or {}
+	custs = [c for c in (customer, d.get("erpnext_customer"), d.get("sk_customer")) if c]
+	for c in custs:
+		so = frappe.db.get_value("Sales Order", {"customer": c, "docstatus": 1}, "name", order_by="transaction_date desc")
+		if so:
+			return so
+	from sk_app.won_rules import norm as _norm
+
+	names = {_norm(n) for n in [d.get("organization")] + [frappe.db.get_value("Customer", c, "customer_name") for c in custs] if n}
+	names.discard("")
+	if names:
+		for so in frappe.get_all("Sales Order", filters={"docstatus": 1}, fields=["name", "customer", "customer_name"], order_by="transaction_date desc", limit=0):
+			if _norm(so.customer_name) in names or _norm(so.customer) in names:
+				return so.name
 	return None
+
+
+@frappe.whitelist()
+def waiting_for_order() -> list[dict]:
+	"""Won deals with no submitted Sales Order, by the shared matching (for the CEO dashboard tile and the night check)."""
+	return won_without_order()
+
+
+RELINK_1DEC = {  # SK 1-Dec Fix 16: deals pointing to an empty or missing duplicate customer -> the real customer with the orders
+	"CRM-DEAL-2026-00012": "Godrej Elaris", "CRM-DEAL-2026-00015": "Godrej Elaris",
+	"CRM-DEAL-2026-00044": "Indeva Ergomatic India Private Limited", "CRM-DEAL-2026-00116": "Rainbow Developers and Promoter Llp",
+}
+
+
+def relink(plan: dict | None = None) -> list[str]:
+	"""One-time: the deal's customer and its customer link move to the real customer. Nothing is disabled (SK decides)."""
+	done = []
+	for deal, cust in (plan or RELINK_1DEC).items():
+		if not (frappe.db.exists("CRM Deal", deal) and frappe.db.exists("Customer", cust)):
+			continue
+		vals = {"erpnext_customer": cust}
+		if frappe.get_meta("CRM Deal").has_field("sk_customer"):
+			vals["sk_customer"] = cust
+		frappe.db.set_value("CRM Deal", deal, vals, update_modified=False)
+		frappe.get_doc("CRM Deal", deal).add_comment("Comment", f"SK 1-Dec: customer set to {cust} (the customer with this deal's Sales Orders).")
+		done.append(deal)
+	return done
 
 
 def check_won(doc, method=None):

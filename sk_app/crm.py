@@ -114,6 +114,13 @@ def _erp_docs(deal: dict | None) -> dict:
 			fields=["name", "status", "grand_total", "transaction_date", "delivery_date", "docstatus"],
 			order_by="creation desc", limit_page_length=20)
 		out["sales_orders"] = [{**o, "pdf": _pdf("Sales Order", o.name)} for o in orders]
+	if not out["sales_orders"] and frappe.has_permission("Sales Order", "read"):  # SK 1-Dec Fix 16: same matching as the night check
+		from sk_app.won_deals import order_of_deal
+
+		so = order_of_deal(deal["name"], customer)
+		if so:
+			o = frappe.db.get_value("Sales Order", so, ["name", "status", "grand_total", "transaction_date", "delivery_date", "docstatus"], as_dict=True)
+			out["sales_orders"] = [{**o, "pdf": _pdf("Sales Order", so)}]
 	return out
 
 def _quote_pending(deal: dict | None) -> dict | None:
