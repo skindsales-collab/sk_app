@@ -11,7 +11,6 @@ from frappe import _
 from frappe.utils import cint, flt, getdate, nowdate
 
 from sk_app import logins
-from sk_app.core.switch import use_new
 
 
 STORE = "Stores"

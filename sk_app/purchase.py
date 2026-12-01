@@ -9,7 +9,6 @@ from frappe.utils import add_days, flt, fmt_money, getdate, nowdate
 
 from sk_app.store import _company, _todo, _users_with_function, attach, material_pos, draft_reason, need, try_submit, uom
 from sk_app.store_screens import material_requests
-from sk_app.core.switch import use_new
 
 
 PURCHASE = "Purchase"

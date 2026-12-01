@@ -47,10 +47,9 @@ def write(po, user: str, *, is_ceo: bool, ceos: list[str], limit: float, link_re
 
 def on_validate(doc, method=None):
 	"""Every Purchase Order on the New path of Purchase: supplier, date, lines with qty and rate, approved requisition."""
-	from sk_app.core.switch import use_new
 	from sk_app.requisition import _is_ceo
 
-	if doc.docstatus == 1 or not use_new("Purchase", doc.owner or frappe.session.user):
+	if doc.docstatus == 1:
 		return
 	user = doc.owner or frappe.session.user
 	found = problems(_rows(doc), doc.supplier, doc.schedule_date, _is_ceo(user), bool(doc.get("sk_sales_order")))
@@ -70,7 +69,6 @@ def on_validate(doc, method=None):
 # ---------- Plan A (SK 9-Nov): moved here unchanged from purchase.py ----------
 from frappe import _
 from frappe.utils import add_days, flt, fmt_money, getdate, nowdate
-from sk_app.core.switch import use_new
 from sk_app.purchase import PURCHASE, po_limit
 from sk_app.purchase_screens import _has_gstin, _supplier_row
 from sk_app.store import _company, _todo, _users_with_function, attach, draft_reason, need, try_submit, uom
@@ -147,30 +145,11 @@ def make_po(user: str, supplier_quotation: str, schedule_date=None, terms=None) 
 def place_po(po, user: str) -> dict:
 	from sk_app import requisition
 
-	if use_new("Purchase", user):  # rebuild: the one Purchase Order writer (linear flow map, Flow 3)
-		from sk_app.writers import purchase_order as pw
+	from sk_app.writers import purchase_order as pw
 
-		return pw.write(po, user, is_ceo=requisition._is_ceo(user), ceos=requisition._ceos(), limit=po_limit(),
-			link_requests=req_w.link_requests, approved_value=req_w.approved_value, todo=_todo, try_submit=try_submit,
-			draft_reason=draft_reason)
-	req_w.link_requests(po)
-	if any(not r.material_request for r in po.items) and not requisition._is_ceo(user):
-		frappe.throw(_("No CEO-approved purchase requisition for: {0}. Raise a requisition first.").format(
-			", ".join(sorted({r.item_code for r in po.items if not r.material_request}))))
-	po.flags.ignore_permissions = True
-	po.insert()
-	po.calculate_taxes_and_totals()
-	why = req_w.needs_ceo(po)
-	if why and not requisition._is_ceo(user):  # the CEO's own PO needs no second approval
-		po.db_set("sk_needs_ceo", 1)
-		po.add_comment("Comment", _("Waits for CEO: {0}").format(why))
-		for a in requisition._ceos():
-			if a != user:
-				_todo(a, "Purchase Order", po.name, _("Approve PO {0}: {1} for {2} ({3})").format(po.name, po.supplier_name,
-					fmt_money(po.grand_total, currency=po.currency), why))
-		return {"name": po.name, "posted": False, "needs_approval": True, "grand_total": po.grand_total, "why": why}
-	posted = try_submit(po)
-	return {"name": po.name, "posted": posted, "reason": draft_reason(), "needs_approval": False, "grand_total": po.grand_total}
+	return pw.write(po, user, is_ceo=requisition._is_ceo(user), ceos=requisition._ceos(), limit=po_limit(),
+		link_requests=req_w.link_requests, approved_value=req_w.approved_value, todo=_todo, try_submit=try_submit,
+		draft_reason=draft_reason)
 
 def decide(user: str, purchase_order: str, approve: bool, reason=None) -> dict:
 	need(user, "Management")

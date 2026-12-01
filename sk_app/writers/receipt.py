@@ -37,10 +37,9 @@ def write(user: str, purchase_order: str, got: dict, *, challan_photo=None, good
 
 def on_validate(doc, method=None):
 	"""Every Purchase Receipt on the New path of Store: quantity on every line, against a PO, challan number."""
-	from sk_app.core.switch import use_new
 	from sk_app.requisition import _is_ceo
 
-	if doc.docstatus == 1 or not use_new("Store", doc.owner or frappe.session.user):
+	if doc.docstatus == 1:
 		return
 	rows = [{"item_code": r.item_code, "qty": flt(r.qty), "purchase_order": r.purchase_order} for r in doc.get("items") or []]
 	found = problems(rows, bool(doc.is_return), _is_ceo(doc.owner or frappe.session.user), doc.get("supplier_delivery_note"))
@@ -50,7 +49,6 @@ def on_validate(doc, method=None):
 # ---------- Plan A (SK 9-Nov): moved here unchanged from store.py ----------
 from frappe import _
 from frappe.utils import flt, nowdate
-from sk_app.core.switch import use_new
 from sk_app.store import STORE, attach, insert_for, need, submit_for
 import frappe
 
@@ -61,7 +59,7 @@ def receive(user: str, purchase_order: str | None, items: list[dict], challan_ph
 	Material without a PO is not received here: it goes through an urgent requisition first (SK 27-Oct)."""
 	need(user, STORE, "Accounts")  # SK 2-Nov: Accounts receives material like Store
 	qty = {i.get("po_detail") or i.get("item_code"): flt(i.get("qty")) for i in items or []}
-	if purchase_order and use_new("Store", user):  # rebuild: the one Purchase Receipt writer (linear flow map, Flow 4)
+	if purchase_order:  # the one Purchase Receipt writer (linear flow map, Flow 4)
 		from sk_app.writers import receipt as rw
 
 		return rw.write(user, purchase_order, qty, challan_photo=challan_photo, goods_photo=goods_photo, note=note, reason=reason,

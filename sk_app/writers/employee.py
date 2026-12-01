@@ -11,11 +11,6 @@ from sk_app.writers.employee_rules import joiner_warnings
 MODULE = "HR"
 
 
-def _use_new(user=None) -> bool:
-	from sk_app.core.switch import use_new
-
-	return use_new(MODULE, user if user is not None else frappe.session.user)
-
 
 def _photos(name: str) -> int:
 	return frappe.db.count("File", {"attached_to_doctype": "Employee", "attached_to_name": name}) if name else 0
@@ -23,7 +18,7 @@ def _photos(name: str) -> int:
 
 def on_validate(doc, method=None):
 	"""Every active Employee saved on the New path (app, ERPNext, SK Hub): mobile, papers, joining date (Warn only)."""
-	if doc.status != "Active" or doc.is_new() or not _use_new(doc.owner):
+	if doc.status != "Active" or doc.is_new():
 		return
 	report(MODULE, doc, joiner_warnings(doc.cell_number, _photos(doc.name), doc.date_of_joining), title=_("Employee data missing"))
 
@@ -34,8 +29,6 @@ def after_joiner(user: str, name: str) -> dict | None:
 	from sk_app.logins import make_login
 	from sk_app.writers.app_user_rules import missing_logins
 
-	if not _use_new(user):
-		return None
 	doc = frappe.get_doc("Employee", name)
 	report(MODULE, doc, joiner_warnings(doc.cell_number, _photos(name), doc.date_of_joining), title=_("Employee data missing"))
 	logins = set(frappe.get_all("SK App User", filters={"enabled": 1}, pluck="user"))

@@ -27,9 +27,8 @@ def candidates(ledger: str, payment_type: str, amount: float, posting_date) -> l
 
 def on_submit(doc, method=None):
 	"""Payment Entry on_submit: reconcile with its bank line when that line is already in ERPNext."""
-	from sk_app.core.switch import use_new
 
-	if doc.payment_type not in ("Pay", "Receive") or not use_new("Finance", doc.owner or frappe.session.user):
+	if doc.payment_type not in ("Pay", "Receive"):
 		return
 	ledger = doc.paid_from if doc.payment_type == "Pay" else doc.paid_to
 	if frappe.get_cached_value("Account", ledger, "account_type") != "Bank":

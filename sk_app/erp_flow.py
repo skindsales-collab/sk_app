@@ -14,7 +14,6 @@ from frappe import _
 from frappe.utils import add_days, flt, getdate, nowdate
 
 from sk_app import crm, store
-from sk_app.core.switch import use_new
 
 
 def _deal(name: str) -> dict:

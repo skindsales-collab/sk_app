@@ -215,9 +215,8 @@ def _approve_rows(pi, pos, receipts, user, note):
 def before_submit(doc, method=None):
 	"""Every Purchase Invoice for a service PO (from the app, ERPNext or SK Hub), New path of Purchase: posted only after
 	the Non-Cabin owner approved the work (service GRN on every line)."""
-	from sk_app.core.switch import use_new
 
-	if not doc.get(ORDER_FIELD) or doc.flags.sk_bill_ok or not use_new("Purchase", doc.owner or frappe.session.user):
+	if not doc.get(ORDER_FIELD) or doc.flags.sk_bill_ok:
 		return
 	report("Purchase", doc, submit_problems([{"purchase_receipt": r.get("purchase_receipt")} for r in doc.items]),
 		title=_("Service bill not approved"))

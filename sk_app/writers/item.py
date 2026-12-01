@@ -42,10 +42,7 @@ def get_or_make(code: str, name: str, *, group: str | None = None, group_like: s
 
 def on_validate(doc, method=None):
 	"""Every Item, from the app, ERPNext or SK Hub, on the New path of Store: name, group, unit, HSN, no same-name item."""
-	from sk_app.core.switch import use_new
 
-	if not use_new("Store", doc.owner or frappe.session.user):
-		return
 	others = frappe.get_all("Item", filters={"disabled": 0, "name": ["!=", doc.name or ""]}, fields=["item_code", "item_name"],
 		limit_page_length=5000, as_list=True)
 	hsn = doc.get("gst_hsn_code") if doc.meta.has_field("gst_hsn_code") else "n/a"
@@ -55,7 +52,6 @@ def on_validate(doc, method=None):
 
 # ---------- Plan A (SK 9-Nov): moved here unchanged from store.py ----------
 from frappe import _
-from sk_app.core.switch import use_new
 from sk_app.store import STORE, _todo, _users_with_function, attach, need, uom
 import frappe
 
@@ -76,26 +72,10 @@ def new_item(user: str, item_name: str, item_group: str | None = None, uom: str 
 		frappe.throw(_("Please give the name, group and unit"))
 	if frappe.db.exists("Item", {"item_name": item_name}):
 		frappe.throw(_("{0} is already in the item list").format(item_name))
-	if use_new("Store", user):  # rebuild: the one Item writer
-		from sk_app.writers.item import get_or_make
+	from sk_app.writers.item import get_or_make
 
-		item = frappe.get_doc("Item", get_or_make(item_name, item_name, group=item_group, uom=uom, stock=True, disabled=True,
-			description=_("Made from SK App, waiting for approval"), warehouse=warehouse, extra={"image": photo} if photo else None))
-	else:
-		item = frappe.new_doc("Item")
-		item.item_name = item_name
-		item.item_code = item_name
-		item.item_group = item_group
-		item.stock_uom = uom
-		item.is_stock_item = 1
-		item.disabled = 1
-		item.description = _("Made from SK App, waiting for approval")
-		if warehouse:
-			item.append("item_defaults", {"company": frappe.db.get_value("Warehouse", warehouse, "company"), "default_warehouse": warehouse})
-		if photo:
-			item.image = photo
-		item.flags.ignore_permissions = True
-		item.insert()
+	item = frappe.get_doc("Item", get_or_make(item_name, item_name, group=item_group, uom=uom, stock=True, disabled=True,
+		description=_("Made from SK App, waiting for approval"), warehouse=warehouse, extra={"image": photo} if photo else None))
 	attach(photo, "Item", item.name, user)
 	for who in _users_with_function("IT / ERP") + _users_with_function("Management")[:1]:
 		if who != user:

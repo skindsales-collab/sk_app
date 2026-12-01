@@ -86,9 +86,8 @@ def write(user: str, *, customer: str, items: list[dict], deal: str | None = Non
 
 def on_validate(doc, method=None):
 	"""Every Quotation, from the app, ERPNext or SK Hub (SK 4-Nov), on the New path of Sales: customer, deal link, items."""
-	from sk_app.core.switch import use_new
 
-	if doc.docstatus == 1 or doc.quotation_to != "Customer" or not use_new("Sales", doc.owner or frappe.session.user):
+	if doc.docstatus == 1 or doc.quotation_to != "Customer":
 		return
 	items = [{"item_code": r.item_code, "qty": r.qty, "rate": r.rate} for r in doc.get("items") or []]
 	report("Sales", doc, problems(doc.party_name, doc.get("crm_deal"), items), title=_("Quotation data missing"))
@@ -98,7 +97,6 @@ def on_validate(doc, method=None):
 from frappe import _
 from frappe.utils import add_days, flt, nowdate
 from sk_app import crm, store
-from sk_app.core.switch import use_new
 from sk_app.erp_flow import _rate, gst_terms
 from sk_app.writers.customer import make_customer, refresh_party
 import frappe
@@ -135,23 +133,11 @@ def make_quotation(user: str, deal: str | None, items: list[dict], valid_days: i
 		rows.append(row)
 	if not rows:
 		frappe.throw(_("Please add at least one item"))
-	if use_new("Sales", user):  # rebuild: the one Quotation writer (linear flow map, Flow 1 step 6)
-		from sk_app.writers import quotation as qw
+	from sk_app.writers import quotation as qw
 
-		if not frappe.has_permission("Quotation", "create"):
-			frappe.throw(_("You may not make quotations"), frappe.PermissionError)
-		doc = qw.write(user, customer=customer, items=rows, deal=deal, terms=note, valid_days=int(valid_days or 15))
-		return {"name": doc.name, "grand_total": doc.grand_total, "pdf": crm._pdf("Quotation", doc.name), **submit_quotation(user, doc.name, quiet=True)}
-	doc = frappe.get_doc({"doctype": "Quotation", "quotation_to": "Customer", "party_name": customer, "transaction_date": nowdate(),
-		"valid_till": add_days(nowdate(), int(valid_days or 15)), "items": rows})
-	if doc.meta.has_field("crm_deal"):
-		doc.crm_deal = deal
-	doc.terms = gst_terms(note)
 	if not frappe.has_permission("Quotation", "create"):
 		frappe.throw(_("You may not make quotations"), frappe.PermissionError)
-	# ERPNext fills the GST tax accounts while saving and refuses Sales, who may not read accounts (SK 29-Oct, Aditya:
-	# "User don't have permissions to select/read this account"); made by the system, kept in the person's name
-	store.insert_for(doc, user)
+	doc = qw.write(user, customer=customer, items=rows, deal=deal, terms=note, valid_days=int(valid_days or 15))
 	return {"name": doc.name, "grand_total": doc.grand_total, "pdf": crm._pdf("Quotation", doc.name), **submit_quotation(user, doc.name, quiet=True)}
 
 def submit_quotation(user: str, quotation: str, quiet: bool = False) -> dict:

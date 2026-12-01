@@ -30,11 +30,8 @@ def write(user: str, against_doctype: str, against_name: str, amount, mode=None,
 def on_validate(doc, method=None):
 	"""Every Payment Entry, from the app, ERPNext or SK Hub (SK 4-Nov), on the New path of Finance: linked back to what
 	it pays, amount not above what is due, a bank payment with its UTR."""
-	from sk_app.core.switch import use_new
 
 	if doc.docstatus == 1 or doc.payment_type not in ("Receive", "Pay") or doc.party_type not in ("Customer", "Supplier"):
-		return
-	if not use_new("Finance", doc.owner or frappe.session.user):
 		return
 	refs = [r for r in doc.get("references") or [] if direction(r.reference_doctype)]
 	ref = refs[0] if refs else None
@@ -48,7 +45,6 @@ def on_validate(doc, method=None):
 # ---------- Plan A (SK 9-Nov): moved here unchanged from finance.py ----------
 from frappe import _
 from frappe.utils import flt, getdate
-from sk_app.core.switch import use_new
 from sk_app.finance import ACCOUNTS, APPROVED, MANAGEMENT, PROMISE_DATE, PROMISE_NOTE, _approved, _fill_payment, _functions, _money
 from sk_app.purchase import po_limit
 from sk_app.store import _todo, _users_with_function, attach, draft_reason, need, try_submit
@@ -81,19 +77,10 @@ def receive_payment(user: str, reference_doctype: str, reference_name: str, amou
 	amount = flt(amount)
 	if amount <= 0:
 		frappe.throw(_("Please give the amount received"))
-	if use_new("Finance", user):  # rebuild: the one Payment Entry writer (linear flow map, Flow 6)
-		from sk_app.writers import payment as pw
+	from sk_app.writers import payment as pw
 
-		pe, posted = pw.write(user, reference_doctype, reference_name, amount, mode, reference_no, reference_date, photo,
-			fill=_fill_payment, attach=attach, try_submit=try_submit)
-	else:
-		from erpnext.accounts.doctype.payment_entry.payment_entry import get_payment_entry
-
-		pe = get_payment_entry(reference_doctype, reference_name, party_amount=amount)
-		_fill_payment(pe, mode, reference_no, reference_date)
-		pe.insert()
-		attach(photo, "Payment Entry", pe.name, user)
-		posted = try_submit(pe)
+	pe, posted = pw.write(user, reference_doctype, reference_name, amount, mode, reference_no, reference_date, photo,
+		fill=_fill_payment, attach=attach, try_submit=try_submit)
 	reason = draft_reason()
 	# the salesperson of the order hears that the money came (F06 link Finance -> Sales)
 	owner = frappe.db.get_value(reference_doctype, reference_name, "owner")
@@ -125,18 +112,9 @@ def pay(user: str, purchase_invoice: str, amount=None, mode=None, reference_no=N
 	is_boss = MANAGEMENT in _functions(user)
 	if amount > po_limit() and not is_boss and not _approved(pi.name):
 		frappe.throw(_("Above {0}: waiting for SK's OK").format(_money(po_limit())))
-	if use_new("Finance", user):  # rebuild: the one Payment Entry writer (linear flow map, Flow 6)
-		from sk_app.writers import payment as pw
+	from sk_app.writers import payment as pw
 
-		pe, posted = pw.write(user, "Purchase Invoice", pi.name, amount, mode, reference_no, reference_date, photo,
-			fill=_fill_payment, attach=attach, try_submit=try_submit)
-	else:
-		from erpnext.accounts.doctype.payment_entry.payment_entry import get_payment_entry
-
-		pe = get_payment_entry("Purchase Invoice", pi.name, party_amount=amount)
-		_fill_payment(pe, mode, reference_no, reference_date)
-		pe.insert()
-		attach(photo, "Payment Entry", pe.name, user)
-		posted = try_submit(pe)
+	pe, posted = pw.write(user, "Purchase Invoice", pi.name, amount, mode, reference_no, reference_date, photo,
+		fill=_fill_payment, attach=attach, try_submit=try_submit)
 	frappe.db.set_value("ToDo", {"reference_type": "Purchase Invoice", "reference_name": pi.name, "status": "Open"}, "status", "Closed")
 	return {"name": pe.name, "posted": posted, "reason": draft_reason()}

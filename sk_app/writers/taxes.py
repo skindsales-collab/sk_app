@@ -43,9 +43,8 @@ def fill(doc) -> str | None:
 
 def on_validate(doc, method=None):
 	"""Every Sales Order / Sales Invoice on the New path of Sales, from the app, ERPNext or SK Hub."""
-	from sk_app.core.switch import use_new
 
-	if doc.docstatus != 0 or frappe.flags.in_import or not use_new("Sales", doc.owner or frappe.session.user):
+	if doc.docstatus != 0 or frappe.flags.in_import:
 		return
 	if not needs_fill(doc.doctype, len(doc.get("taxes") or []), doc.get("taxes_and_charges"), doc.net_total):
 		return

@@ -12,7 +12,6 @@ from frappe.utils import add_days, cint, date_diff, flt, fmt_money, get_first_da
 
 from sk_app.purchase import po_limit
 from sk_app.store import _company, _todo, _users_with_function, attach, material_pos, draft_reason, need, try_submit
-from sk_app.core.switch import use_new
 from sk_app.store import _company, need
 
 

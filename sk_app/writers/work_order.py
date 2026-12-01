@@ -17,11 +17,6 @@ from sk_app.writers.work_order_rules import OPEN_WO, all_done, card_problems, fi
 MODULE = "Production"
 
 
-def _use_new(user=None) -> bool:
-	from sk_app.core.switch import use_new
-
-	return use_new(MODULE, user or frappe.session.user)
-
 
 def _non_cabin(sales_order) -> bool:
 	from sk_app.production_screens import non_cabin_orders
@@ -63,7 +58,7 @@ def make(user: str, sales_order: str, so_item: str) -> dict:
 
 def on_validate(doc, method=None):
 	"""Every Work Order on the New path of Production: item, BOM, order / project, quantity, delivery date, cabin only."""
-	if doc.docstatus == 2 or not _use_new(doc.owner):
+	if doc.docstatus == 2:
 		return
 	found = wo_problems(doc.production_item, doc.bom_no, doc.qty, doc.sales_order, doc.get("project"), doc.expected_delivery_date,
 		_non_cabin(doc.sales_order))
@@ -78,7 +73,7 @@ def _photos(job_card: str) -> int:
 
 def card_validate(doc, method=None):
 	"""Every Job Card on the New path: work order, stage, workstation; a done stage carries a photo."""
-	if doc.docstatus == 2 or not _use_new(doc.owner):
+	if doc.docstatus == 2:
 		return
 	report(MODULE, doc, card_problems(doc.work_order, doc.operation, doc.workstation, doc.status, _photos(doc.name)), title=_("Stage data missing"))
 
@@ -115,7 +110,7 @@ def finish(user: str, work_order: str, *, tell=True) -> dict:
 
 def on_card_submit(doc, method=None):
 	"""A posted stage card: when it was the last open stage of its work order, the cabin goes to finished stock."""
-	if not doc.work_order or not _use_new(doc.owner):
+	if not doc.work_order:
 		return
 	if all_done(_cards(doc.work_order)):
 		try:

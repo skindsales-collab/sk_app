@@ -18,11 +18,6 @@ MODULE = "HR"
 TAG = "[Missed punch]"
 
 
-def _use_new(user=None) -> bool:
-	from sk_app.core.switch import use_new
-
-	return use_new(MODULE, user if user is not None else frappe.session.user)
-
 
 def make(e, day, ins: datetime, outs: datetime | None, cfg) -> tuple[str, bool]:
 	"""(name, made_now): one posted Attendance for the day; an existing one (leave, HR fix) is never changed."""
@@ -46,8 +41,6 @@ def daily(day=None) -> dict:
 	night the Optick file is not in yet). Only when HR is New for everyone (a pilot list does not run the job)."""
 	from sk_app import hr
 
-	if not _use_new(""):
-		return {"skipped": "HR is on the Old path"}
 	day = getdate(day or add_days(nowdate(), -1))
 	cfg = hr._settings()
 	emps = [e for e in hr._employees() if not e.date_of_joining or getdate(e.date_of_joining) <= day]
@@ -106,7 +99,7 @@ def problems(doc) -> list:
 
 def on_validate(doc, method=None):
 	"""Every Attendance on the New path of HR (app, ERPNext, SK Hub)."""
-	if doc.docstatus == 2 or doc.flags.get("sk_from_punch") or doc.flags.get("sk_hr_fix") or not _use_new(doc.owner):
+	if doc.docstatus == 2 or doc.flags.get("sk_from_punch") or doc.flags.get("sk_hr_fix"):
 		return
 	report(MODULE, doc, problems(doc), title=_("Attendance check"))
 

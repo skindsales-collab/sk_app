@@ -36,9 +36,8 @@ def write(user: str, expense_account: str, money_account: str, amount, *, cost_c
 
 def on_validate(doc, method=None):
 	"""Every Journal Entry on the New path of Finance: says what it is for, balances, a bank entry has its reference."""
-	from sk_app.core.switch import use_new
 
-	if doc.docstatus == 1 or not use_new("Finance", doc.owner or frappe.session.user):
+	if doc.docstatus == 1:
 		return
 	accounts = [a.account for a in doc.get("accounts") or [] if a.account]
 	has_bank = any(frappe.get_cached_value("Account", a, "account_type") == "Bank" for a in accounts)
@@ -49,7 +48,6 @@ def on_validate(doc, method=None):
 # ---------- Plan A (SK 9-Nov): moved here unchanged from finance.py ----------
 from frappe import _
 from frappe.utils import flt, nowdate
-from sk_app.core.switch import use_new
 from sk_app.finance import ACCOUNTS, cash_account
 from sk_app.store import _company, attach, draft_reason, need, try_submit
 import frappe
@@ -63,24 +61,8 @@ def petty_cash(user: str, expense_account: str, amount, cash_account: str, cost_
 		frappe.throw(_("Please give the amount"))
 	if not (narration or "").strip():
 		frappe.throw(_("Please say what the money was spent on"))
-	if use_new("Finance", user):  # rebuild: the one Journal Entry writer (linear flow map, Flow 6)
-		from sk_app.writers import journal as jw
+	from sk_app.writers import journal as jw
 
-		je, posted = jw.write(user, expense_account, cash_account, amount, cost_center=cost_center, narration=narration, photo=photo,
-			attach=attach, try_submit=try_submit)
-		return {"name": je.name, "posted": posted, "reason": draft_reason()}
-	je = frappe.new_doc("Journal Entry")
-	je.voucher_type = "Cash Entry" if frappe.db.get_value("Account", cash_account, "account_type") == "Cash" else "Bank Entry"
-	je.company = _company()
-	je.posting_date = nowdate()
-	je.user_remark = narration
-	if je.voucher_type == "Bank Entry":
-		# one reference per voucher (the same text on every voucher of a day looked like a double)
-		je.cheque_no, je.cheque_date = _("SK App {0}").format(frappe.generate_hash(length=8).upper()), nowdate()
-	je.append("accounts", {"account": expense_account, "debit_in_account_currency": amount, "cost_center": cost_center})
-	je.append("accounts", {"account": cash_account, "credit_in_account_currency": amount, "cost_center": cost_center})
-	je.flags.ignore_permissions = True
-	je.insert()
-	attach(photo, "Journal Entry", je.name, user)
-	posted = try_submit(je)
+	je, posted = jw.write(user, expense_account, cash_account, amount, cost_center=cost_center, narration=narration, photo=photo,
+		attach=attach, try_submit=try_submit)
 	return {"name": je.name, "posted": posted, "reason": draft_reason()}

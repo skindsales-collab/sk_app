@@ -49,10 +49,7 @@ def _reconcile(pe, rows: list[dict]) -> bool:
 
 def link_unallocated(limit: int = 200) -> dict:
 	"""Nightly (New path of Finance): every submitted payment with unallocated money → its bill(s), else to Accounts."""
-	from sk_app.core.switch import use_new
 
-	if not use_new("Finance"):
-		return {"skipped": "Finance on Old path"}
 	out = {"linked": 0, "open": []}
 	for row in frappe.get_all("Payment Entry", filters={"docstatus": 1, "unallocated_amount": [">", 0.5], "party_type": ["in", list(INVOICE)]},
 			fields=["name", "party_type", "party", "unallocated_amount", "remarks", "reference_no", "company"], order_by="posting_date asc", limit=limit):
@@ -92,11 +89,8 @@ def _tell_accounts(items: list[dict]):
 
 def pull_advances(doc, method=None):
 	"""Sales / Purchase Invoice validate (New path of Finance): the party's unallocated payments become this bill's advances."""
-	from sk_app.core.switch import use_new
 
 	if doc.docstatus != 0 or frappe.flags.in_import or doc.get("is_return") or doc.get("advances"):
-		return
-	if not use_new("Finance", doc.owner or frappe.session.user):
 		return
 	party_type = "Customer" if doc.doctype == "Sales Invoice" else "Supplier"
 	party = doc.get(PARTY_FIELD[party_type])

@@ -16,11 +16,6 @@ HR_OK = "[HR approved]"
 BUILD_FROM_JOINING = True  # waits for SK's answer (decision card 7-Nov)
 
 
-def _use_new(user=None) -> bool:
-	from sk_app.core.switch import use_new
-
-	return use_new(MODULE, user if user is not None else frappe.session.user)
-
 
 def approver(user: str) -> str | None:
 	"""First the HR person (not the one applying), else the CEO. No names in code: from the SK App User functions."""
@@ -58,7 +53,7 @@ def problems(doc) -> list:
 
 
 def on_validate(doc, method=None):
-	if doc.docstatus != 0 or doc.status not in ("Open", "Approved") or not _use_new(doc.owner):
+	if doc.docstatus != 0 or doc.status not in ("Open", "Approved"):
 		return
 	report(MODULE, doc, problems(doc), title=_("Leave check"))
 
@@ -67,7 +62,7 @@ def ensure_allocation(doc, method=None):
 	"""before_validate (New path): ERPNext needs a Leave Allocation before any paid leave, and the live site has none
 	(Mac test 9-Nov). The allocation is the earned leave of SK's rule (1 per 20 days worked), made or topped up here,
 	so nobody allocates by hand and the ERPNext check and SK's rule agree."""
-	if doc.docstatus != 0 or not _use_new(doc.owner) or not _paid(doc.leave_type):
+	if doc.docstatus != 0 or not _paid(doc.leave_type):
 		return
 	from sk_app.core.dates import fy_start
 	from sk_app.writers.leave_rules import earned
@@ -127,7 +122,7 @@ def check_holidays() -> list:
 	from sk_app.core.dates import fy_start
 	from sk_app.store import _company
 
-	if not _use_new("") or not frappe.db.exists("DocType", "Holiday List"):
+	if not frappe.db.exists("DocType", "Holiday List"):
 		return []
 	start = fy_start(getdate(nowdate()))
 	hl = frappe.get_cached_value("Company", _company(), "default_holiday_list")
@@ -157,7 +152,7 @@ def apply_leave(user: str, leave_type: str, from_date, to_date=None, half_day=0,
 
 	emp = _my_employee(user)
 	# rebuild Flow 6 (New path of HR): HR approves first, then the CEO (SK 7-Nov)
-	approver = leave.approver(user) if leave._use_new(user) else _approver(emp, user, "leave_approver")
+	approver = leave.approver(user)
 	doc = frappe.get_doc({"doctype": "Leave Application", "employee": emp.name, "leave_type": leave_type, "from_date": getdate(from_date),
 		"to_date": getdate(to_date or from_date), "half_day": cint(half_day), "half_day_date": getdate(from_date) if cint(half_day) else None,
 		"description": (reason or "").strip()[:500], "leave_approver": approver, "status": "Open", "company": emp.company,
@@ -185,15 +180,9 @@ def decide_leave(user: str, name: str, ok, note: str | None = None) -> dict:
 		frappe.throw(_("Already decided"))
 	from sk_app.writers import leave
 
-	if leave._use_new(user):
-		got = leave.decide(user, doc, ok, note)
-		if got["status"] == "Waiting CEO":
-			return got
-	else:
-		doc.status = "Approved" if cint(ok) else "Rejected"
-		doc.flags.ignore_permissions = True
-		doc.save()
-		doc.submit()
+	got = leave.decide(user, doc, ok, note)
+	if got["status"] == "Waiting CEO":
+		return got
 	if note:
 		doc.add_comment("Comment", note.strip()[:300])
 	_close_todos("Leave Application", name)

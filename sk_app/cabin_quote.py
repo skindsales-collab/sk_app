@@ -21,7 +21,6 @@ from sk_app.writers import lead as lead_w
 from frappe import _
 from frappe.utils import add_days, cint, flt, formatdate, getdate, nowdate
 from sk_app.core.people import is_ceo as _shared_is_ceo
-from sk_app.core.switch import use_new  # one CEO check for every screen (rebuild Phase 0)
 
 RATE_CARD = "SK Cabin Rate Card"
 PRINT_FORMAT = "SK Cabin Quotation"
@@ -345,49 +344,14 @@ def make(user: str, req: dict, deal=None, lead=None, customer=None, discount_pct
 	if calc and not why:
 		QL.set_cabin_rate(rows, main, calc["corrected_rate"])
 	need_ok = disc > allowed or bool(why)
-	if use_new("Sales", user):  # rebuild: the one Quotation writer (linear flow map, Flow 1 step 6)
-		from sk_app.writers import quotation as qw
+	from sk_app.writers import quotation as qw  # the one Quotation writer (linear flow map, Flow 1 step 6)
 
-		doc = qw.write(user, customer=customer, items=rows, deal=deal, kind="CAB", terms=_terms(rc),
-			valid_days=cint(rc["terms"].get("validity_days")) or 15, revise=revise, contact=contact, extra={
-				"sk_rate_card": rc["version"], "sk_cabin_request": json.dumps(req), "sk_discount_pct": disc,
-				"additional_discount_percentage": 0 if need_ok else disc, "apply_discount_on": "Net Total", "sk_corrected_amount": corrected or 0,
-				"sk_discount_status": "Requested" if need_ok else ("Approved" if disc else "")})
-		_after_make(user, doc, req, p, rc, calc, why, disc, need_ok)
-		return {"name": doc.name, "ref": doc.sk_quote_ref, "rev": doc.sk_rev, "net_total": doc.net_total, "grand_total": doc.grand_total,
-			"discount_waiting": need_ok, "pdf": _pdf(doc.name), "rate_card": rc["version"], "corrected": calc}
-	if old and old.docstatus == 0:
-		doc = old
-		doc.set("items", [])
-		doc.sk_rev = cint(old.sk_rev) + 1
-	else:
-		doc = frappe.new_doc("Quotation")
-		doc.update({"quotation_to": "Customer", "party_name": customer})
-		doc.sk_quote_ref = old.sk_quote_ref if old else _new_ref(customer)
-		doc.sk_rev = cint(old.sk_rev) + 1 if old else 0
-	for r in rows:
-		doc.append("items", r)
-	doc.transaction_date = nowdate()
-	doc.valid_till = add_days(nowdate(), cint(rc["terms"].get("validity_days")) or 15)
-	doc.ignore_pricing_rule = 1
-	doc.sk_rate_card = rc["version"]
-	doc.sk_cabin_request = json.dumps(req)
-	doc.sk_discount_pct = disc
-	doc.terms = _terms(rc)
-	if deal and doc.meta.has_field("crm_deal"):
-		doc.crm_deal = deal
-	if contact and doc.meta.has_field("contact_person") and frappe.db.exists("Contact", contact):
-		doc.contact_person = contact
-	doc.additional_discount_percentage = 0 if need_ok else disc
-	doc.apply_discount_on = "Net Total"
-	doc.sk_discount_status = "Requested" if need_ok else ("Approved" if disc else "")
-	if doc.meta.has_field("sk_corrected_amount"):
-		doc.sk_corrected_amount = corrected or 0
-	doc.flags.ignore_permissions = True
-	doc.save()
+	doc = qw.write(user, customer=customer, items=rows, deal=deal, kind="CAB", terms=_terms(rc),
+		valid_days=cint(rc["terms"].get("validity_days")) or 15, revise=revise, contact=contact, extra={
+			"sk_rate_card": rc["version"], "sk_cabin_request": json.dumps(req), "sk_discount_pct": disc,
+			"additional_discount_percentage": 0 if need_ok else disc, "apply_discount_on": "Net Total", "sk_corrected_amount": corrected or 0,
+			"sk_discount_status": "Requested" if need_ok else ("Approved" if disc else "")})
 	_after_make(user, doc, req, p, rc, calc, why, disc, need_ok)
-	if deal:
-		_deal_to_quotation(deal)
 	return {"name": doc.name, "ref": doc.sk_quote_ref, "rev": doc.sk_rev, "net_total": doc.net_total, "grand_total": doc.grand_total,
 		"discount_waiting": need_ok, "pdf": _pdf(doc.name), "rate_card": rc["version"], "corrected": calc}
 

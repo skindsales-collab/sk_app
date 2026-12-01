@@ -113,34 +113,12 @@ def new_lead(user: str, first_name: str, mobile_no: str | None = None, organizat
 		"sk_segment": segment, "source": source if source and frappe.db.exists("CRM Lead Source", source) else None, "lead_owner": user})
 	if missing:
 		gates.stop(_("Lead cannot be saved"), missing)
-	from sk_app.core.switch import use_new
 
-	if use_new("Sales", user):  # rebuild: the one CRM Lead writer (linear flow map, Flow 1 step 1)
-		from sk_app.writers import lead as lw
+	from sk_app.writers import lead as lw
 
-		return lw.write(user, {"first_name": first_name, "mobile_no": mobile_no, "organization": organization, "email": email,
-			"source": source, "segment": segment, "product": product, "owner": user, "status": status, "customer": customer}, stop_on_missing=True,
-			requirement=requirement, photo=photo, no_gstin=no_gstin).name
-	# SK 27-Oct: the status is picked on the form (New by default)
-	status = [status] if status and frappe.db.exists("CRM Lead Status", status) else frappe.get_all("CRM Lead Status", order_by="position asc", pluck="name", limit=1)
-	doc = frappe.get_doc({
-		"doctype": "CRM Lead", "first_name": first_name.strip(), "mobile_no": (mobile_no or "").strip() or None,
-		"organization": (organization or "").strip() or None, "email": (email or "").strip() or None,
-		"source": source or None, "lead_owner": user, "status": status[0] if status else "New",
-	})
-	if segment and doc.meta.has_field("sk_segment"):
-		doc.sk_segment = segment
-	if product and doc.meta.has_field("sk_product"):
-		doc.sk_product = product[:140]
-	if frappe.utils.cint(no_gstin) and doc.meta.has_field(gates.NO_GSTIN):
-		doc.set(gates.NO_GSTIN, 1)  # SK 4-Nov: non-GST customer; its ERPNext customer is made Unregistered, no GSTIN asked
-	link_customer(doc, customer)  # SK 14-Nov PR G (old path too)
-	doc.insert()
-	if (requirement or "").strip():
-		frappe.get_doc({"doctype": "FCRM Note", "title": _("Requirement"), "content": requirement.strip(),
-			"reference_doctype": "CRM Lead", "reference_docname": doc.name}).insert()
-	_attach(photo, "CRM Lead", doc.name, user)
-	return doc.name
+	return lw.write(user, {"first_name": first_name, "mobile_no": mobile_no, "organization": organization, "email": email,
+		"source": source, "segment": segment, "product": product, "owner": user, "status": status, "customer": customer}, stop_on_missing=True,
+		requirement=requirement, photo=photo, no_gstin=no_gstin).name
 
 def set_status(doctype: str, name: str, status: str, lost_reason: str | None = None, lost_notes: str | None = None) -> str:
 	_check(doctype, name, "write")
