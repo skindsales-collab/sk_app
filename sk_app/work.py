@@ -45,7 +45,8 @@ def open_todos(user: str) -> list[WorkItem]:
 	items = []
 	for r in rows:
 		title = frappe.utils.strip_html(r.description or "")[:80] or r.reference_name or r.name
-		items.append(WorkItem("task", title, r.reference_type or "ToDo", r.reference_name or r.name,
+		# 2-Dec (live: "Could not find Reference: flanvgc0ql"): a ToDo with a reference type but no reference name points to the ToDo
+		items.append(WorkItem("task", title, r.reference_type if r.reference_name else "ToDo", r.reference_name or r.name,
 			due=get_datetime(r.date) if r.date else None, priority=prio.get(r.priority, 3)))
 	# SK 27-Nov (Swati, deal 00190): the deal's "[Quote]" task (quote not in ERPNext, what to fill) is on My Day first, red
 	for r in frappe.get_all("ToDo", filters={"allocated_to": user, "status": "Open", "reference_type": "CRM Deal", "description": ["like", "[Quote]%"]},
