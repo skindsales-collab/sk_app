@@ -32,6 +32,8 @@ def make_card(user: str, use_claude: bool = True) -> dict:
 		claude_text = claude.guide_text(guide_prompt(profile.full_name or user, profile.language or "English", now, items, kpis))
 		if claude_text:
 			text, source = claude_text, "Claude"
+	# 1-Dec (live: hourly "guide card failed"): a task pointing at a record that no longer exists gives a card without a link
+	linked = bool(top and top.name and top.doctype and frappe.db.exists(top.doctype, top.name))
 	card = frappe.get_doc({
 		"doctype": "SK Guide Card",
 		"user": user,
@@ -39,8 +41,8 @@ def make_card(user: str, use_claude: bool = True) -> dict:
 		"minutes": top.minutes if top else 15,
 		"card_text": text,
 		"source": source,
-		"reference_doctype": top.doctype if top and top.name else None,
-		"reference_name": top.name if top and top.name else None,
+		"reference_doctype": top.doctype if linked else None,
+		"reference_name": top.name if linked else None,
 	}).insert(ignore_permissions=True)
 	return card.as_dict()
 
@@ -59,4 +61,4 @@ def hourly():
 			frappe.db.commit()
 		except Exception:
 			frappe.db.rollback()
-			frappe.log_error(f"SK App guide card failed for {user}", "SK App Guide")
+			frappe.log_error(f"SK App guide card failed for {user}")  # the traceback is kept (before: only "SK App Guide")
