@@ -62,6 +62,16 @@ def _item_dict(item):
 		"by_ceo": bool(item.doctype and item.name in view_member.on_behalf_names(item.doctype))}  # SK 14-Nov: CEO badge
 
 
+def _safe(what: str, fn, *args, default=None):
+	"""SK 2-Dec (live 'Could not find Reference' locked SK out): one failing card / tile / list is skipped and logged,
+	the screen still opens."""
+	try:
+		return fn(*args)
+	except Exception:
+		frappe.log_error(f"SK App screen part failed: {what}")
+		return default
+
+
 def _latest_card(user):
 	rows = frappe.get_all("SK Guide Card", filters={"user": user}, fields=["*"], order_by="slot_start desc", limit=1)
 	return rows[0] if rows else None
@@ -161,9 +171,11 @@ def home():
 		"sections": sections,
 		"must_set_pin": bool(frappe.db.get_value("SK App User", profile.name, "must_set_pin")),
 		"pin_free": otp.pin_free(profile.user),
-		"card": _latest_card(profile.user),
-		"new_files": sales_screens.files_to_send(profile.user), "day_report_sent": bool(day_report._find(profile.user, getdate())),
-		"due_reminders": comms.due_reminders(profile.user), "badges": _colours(profile, functions), "gate_pending": _gate_pending(profile.user)}
+		"card": _safe("card", _latest_card, profile.user),
+		"new_files": _safe("new files", sales_screens.files_to_send, profile.user, default=[]),
+		"day_report_sent": bool(_safe("day report", day_report._find, profile.user, getdate())),
+		"due_reminders": _safe("reminders", comms.due_reminders, profile.user, default=[]), "badges": _safe("badges", _colours, profile, functions, default={}),
+		"gate_pending": _gate_pending(profile.user)}
 
 
 def _gate_pending(user):
@@ -235,8 +247,13 @@ def my_day():
 	profile = _me()
 	items = rank_items(work.collect(profile.user, profile.home), now_datetime())
 	# point 10: Work Book is inside My Day now, as "Done today" + "I did extra work"
-	return {"items": [_item_dict(i) for i in items], "card": _latest_card(profile.user),
-		"done": calendar_view.done_today(profile.user, getdate()), "attendance": _attendance_line(profile.user)}
+	out = []
+	for i in items:  # SK 2-Dec safety net: a row that cannot be shown is skipped, not the whole My Day
+		row = _safe("my day row", _item_dict, i)
+		if row:
+			out.append(row)
+	return {"items": out, "card": _safe("card", _latest_card, profile.user),
+		"done": _safe("done today", calendar_view.done_today, profile.user, getdate(), default=[]), "attendance": _attendance_line(profile.user)}
 
 
 def _attendance_line(user):
@@ -256,7 +273,12 @@ def next_card(force=0):
 	fresh = last and last.slot_start >= add_to_date(now_datetime(), minutes=-CARD_REUSE_MINUTES) and not last.response
 	if fresh and not cint(force):
 		return last
-	return guide.make_card(profile.user)
+	try:
+		return guide.make_card(profile.user)
+	except Exception:  # SK 2-Dec safety net: no new card this time, the app still opens (last card or none)
+		frappe.db.rollback()
+		frappe.log_error(f"SK App guide card failed on open for {profile.user}")
+		return last
 
 
 @frappe.whitelist(methods=["POST"])
@@ -272,7 +294,10 @@ def respond_card(card, response):
 	if response == "Done" and doc.reference_doctype == "File" and doc.reference_name:
 		lead_w.mark_file_sent(profile.user, doc.reference_name)
 	if response in ("Done", "Problem"):
-		return guide.make_card(profile.user)
+		try:
+			return guide.make_card(profile.user)
+		except Exception:
+			frappe.log_error(f"SK App guide card failed after response for {profile.user}")
 	return doc.as_dict()
 
 

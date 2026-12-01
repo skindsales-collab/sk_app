@@ -175,14 +175,19 @@ def dsi_due(user: str) -> list[WorkItem]:
 
 def collect(user: str, function: str) -> list[WorkItem]:
 	"""Everything open for the person. Sales and Marketing add CRM work; every function gets tasks, ToDos and DSI."""
-	items = open_tasks(user) + open_todos(user)
-	if function in ("Sales", "Marketing", "Machine Shifting", "Design"):
-		items += open_leads(user) + open_deals(user) + open_crm_tasks(user) + files_to_send(user)
-	if function == "Sales":
-		items += stale_quotes(user)
-	items += dsi_due(user)
 	from sk_app.comms import reminder_items
 	from sk_app.day_report import reminder
 
-	items += reminder(user) + reminder_items(user)
+	sources = [open_tasks, open_todos]
+	if function in ("Sales", "Marketing", "Machine Shifting", "Design"):
+		sources += [open_leads, open_deals, open_crm_tasks, files_to_send]
+	if function == "Sales":
+		sources.append(stale_quotes)
+	sources += [dsi_due, reminder, reminder_items]
+	items = []
+	for fn in sources:  # SK 2-Dec safety net: one bad record never empties My Day or locks the person out
+		try:
+			items += fn(user)
+		except Exception:
+			frappe.log_error(f"SK App work list part failed: {getattr(fn, '__name__', fn)} for {user}")
 	return items
