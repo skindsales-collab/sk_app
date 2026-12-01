@@ -1634,10 +1634,11 @@ def buy_last_rates(q=None):
 
 
 @frappe.whitelist()
-def team_follow_up(person=None):
+def team_follow_up(person=None, period=None):
 	"""Sales manager's review (SK, 26-Oct: Rushi sees Swati, Pranali and Rahul's leads and deals with his own):
 	one summary line per person and the open leads / deals of everyone, or of one person."""
 	profile = _me()
+	frappe.flags.sk_flow_period = period or flows.CUMULATIVE  # SK 2-Dec: the person cards follow Present month / Cumulative
 	people = [{"user": profile.user, "full_name": profile.full_name or profile.user}] + [
 		{"user": p.user, "full_name": p.full_name or p.user} for p in day_report._team(profile.user)]
 	allowed = {p["user"] for p in people}

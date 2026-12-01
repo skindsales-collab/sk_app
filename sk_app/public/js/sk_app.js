@@ -2402,6 +2402,8 @@
 		ev.stopPropagation();
 		flowPeriod = b.dataset.period;
 		try { localStorage.setItem("sk_flow_period", flowPeriod); } catch (e) { /* private window */ }
+		// SK 2-Dec (Team Leads: Present month / Cumulative changed nothing): a screen that is not Home re-renders itself
+		if (state.view !== "home" && state.view !== "fnpage" && LIVE_VIEWS[state.view]) { flowData = null; return LIVE_VIEWS[state.view](); }
 		loadFlows(true);
 	}, true);
 	const shortMoneyF = (v) => (Math.abs(v) >= 1e7 ? `₹${(v / 1e7).toFixed(2)} Cr` : Math.abs(v) >= 1e5 ? `₹${(v / 1e5).toFixed(1)} L` : `₹${Math.round(v).toLocaleString("en-IN")}`);
@@ -6612,7 +6614,7 @@
 	// person with their own arrows ("in arrow way"); the long list of leads only after a tap
 	let teamList = false;
 	async function renderTeamLeads() {
-		const [d, kd, fd] = await Promise.all([call("team_follow_up", teamPerson ? { person: teamPerson } : {}),
+		const [d, kd, fd] = await Promise.all([call("team_follow_up", teamPerson ? { person: teamPerson, period: flowPeriod } : { period: flowPeriod }),
 			state.viewAs ? Promise.resolve(null) : call("my_home_kpi", {}, false, true).catch(() => null), call("my_flow", { period: flowPeriod }).catch(() => null)]);
 		if (kd) { kpiData = kd; kpiAt = Date.now(); kpiWho = whoKey(); }
 		if (fd) { flowData = fd; flowAt = Date.now(); flowWho = whoKey(); }
