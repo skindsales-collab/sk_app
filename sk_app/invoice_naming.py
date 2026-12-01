@@ -145,22 +145,3 @@ def keep_number(keep: str, cancelled: list[str], copy_from: str, counter: int) -
 		frappe.db.set_single_value("SK App Settings", "invoice_running_last", counter)
 	return new.name
 
-
-ROTHE_850 = ("SK/IND/1126/850", ["SK/IND/1126/850", "SK/IND/1126/856", "SK/IND/1126/857"], "SK/IND/1126/857", 855)
-
-
-def hourly():
-	"""SK 27-Nov "keep 850 / no 857": once Accounts has cancelled 857, the Rothe invoice gets back its number 850 as a draft.
-	Runs only while 850, 856 and 857 all exist and are all cancelled; afterwards it finds 850 as a draft and does nothing."""
-	keep, names, src, counter = ROTHE_850
-	if not all(frappe.db.get_value("Sales Invoice", n, "docstatus") == 2 for n in names):
-		return
-	try:
-		made = keep_number(keep, names, src, counter)
-		if made:
-			frappe.get_doc("Sales Invoice", made).add_comment("Comment", "SK 27-Nov: invoice number 850 kept for Rothe (already sent to the "
-				"customer). The cancelled 850 / 856 / 857 are kept as -CXL. Check and Submit this draft.")
-			frappe.db.commit()
-	except Exception:
-		frappe.db.rollback()
-		frappe.log_error("SK App keep invoice 850")
