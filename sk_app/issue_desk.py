@@ -520,7 +520,8 @@ def move_old(user: str) -> dict:
 # ---------- Claude's answer, written as a comment on the Issue (SK Hub add_comment) ----------
 
 def _claude_author(user: str) -> bool:
-	return bool(user) and (user.startswith("claude.") or user == "Administrator" or "System Manager" in frappe.get_roles(user))
+	# only the Claude account (SK Hub signs in as Administrator) or a claude.* user, never any System Manager (SK 3-Dec check)
+	return user == "Administrator" or (user or "").startswith("claude.")
 
 
 def on_comment(doc, method=None):
