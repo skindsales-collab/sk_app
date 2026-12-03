@@ -97,7 +97,8 @@ def test_request_and_count():
 def test_deal_steps():
 	assert deal_step_needs("Qualified", [], []) == []
 	assert keys(deal_step_needs("Quotation", [], [])) == {"quotation"}
-	assert deal_step_needs("Quotation", [{"docstatus": 0}], []) == []
+	assert keys(deal_step_needs("Quotation", [{"docstatus": 0}], [])) == {"quotation"}  # SK 3-Dec: a draft is not enough
+	assert deal_step_needs("Quotation", [{"docstatus": 1}], []) == []
 	assert keys(deal_step_needs("Negotiations", [{"docstatus": 0}], [])) == {"quotation"}
 	assert keys(deal_step_needs("Won", [{"docstatus": 1}], [{"docstatus": 0}])) == {"sales_order"}
 	assert deal_step_needs("Won", [{"docstatus": 1}], [{"docstatus": 1}]) == []

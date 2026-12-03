@@ -56,7 +56,9 @@ def on_validate(doc, method=None):
 	report("Purchase", doc, found, title=_("Purchase order data missing"))
 	# SK 9-Nov: a draft PO over the limit made outside the app (ERPNext desk, Claude; PUR-ORD-2026-00017) waits for the CEO
 	# like one from the app, so it shows on the PO Approvals tile. The CEO's own PO needs no second approval.
-	if doc.docstatus == 0 and not doc.get("sk_needs_ceo") and (user == "Administrator" or not _is_ceo(user)):
+	approved = bool(doc.name and frappe.db.exists("Comment", {"reference_doctype": "Purchase Order", "reference_name": doc.name,
+		"content": "Approved in SK App"}))  # SK 3-Dec: an approved PO never goes back to the CEO's list
+	if doc.docstatus == 0 and not approved and not doc.get("sk_needs_ceo") and (user == "Administrator" or not _is_ceo(user)):
 		from sk_app.purchase import po_limit
 		from sk_app.writers.requisition import approved_value
 
@@ -163,9 +165,17 @@ def decide(user: str, purchase_order: str, approve: bool, reason=None) -> dict:
 		frappe.flags.sk_ceo_po = True
 		try:
 			posted = try_submit(po)
-			return {"name": po.name, "posted": posted, "reason": draft_reason()}
+			reason = draft_reason()
 		finally:
 			frappe.flags.sk_ceo_po = False
+		if not posted:
+			# SK 3-Dec (7 POs stayed in To Approve): the CEO's approval stands; the card leaves the CEO's list and the PO maker
+			# gets one task with what is still missing (e.g. the supplier address); after filling it they Post the PO
+			if po.meta.has_field("sk_needs_ceo"):
+				frappe.db.set_value("Purchase Order", po.name, "sk_needs_ceo", 0, update_modified=False)
+			_todo(po.owner, "Purchase Order", po.name, _("PO {0} approved by the CEO but not placed yet. Fill: {1} Then Post the PO.").format(
+				po.name, (reason or "").replace("\n", " ")))
+		return {"name": po.name, "posted": posted, "reason": reason, "approved": True}
 	po.add_comment("Comment", _("Rejected in SK App: {0}").format(reason or "-"))
 	_todo(po.owner, "Purchase Order", po.name, _("PO {0} rejected: {1}").format(po.name, reason or "-"))
 	return {"name": po.name, "rejected": True}

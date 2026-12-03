@@ -140,6 +140,8 @@ def check_po(doc, method=None):
 	"""Purchase Order only from an approved requisition (SK 27-Oct), unless the CEO makes it."""
 	if frappe.flags.in_install or frappe.flags.in_migrate or _is_ceo(frappe.session.user):
 		return
+	if doc.name and frappe.db.exists("Comment", {"reference_doctype": "Purchase Order", "reference_name": doc.name, "content": "Approved in SK App"}):
+		return  # SK 3-Dec: the CEO approved this PO in SK App; the PO maker may post it once its data is complete
 	missing = [i.item_code for i in doc.items if not i.material_request
 		or frappe.db.get_value("Material Request", i.material_request, "sk_approval") != APPROVED]
 	if missing:

@@ -23,6 +23,12 @@ HIGH = ("Machine", "Safety")
 SMALL = ("Answer only", "Training needed", "Not needed")
 MAJOR = ("Data correction", "ERPNext setting / role", "App change", "Process change", "Needs money")
 SOLUTIONS = SMALL + MAJOR
+# SK 3-Dec ("directly", "this is only communication"): the desk is the person talking to Claude / ERPNext to solve their
+# issue. Nobody approves an answer. A data / setting / role fix goes straight to the person who does it (Accounts,
+# admin) as a task. Only app development (and spending money) is shown to the CEO.
+CEO_ONLY = ("App change", "Needs money")
+CLAUDE_TAG, APP_TAG, TASK_TAG = "[Claude answer]", "[App change]", "[Task"
+NOT_YOUR_ROLE = "This question is outside of your role / profile. / हा प्रश्न तुमच्या रोल / प्रोफाइलच्या बाहेरचा आहे."
 REPLY_DAYS, FIX_DAYS, AUTO_CLOSE_DAYS = 1, 3, 3
 TAG = "[Desk]"
 FIELDS = ["name", "subject", "description", "status", "issue_type", "opening_date", "sk_kind", "sk_area", "sk_screen",
@@ -153,9 +159,7 @@ def submit(user: str, kind: str, area: str, text: str, photo: str | None = None,
 		"sk_registered_by": user, "sk_concerned_function": function, "sk_concerned_user": owner,
 		"sk_fix_by": add_days(getdate(), REPLY_DAYS)}).insert(ignore_permissions=True)
 	attach(photo, "Issue", issue.name, user)
-	if owner:
-		name = frappe.utils.get_fullname(user)
-		_todo(owner, "Issue", issue.name, f"{TAG} {kind} ({area}) from {name}: {strip_html(text)[:300]}")
+	# SK 3-Dec: no task to an owner / Samir; Claude (ERP project) reads the open Issues and answers them in the Issue
 	frappe.enqueue("sk_app.issue_desk.ai_draft", queue="short", issue=issue.name, enqueue_after_commit=True)
 	return {"issue": issue.name, "owner": frappe.utils.get_fullname(owner) if owner else ""}
 
@@ -257,8 +261,12 @@ def feedback(user: str, name: str, ok) -> dict:
 	issue.save(ignore_permissions=True)
 	_close_todos(name, user)
 	_step(name, user, "Solved, thank you" if ok else "Not solved yet")
-	if not ok and issue.sk_concerned_user:
-		_todo(issue.sk_concerned_user, "Issue", name, f"{TAG} NOT SOLVED, please look again: {issue.subject}"[:300])
+	if not ok:
+		# SK 3-Dec: back to Claude (it reads open Issues again); the second "Not solved" also goes to the CEO
+		times = frappe.db.count("Comment", {"reference_doctype": "Issue", "reference_name": name, "content": ["like", "%Not solved yet%"]})
+		if times >= 2:
+			for ceo in _ceos():
+				_todo(ceo, "Issue", name, f"{TAG} Not solved twice: {issue.subject}"[:300])
 	return {"status": issue.status}
 
 
@@ -288,13 +296,13 @@ def sort(user: str, name: str, solution: str, note: str | None = None, fix_by=No
 		issue.sk_fix_by = getdate(fix_by)
 	elif solution not in MAJOR:
 		issue.sk_fix_by = add_days(getdate(), FIX_DAYS)
-	if solution in MAJOR and issue.sk_ceo_approval != "Approved":
+	if solution in CEO_ONLY and issue.sk_ceo_approval != "Approved":
 		issue.sk_ceo_approval = "Pending"
 	if not issue.first_responded_on:
 		issue.first_responded_on = now_datetime()
 	issue.save(ignore_permissions=True)
 	_step(name, user, f"{solution}" + (f": {note.strip()}" if (note or "").strip() else ""))
-	if solution in MAJOR and issue.sk_ceo_approval == "Pending":
+	if solution in CEO_ONLY and issue.sk_ceo_approval == "Pending":
 		for ceo in _ceos():
 			if ceo != user:
 				_todo(ceo, "Issue", name, f"{TAG} CEO approval – {solution}: {issue.subject}"[:300])
@@ -507,3 +515,51 @@ def move_old(user: str) -> dict:
 		frappe.db.set_value("ToDo", t.name, "status", "Closed")
 		moved += 1
 	return {"moved": moved}
+
+
+# ---------- Claude's answer, written as a comment on the Issue (SK Hub add_comment) ----------
+
+def _claude_author(user: str) -> bool:
+	return bool(user) and (user.startswith("claude.") or user == "Administrator" or "System Manager" in frappe.get_roles(user))
+
+
+def on_comment(doc, method=None):
+	"""SK 3-Dec: Claude answers in the Issue with a comment starting "[Claude answer]".
+	Lines "[Task user@x] what to do" give that person a task (Accounts, admin ...); a line "[App change] what" sends it to
+	the CEO. The rest is the answer: the Issue is Resolved and the person gets it at once (app, My Day, mail, FAQ)."""
+	if doc.reference_doctype != "Issue" or doc.comment_type != "Comment" or not doc.reference_name:
+		return
+	text = strip_html((doc.content or "").replace("<br>", "\n").replace("</p>", "\n")).strip()
+	if not text.startswith(CLAUDE_TAG) or not _claude_author(doc.owner):
+		return
+	issue = frappe.get_doc("Issue", doc.reference_name)
+	if not issue.get("sk_kind"):
+		return
+	answer, app = [], []
+	if text[len(CLAUDE_TAG):].strip().startswith("[Not your role]"):
+		# SK 3-Dec: a question outside the person's own role / profile gets only this reply
+		text = CLAUDE_TAG + "\n" + NOT_YOUR_ROLE
+	for line in text[len(CLAUDE_TAG):].splitlines():
+		ln = line.strip()
+		if ln.startswith(APP_TAG):
+			app.append(ln[len(APP_TAG):].strip())
+		elif ln.startswith(TASK_TAG) and "]" in ln:
+			who, what = ln[len(TASK_TAG):].split("]", 1)
+			who = who.strip()
+			if frappe.db.exists("User", who):
+				_todo(who, "Issue", issue.name, f"{TAG} {what.strip()} (request {issue.name}: {strip_html(issue.subject)[:80]})"[:300])
+				answer.append(_("{0} will do: {1}").format(frappe.utils.get_fullname(who), what.strip()))
+		elif ln:
+			answer.append(ln)
+	if app:
+		issue.sk_solution = "App change"
+		issue.sk_ceo_approval = "Pending"
+		for ceo in _ceos():
+			_todo(ceo, "Issue", issue.name, f"{TAG} App change – {'; '.join(app)}: {issue.subject}"[:300])
+		answer.append(_("This needs an app change: it has gone to the CEO."))
+	issue.resolution_details = "\n".join(answer) or _("Solved.")
+	if not issue.sk_solution:
+		issue.sk_solution = "Answer only"
+	issue.status = "Resolved"
+	issue.flags.sk_by = doc.owner
+	issue.save(ignore_permissions=True)

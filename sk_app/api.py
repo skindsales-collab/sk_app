@@ -2417,6 +2417,34 @@ def deal_quote_amount(deal, amount):
 	return deal_quotes.enter_amount(_me().user, deal, amount)
 
 
+@frappe.whitelist()
+def deal_quote_gate(deal):
+	"""SK 3-Dec deal flow: what still stops the quote, and whether 'Drawing approved' fits (SK App and CRM)."""
+	from sk_app import crm, deal_flow
+
+	_me()
+	crm._check("CRM Deal", deal, "read")
+	return deal_flow.quote_gate(deal)
+
+
+@frappe.whitelist(methods=["POST"])
+def deal_drawing_approved(deal):
+	from sk_app import deal_flow
+
+	return deal_flow.approve_drawing(_me().user, deal)
+
+
+@frappe.whitelist(methods=["POST"])
+def deal_make_quote(deal):
+	"""CRM 'Make quote (SK)': the SK quote from the deal's design price, saved and submitted in one press."""
+	from sk_app import crm, deal_flow
+
+	user = _me().user
+	crm._check("CRM Deal", deal, "write")
+	with _quote_log("cabin quotation (CRM)", deal):
+		return deal_flow.quote_from_deal(user, deal)
+
+
 @frappe.whitelist(methods=["POST"])
 def cabin_quote_make(req, deal=None, lead=None, discount_pct=0, revise=None):
 	from sk_app import cabin_quote
@@ -2428,7 +2456,9 @@ def cabin_quote_make(req, deal=None, lead=None, discount_pct=0, revise=None):
 		# the Quotation is really saved; else a plain refusal, kept in the Error Log by _quote_log
 		if not (out and out.get("name") and frappe.db.exists("Quotation", out["name"])):
 			frappe.throw(_("The quotation was not saved in ERPNext. Please try again; if it repeats, send a screenshot to SK"))
-		return out  # Frappe commits it with the request (no commit here: "Work as" and the tests must be able to roll back)
+		from sk_app import deal_flow
+
+		return deal_flow.submit_after_make(_me().user, out)  # SK 3-Dec: one press saves AND submits  # Frappe commits it with the request (no commit here: "Work as" and the tests must be able to roll back)
 
 
 @frappe.whitelist()

@@ -832,6 +832,8 @@
 		g_fill: "Please fill first", g_missing: "Data missing: this cannot move on until it is filled", g_save: "Save details", g_locked: "Locked: fill first",
 		g_cust: "Customer details for GST bill", sg_title: "This GSTIN is already in ERPNext", sg_why: "GSTIN {0} belongs to the customer below. Use it, so the quote, order and bills all go to the one customer.",
 		sg_use: "Use this customer", sg_after: "The deal's company and customer change to this one; the empty customer made for the deal is closed as a duplicate.", sg_done: "Deal now on customer",
+		po_not_placed: "PO kept as draft; sent to the PO maker to fill", df_approve: "Drawing approved by the customer", df_approved: "Drawing approval recorded", df_quote_wait: "Quote cannot be made yet",
+		df_submitted: "Quotation made and submitted (sent): the PDF opens",
 		wb_title: "Deal Won but NO Sales Order in ERPNext", wb_need: "Sales Order with the customer PO number + PO date (or PO copy), delivery date and value, submitted",
 		qb_title: "Quote NOT in ERPNext yet: do not send any quote PDF", qb_missing: "Missing", qb_who: "Who fills it", qb_you: "You (deal owner)",
 		qb_fill: "Fill customer details now", qb_ready: "Customer details are complete. Make the quotation now; its PDF is the one to send.",
@@ -880,6 +882,8 @@
 		g_fill: "आधी हे भरा", g_missing: "माहिती अपूर्ण: भरल्याशिवाय पुढे जाता येणार नाही", g_save: "माहिती सेव्ह करा", g_locked: "बंद: आधी माहिती भरा",
 		g_cust: "GST बिलासाठी ग्राहकाची माहिती", sg_title: "हा GSTIN आधीच ERPNext मध्ये आहे", sg_why: "GSTIN {0} खालील ग्राहकाचा आहे. तोच वापरा, म्हणजे कोटेशन, ऑर्डर व बिले एकाच ग्राहकावर जातील.",
 		sg_use: "हाच ग्राहक वापरा", sg_after: "डीलची कंपनी व ग्राहक हाच होईल; डीलसाठी बनलेला रिकामा ग्राहक डुप्लिकेट म्हणून बंद होईल.", sg_done: "डील आता या ग्राहकावर",
+		po_not_placed: "PO ड्राफ्ट ठेवली; भरण्यासाठी PO बनवणाऱ्याकडे पाठवली", df_approve: "ग्राहकाने ड्रॉइंग मंजूर केले", df_approved: "ड्रॉइंग मंजुरी नोंदली", df_quote_wait: "कोटेशन अजून बनवता येत नाही",
+		df_submitted: "कोटेशन बनवले आणि सबमिट (पाठवले): PDF उघडते",
 		wb_title: "डील जिंकली पण ERPNext मध्ये सेल्स ऑर्डर नाही", wb_need: "ग्राहकाचा PO नंबर + PO तारीख (किंवा PO प्रत), डिलिव्हरी तारीख व रक्कम असलेली सेल्स ऑर्डर, सबमिट केलेली",
 		qb_title: "कोटेशन अजून ERPNext मध्ये नाही: कोणतीही कोटेशन PDF पाठवू नका", qb_missing: "राहिलेली माहिती", qb_who: "कोण भरणार", qb_you: "तुम्ही (डील मालक)",
 		qb_fill: "आता ग्राहकाची माहिती भरा", qb_ready: "ग्राहकाची माहिती पूर्ण आहे. आता कोटेशन बनवा; त्याचीच PDF पाठवायची.",
@@ -3084,6 +3088,9 @@
 	}
 	// the deal's ERPNext customer: GSTIN (or unregistered + why), billing address with state / PIN, mobile
 	// SK 23-Nov (approved): the quote buttons show only when the deal's customer is complete (GSTIN / No GSTIN, address, mobile)
+	// SK 3-Dec deal flow: the quote buttons appear only when the drawing is approved (cabin) and the customer is complete
+	function quoteMissing(d) { return d.quote_gate ? d.quote_gate.missing || [] : (custReady(d) ? [] : (d.customer && d.customer.missing) || [t("cust_first")]); }
+	function quoteOk(d) { return !quoteMissing(d).length; }
 	function custReady(d) { return !!(d.customer && !(d.customer.missing || []).length); }
 	// SK 27-Nov (Swati, deal 00190): design's quote PDF is not the quote; say plainly that the quote is not in ERPNext,
 	// what is missing, who must fill it, and give the button to the exact place. Shown first on the deal.
@@ -3370,9 +3377,10 @@
 			${(d.products || []).length ? `<h3 class="sk-h">${t("products_for")}</h3>${productStrip(d.products)}` : ""}
 			${doctype === "CRM Lead" && doc.status && doc.status !== "New" ? `<button class="sk-btn go wide" data-act="lead-send" data-name="${esc(name)}">📐 ${t("lead_send")}</button>` : ""}
 			${doctype === "CRM Lead" && (!doc.status || doc.status === "New") ? `<p class="sk-note">${t("lead_next_call")}</p>` : ""}
-			${doctype === "CRM Deal" && !custReady(d) ? `<p class="sk-note sk-due">⛔ ${t("cust_first")}${d.customer && d.customer.missing.length ? `<br><b>${t("qb_missing")}:</b> ${d.customer.missing.map(esc).join(" · ")}` : ""}</p>` : ""}
-			${doctype === "CRM Deal" && custReady(d) ? `<button class="sk-btn go wide" data-act="fl-cabinq" data-dt="${esc(doctype)}" data-name="${esc(name)}">📝 ${t("fl_new_quote")}: ${t("cq_title")}</button>` : ""}
-			${doctype === "CRM Deal" && custReady(d) ? `<button class="sk-btn wide" data-act="fl-quote" data-dt="${esc(doctype)}" data-name="${esc(name)}">📝 ${t("cq_other")}</button>` : ""}
+			${doctype === "CRM Deal" && d.quote_gate && d.quote_gate.can_approve_drawing ? `<button class="sk-btn go wide" data-act="drawing-ok" data-name="${esc(name)}">✅ ${t("df_approve")}</button>` : ""}
+			${doctype === "CRM Deal" && !quoteOk(d) ? `<div class="sk-card sk-gap sk-block"><div class="sk-item-title sk-due">⛔ ${t("df_quote_wait")}</div><p class="sk-note"><b>${t("qb_missing")}:</b><br>${quoteMissing(d).map((m) => "• " + esc(m)).join("<br>")}</p></div>` : ""}
+			${doctype === "CRM Deal" && quoteOk(d) ? `<button class="sk-btn go wide" data-act="fl-cabinq" data-dt="${esc(doctype)}" data-name="${esc(name)}">📝 ${t("fl_new_quote")}: ${t("cq_title")}</button>` : ""}
+			${doctype === "CRM Deal" && quoteOk(d) ? `<button class="sk-btn wide" data-act="fl-quote" data-dt="${esc(doctype)}" data-name="${esc(name)}">📝 ${t("cq_other")}</button>` : ""}
 			${d.quote_pending && d.quote_pending.file ? `<div class="sk-card sk-gap"><div class="sk-item-title">📄 ${t("dq_title")}</div><div class="sk-item-meta">${esc(d.quote_pending.file)}</div>
 				<p class="sk-note">${t("dq_how")}</p></div>` : ""}
 			${sec(t("quotations"), d.quotations.map((q) => erpDocRow("Quotation", q, mobile)).join(""))}
@@ -5455,6 +5463,8 @@
 					if (!r || !r.name || !r.pdf) { toast(t("cq_not_saved"), true); return; }
 					closeSheet(); saved(`${t("cq_saved")}: ${r.name} · ${r.ref} R${r.rev}`);
 					if (r.discount_waiting) toast(t("cq_waiting"));
+					else if (r.submitted) toast(`✓ ${t("df_submitted")}`);
+					else if (r.submit_missing && r.submit_missing.length) toast(`${t("g_fill")}: ${r.submit_missing.join(", ")}`, true);
 					window.open(r.pdf, "_blank");
 				} finally { el.disabled = false; }
 				return go("detail");
@@ -5687,7 +5697,13 @@
 				document.getElementById("lr-res").innerHTML = rows.map((r) => li(esc(r.item_name), `${esc(r.supplier)} · ${esc(r.date)}`, `<b>${money(r.rate)}</b> / ${esc(r.uom || "")}`)).join("") || empty();
 				return;
 			}
-			case "pu-approve": { await call("buy_decide", { purchase_order: S.appr[i].name, approve: 1 }, true); saved(t("approved")); return go("po_approvals"); }
+			case "pu-approve": {
+				const r = await call("buy_decide", { purchase_order: S.appr[i].name, approve: 1 }, true);
+				// SK 3-Dec: say plainly when the PO is approved but cannot be placed yet, and what is missing
+				if (r && r.posted === false) toast(`✓ ${t("approved")} · ${t("po_not_placed")}: ${String(r.reason || "").replace(/\n/g, " ")}`, true);
+				else saved(t("approved"));
+				return go("po_approvals");
+			}
 			case "pu-reject": {
 				const why = window.prompt(t("reject_why"));
 				if (why === null) return;
@@ -7449,6 +7465,12 @@
 					${card ? `<button class="sk-btn go wide" data-act="go-custcard">🧾 ${t("qb_fill")}</button>` : ""}
 					<button class="sk-btn wide" data-act="close-sheet">${t("back")}</button>`);
 				return;
+			}
+			if (act === "drawing-ok") {
+				el.disabled = true;
+				try { await call("deal_drawing_approved", { deal: el.dataset.name }, true); toast(`✓ ${t("df_approved")}`); }
+				finally { el.disabled = false; }
+				return go("detail");
 			}
 			if (act === "go-custcard") { closeSheet(); const c = document.getElementById("sk-custcard"); if (c) c.scrollIntoView({ behavior: "smooth" }); return; }
 			if (act === "gate-save") {

@@ -118,6 +118,9 @@ def after_migrate():
 	from sk_app.bom_optional import ensure as bom_optional_setup
 
 	_safe(bom_optional_setup, "design status options")  # SK 24-Nov: BOM optional
+	from sk_app.deal_flow import ensure_crm_script
+
+	_safe(ensure_crm_script, "CRM deal flow actions")  # SK 3-Dec: Drawing approved / Make quote on the CRM deal page
 	from sk_app.user_setup import ensure_profiles as sales_profiles
 
 	_safe(sales_profiles, "sales role / module profile")  # SK 23-Nov: one-click sales login

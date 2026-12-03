@@ -147,6 +147,7 @@ def detail(doctype: str, name: str) -> dict:
 		"products": _products(doctype, name),
 		**erp,
 		"quote_pending": _quote_pending(deal),
+		"quote_gate": _deal_gate(deal),
 		"crm_url": f"/crm/{'leads' if doctype == 'CRM Lead' else 'deals'}/{name}",
 	}
 
@@ -355,3 +356,16 @@ def _old_crm_matches(q: str, like: str, digits: str, seen: set, n: int) -> list[
 				"salesperson": None, "last_order": None, "status": r.get("status"), "owner": frappe.utils.get_fullname(r.get(owner_field)) if r.get(owner_field) else None,
 				"last_activity": str(r.modified)[:10]})
 	return out[:n]
+
+
+def _deal_gate(deal) -> dict | None:
+	"""SK 3-Dec deal flow: what stops the quote on this deal (shown in red), and whether 'Drawing approved' fits."""
+	if not deal:
+		return None
+	try:
+		from sk_app.deal_flow import quote_gate
+
+		return quote_gate(deal["name"])
+	except Exception:
+		frappe.log_error("SK App deal quote gate")
+		return None

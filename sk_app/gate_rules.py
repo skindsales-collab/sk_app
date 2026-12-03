@@ -240,8 +240,9 @@ def po_refers_to(po_no: str | None, names) -> bool:
 def deal_step_needs(step: str, quotations: list[dict], orders: list[dict]) -> list[tuple[str, str]]:
 	"""Lead / deal status gate. step: New, Qualified, Drawing, Quotation, Negotiations, Won.
 	quotations / orders: [{docstatus}] linked to the deal."""
-	if step == "Quotation" and not quotations:
-		return [("quotation", "Make the quotation first")]
+	if step == "Quotation" and not any(q.get("docstatus") == 1 for q in quotations):
+		# SK 3-Dec: the Quotation stage means a quotation made AND submitted (Make quote does both in one press)
+		return [("quotation", "Make the quotation (Make quote saves and submits it)")]
 	if step == "Negotiations" and not any(q.get("docstatus") == 1 for q in quotations):
 		return [("quotation", "Submit the quotation first (sent to the customer)")]
 	if step == "Won" and not any(o.get("docstatus") == 1 for o in orders):

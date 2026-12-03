@@ -67,9 +67,9 @@ doc_events = {
 	# SK 4-Nov: no double entry anywhere: same party + amount within 7 days, same reference / bill no, a 2nd deal of a lead (sk_app.doubles)
 	"CRM Lead": {"validate": ["sk_app.segments.set_main", "sk_app.gates.check_crm", "sk_app.gates.check_lead_not_back_to_new"], "before_insert": "sk_app.doubles.check_lead"},
 	"Job Applicant": {"before_insert": "sk_app.writers.applicant.before_insert"},  # R12: e-mail from the mobile, family from the designation
-	"Comment": {"after_insert": "sk_app.writers.interview.on_comment"},  # R12: 'Slot: 18-Nov 10:30' on a Job Applicant books Round 1
+	"Comment": {"after_insert": ["sk_app.writers.interview.on_comment", "sk_app.issue_desk.on_comment"]},  # SK 3-Dec: Claude answers the desk  # R12: 'Slot: 18-Nov 10:30' on a Job Applicant books Round 1
 	"CRM Deal": {"validate": ["sk_app.segments.set_main", "sk_app.sales_screens.set_deal_customer", "sk_app.quote_pickup.on_deal_validate",
-		"sk_app.gates.check_crm", "sk_app.won_deals.check_won", "sk_app.step_gates.check_deal_design"],  # SK 14-Nov KF-05180: Won without a Sales Order is a rule gap
+		"sk_app.gates.check_crm", "sk_app.won_deals.check_won", "sk_app.step_gates.check_deal_design", "sk_app.deal_flow.on_deal_validate"],  # SK 14-Nov KF-05180: Won without a Sales Order is a rule gap
 		# SK 4-Nov: no deal from a lead that is still New (call not connected): the lead is Qualified first (sk_app.gates)
 		"before_insert": ["sk_app.doubles.check_deal", "sk_app.gates.check_new_deal"], "on_update": ["sk_app.deal_quotes.on_deal_update", "sk_app.lead_follow.on_deal_update"]},
 	# SK 4-Nov: members also work in ERPNext or through Claude: the quote / payment checks run on the record, whatever the route

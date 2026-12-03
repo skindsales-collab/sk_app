@@ -348,6 +348,10 @@ def check_quote_step(doc, method=None):
 	d = frappe.db.get_value("CRM Deal", deal, ["sk_segment", "custom_design_status"], as_dict=True) if frappe.get_meta("CRM Deal").has_field("custom_design_status") \
 		else frappe._dict(sk_segment=frappe.db.get_value("CRM Deal", deal, "sk_segment"), custom_design_status=None)
 	why = Q.quote_problem(main_of(sub_of(d.sk_segment)), d.custom_design_status, True)
+	from sk_app.deal_flow import drawing_needed  # SK 3-Dec: "Not Required" and deals already at Quotation or later skip the drawing
+
+	if why and not drawing_needed({**d, "status": frappe.db.get_value("CRM Deal", deal, "status")}):
+		why = None
 	if why:
 		frappe.throw(_(why) + f" ({deal}: {d.custom_design_status or '-'})", title=_("Step missing"))
 	# SK 23-Nov (approved): the customer's GSTIN (or No GSTIN), billing address and mobile are filled on the deal BEFORE a
