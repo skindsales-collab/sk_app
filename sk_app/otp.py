@@ -180,6 +180,9 @@ def email_verify(login, code):
 	user = _user_for_login(login)
 	_check_code(user, code)
 	frappe.local.login_manager.login_as(user)
+	from sk_app import applock
+
+	applock.log(user, "Login e-mail code")  # SK 3-Dec: the forgot-PIN login is on the record too
 	return {"ok": True}
 
 

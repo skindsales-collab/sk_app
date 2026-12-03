@@ -117,8 +117,13 @@ def lock(user: str) -> dict:
 
 
 def log(user: str, event: str, device: str | None = None, by: str | None = None):
-	frappe.get_doc({"doctype": "SK App Lock Log", "user": user, "event": event, "device": (device or _device())[:140],
-		"by_user": by}).insert(ignore_permissions=True)
+	"""The record of who opened / locked the app. SK 3-Dec (Samir locked out: 'Event cannot be Unlock e-mail code'): a log
+	that cannot be written never stops the unlock itself."""
+	try:
+		frappe.get_doc({"doctype": "SK App Lock Log", "user": user, "event": event, "device": (device or _device())[:140],
+			"by_user": by}).insert(ignore_permissions=True)
+	except Exception:
+		frappe.log_error(f"SK App lock log not written ({event}) for {user}")
 
 
 def _device() -> str:
