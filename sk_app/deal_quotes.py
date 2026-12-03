@@ -105,7 +105,7 @@ def missing_for_quote(deal: str) -> list[str]:
 	from sk_app import gates
 	from sk_app.erp_flow import customer_of
 
-	return [t for _k, t in gates.customer_missing(customer_of(deal), segment=True)]
+	return [t for _k, t in gates.quote_customer_missing(customer_of(deal), deal)]  # SK 3-Dec: name + mobile only
 
 
 def _task_text(deal: str, file_name: str | None, file_url: str | None = None) -> str:
@@ -175,10 +175,10 @@ def check_quote_upload(doc, method=None):
 		return
 	if quotations_of(doc.attached_to_name):
 		return
+	# SK 3-Dec "approve" ("quote will be output from app"): an own quote PDF is never the quote; Make quote in the app makes it
 	miss = missing_for_quote(doc.attached_to_name)
-	if miss:
-		frappe.throw(_("A quote cannot go to the customer yet: it is not in ERPNext. Fill on the deal's Customer card first:") + "\n• "
-			+ "\n• ".join(miss) + "\n" + _("Then tap Make quotation; its PDF is the one to send."), title=_("Quote not in ERPNext"))
+	frappe.throw(_("A quote PDF cannot be attached: the quote is made in the app (Make quote), and its PDF is the one to send.")
+		+ (("\n" + _("First fill:") + "\n• " + "\n• ".join(miss)) if miss else ""), title=_("Quote not in ERPNext"))
 
 
 def enter_amount(user: str, deal: str, amount) -> dict:

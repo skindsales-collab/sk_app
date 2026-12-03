@@ -2330,10 +2330,33 @@ def flow_make_quotation(deal=None, items=None, valid_days=15, note=None, lead=No
 
 
 @frappe.whitelist(methods=["POST"])
-def flow_order_received(quotation, delivery_date=None, po_no=None, po_photo=None, order_date=None, po_date=None):
+def flow_order_received(quotation, delivery_date=None, po_no=None, po_photo=None, order_date=None, po_date=None,
+		gstin=None, unregistered=0, address=None, pincode=None, state=None):
 	from sk_app import erp_flow
 
-	return order_w.order_received(_me().user, quotation, delivery_date, po_no, po_photo, order_date, po_date)
+	details = {"gstin": gstin, "unregistered": unregistered, "address": address, "pincode": pincode, "state": state}
+	return order_w.order_received(_me().user, quotation, delivery_date, po_no, po_photo, order_date, po_date, customer_details=details)
+
+
+@frappe.whitelist()
+def cabin_quote_prefill(deal):
+	"""SK 3-Dec (A): the quote screen filled from the deal and design's drawing data."""
+	from sk_app import crm, deal_flow
+
+	crm._check("CRM Deal", deal, "read")
+	return deal_flow.quote_prefill(deal)
+
+@frappe.whitelist()
+def order_customer_needs(quotation):
+	"""SK 3-Dec: what the order screen must ask about the customer (GSTIN / address / PIN), nothing when complete."""
+	from sk_app import gates
+
+	q = frappe.get_doc("Quotation", quotation)
+	q.check_permission("read")
+	if q.quotation_to != "Customer" or not q.party_name:
+		return {"keys": [], "missing": []}
+	miss = gates.customer_missing(q.party_name)
+	return {"keys": sorted({k for k, _t in miss}), "missing": [t for _k, t in miss]}
 
 
 @frappe.whitelist(methods=["POST"])

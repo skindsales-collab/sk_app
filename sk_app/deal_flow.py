@@ -58,7 +58,7 @@ def quote_gate(deal_name: str) -> dict:
 	from sk_app import gates
 	from sk_app.erp_flow import customer_of
 
-	missing += [w for _k, w in gates.customer_missing(customer_of(deal_name), segment=True)]
+	missing += [w for _k, w in gates.quote_customer_missing(customer_of(deal_name), deal_name)]  # SK 3-Dec: name + mobile only
 	return {"missing": missing, "can_approve_drawing": d.get("custom_design_status") in (SENT, "Revision Requested")}
 
 
@@ -124,19 +124,46 @@ def quote_from_deal(user: str, deal: str) -> dict:
 		spec.append("Toilet: included")
 	if cint(d.get("custom_ac_required")):
 		spec.append("AC: provision included")
-	L, W = flt(d.get("custom_length_ft")), flt(d.get("custom_width_ft"))
-	if not (L and W):  # the size written in the requirement ("20x10 office cabin")
-		import re
-
-		m = re.search(r"(\d+(?:\.\d+)?)\s*(?:ft|feet|')?\s*[x×*]\s*(\d+(?:\.\d+)?)", " ".join(str(d.get(f) or "") for f in ("sk_product", "custom_special_requirements")), re.I)
-		if m:
-			L, W = flt(m.group(1)), flt(m.group(2))
+	L, W = _size(d)
 	if not (L and W):
 		frappe.throw(_("Size missing on the deal (length x width). Write it in the requirement, e.g. 20 x 10, or make the quote in SK App."))
 	req = {"type": cabin_quote.DESIGN, "title": title, "length": L, "width": W,
 		"height": flt(d.get("custom_height_ft")), "qty": cint(d.get("custom_cabin_qty")) or 1, "spec": "\n".join(spec) or title}
 	out = cabin_quote.make(user, req, deal=deal)
 	return submit_after_make(user, out)
+
+
+def _size(d) -> tuple[float, float]:
+	"""Length x width from the deal's design fields, else the size written in the requirement ("20x10 office cabin")."""
+	L, W = flt(d.get("custom_length_ft")), flt(d.get("custom_width_ft"))
+	if not (L and W):
+		import re
+
+		m = re.search(r"(\d+(?:\.\d+)?)\s*(?:ft|feet|')?\s*[x×*]\s*(\d+(?:\.\d+)?)", " ".join(str(d.get(f) or "") for f in ("sk_product", "custom_special_requirements")), re.I)
+		if m:
+			L, W = flt(m.group(1)), flt(m.group(2))
+	return L, W
+
+
+TYPE_WORDS = (("toilet", "toilet"), ("frp", "frp_security"), ("security", "security"), ("storage", "storage"), ("store", "storage"),
+	("office", "office"), ("site office", "office"))
+
+
+def quote_prefill(deal: str) -> dict:
+	"""SK 3-Dec "approve" (A, minimum input): the quote screen opens filled from the deal and design's drawing data: cabin
+	type, size, height, quantity and the extras the deal asks for. The person only checks it and presses Make quote."""
+	d = frappe.get_doc("CRM Deal", deal)
+	text = " ".join(str(d.get(f) or "") for f in ("sk_product", "custom_cabin_use", "sk_segment", "custom_special_requirements")
+		if d.meta.has_field(f)).lower()
+	kind = next((k for w, k in TYPE_WORDS if w in text), None)
+	L, W = _size(d)
+	opts = {}
+	if cint(d.get("custom_toilet_required")) and kind != "toilet":
+		opts["toilet_unit"] = 1
+	if cint(d.get("custom_ac_required")):
+		opts["ac_point"] = 1
+	return {"type": kind, "length": L or None, "width": W or None, "height": flt(d.get("custom_height_ft")) or None,
+		"qty": cint(d.get("custom_cabin_qty")) or 1, "options": opts}
 
 
 CRM_SCRIPT = """class CRMDeal {

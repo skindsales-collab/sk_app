@@ -1106,7 +1106,7 @@
 		dk_text: "Tell us (speak or type, Marathi or English)", dk_send: "Send", dk_sent: "Sent", dk_reply_in: "Reply within 1 working day.",
 		dk_pick_kind: "Pick Problem, Question or Suggestion", dk_my: "My requests", dk_st_sent: "Sent", dk_st_solving: "Being solved",
 		dk_st_ceo: "Waiting CEO approval", dk_st_solved: "Solved: read the reply", dk_st_closed: "Closed", dk_from: "From", dk_with: "With",
-		dk_by: "Reply by", dk_reply: "Reply", dk_solved: "✅ Solved", dk_not_solved: "❌ Not solved", dk_type: "Solution type",
+		dk_by: "Reply by", dk_reply: "Reply", dk_solved: "✅ Solved", dk_not_solved: "❌ Not solved", dk_type: "Solution type", mq_more_opts: "More extras", mq_more: "More (height, transport, discount, corrected amount)", mq_make: "Make quote", mq_done: "Quote ready",
 		dk_major: "needs CEO approval", dk_note: "Note (optional)", dk_save_type: "Save type", dk_reply_q: "Reply to the person (speak or type)",
 		dk_faq: "Add to the FAQ of this role", dk_solve_btn: "✅ Send reply and close", dk_wait_ceo: "Waiting for CEO approval before it can be closed.",
 		dk_approve: "✅ Approve", dk_reject: "✖ Reject", dk_hold: "⏸ Hold", dk_open_erp: "Open in ERPNext", dk_steps: "Steps",
@@ -1116,7 +1116,7 @@
 		dk_text: "सांगा (बोला किंवा लिहा, मराठी किंवा इंग्रजी)", dk_send: "पाठवा", dk_sent: "पाठवले", dk_reply_in: "1 कामाच्या दिवसात उत्तर.",
 		dk_pick_kind: "अडचण, प्रश्न किंवा सूचना निवडा", dk_my: "माझ्या विनंत्या", dk_st_sent: "पाठवले", dk_st_solving: "सोडवत आहेत",
 		dk_st_ceo: "CEO मंजुरीची वाट", dk_st_solved: "सोडवले: उत्तर वाचा", dk_st_closed: "बंद", dk_from: "कडून", dk_with: "कडे",
-		dk_by: "उत्तर तारीख", dk_reply: "उत्तर", dk_solved: "✅ सुटले", dk_not_solved: "❌ सुटले नाही", dk_type: "उपायाचा प्रकार",
+		dk_by: "उत्तर तारीख", dk_reply: "उत्तर", dk_solved: "✅ सुटले", dk_not_solved: "❌ सुटले नाही", dk_type: "उपायाचा प्रकार", mq_more_opts: "इतर extras", mq_more: "अधिक (उंची, वाहतूक, सूट, बदललेली रक्कम)", mq_make: "कोटेशन बनवा", mq_done: "कोटेशन तयार",
 		dk_major: "CEO मंजुरी लागेल", dk_note: "टीप (हवी तर)", dk_save_type: "प्रकार जतन करा", dk_reply_q: "त्या व्यक्तीला उत्तर (बोला किंवा लिहा)",
 		dk_faq: "या रोलच्या FAQ मध्ये जोडा", dk_solve_btn: "✅ उत्तर पाठवा आणि बंद करा", dk_wait_ceo: "बंद करण्याआधी CEO मंजुरीची वाट.",
 		dk_approve: "✅ मंजूर", dk_reject: "✖ नामंजूर", dk_hold: "⏸ थांबवा", dk_open_erp: "ERPNext मध्ये उघडा", dk_steps: "टप्पे",
@@ -3112,6 +3112,8 @@
 	}
 	function customerCard(d) {
 		if (!d.deal || (d.customer && !d.customer.missing.length)) return d.customer ? `<p class="sk-note">✅ ${t("g_cust_ok")}: ${esc(d.customer.name)}</p>` : "";
+		// SK 3-Dec "approve": a quote needs only name + mobile; GSTIN / address / PIN are asked on the Order received screen
+		if (quoteOk(d)) return "";
 		const miss = d.customer ? d.customer.missing : [];
 		// SK 29-Oct (Aditya: details asked 3 times): only what the customer still lacks; the lead's mobile is already there
 		const keys = d.customer && d.customer.keys ? d.customer.keys : ["gstin", "address", "mobile_no"];
@@ -3146,7 +3148,10 @@
 	async function cabinQuoteSheet(doctype, name) {
 		const o = await call("cabin_quote_options");
 		const open = await call("cabin_quote_open", doctype === "CRM Lead" ? { lead: name } : { deal: name }).catch(() => []);
+		const pre = doctype === "CRM Deal" ? await call("cabin_quote_prefill", { deal: name }).catch(() => null) : null; // SK 3-Dec (A)
 		S.cq = { doctype, name, o };
+		const top = o.top && o.top.length ? o.top : o.options.slice(0, 4).map((x) => x.key);
+		const pinned = (x) => top.includes(x.key) || !!(pre && pre.options && pre.options[x.key]);
 		const opt = (x) => {
 			const each = x.unit === "each" || x.unit === "running ft";
 			return `<div class="sk-row sk-cq-opt"><label class="sk-check"><input type="checkbox" id="cq-o-${x.key}" data-cq="1"> ${esc(x.label)}</label>
@@ -3157,19 +3162,38 @@
 			${pick("cq-type", t("cq_type"), [...o.types.map((x) => ({ value: x.key, label: x.label + (x.sizes.length ? ` (${x.sizes.join(", ")})` : "") })), { value: "building", label: t("bq_type") }, { value: "design", label: t("cq_design") }], 'data-cq="1"')}
 			<div id="cq-design" hidden><p class="sk-note">${t("cq_design_go")}</p>${formField("cq-title", t("cq_design_what"))}${formField("cq-spec", t("cq_design_spec"), true)}</div>
 			<div class="sk-row"><label class="sk-field"><span>${t("cq_l")}</span>${qtyBox("cq-l", 20)}</label><label class="sk-field"><span>${t("cq_w")}</span>${qtyBox("cq-w", 10)}</label></div>
-			<div class="sk-row"><label class="sk-field"><span>${t("cq_h")}</span>${qtyBox("cq-h", o.height)}</label><label class="sk-field"><span>${t("qty")}</span>${qtyBox("cq-q", 1)}</label></div>
-			<h3 class="sk-h">${t("cq_opts")}</h3>${o.options.map(opt).join("")}
+			<div class="sk-row"><label class="sk-field"><span>${t("qty")}</span>${qtyBox("cq-q", 1)}</label></div>
+			<h3 class="sk-h">${t("cq_opts")}</h3>${o.options.filter(pinned).map(opt).join("")}
+			<details class="sk-cq-more"><summary>➕ ${t("mq_more_opts")}</summary>${o.options.filter((x) => !pinned(x)).map(opt).join("")}</details>
+			<div id="cq-price" class="sk-card"></div>
+			<details class="sk-cq-more"><summary>⚙️ ${t("mq_more")}</summary>
+			<div class="sk-row"><label class="sk-field"><span>${t("cq_h")}</span>${qtyBox("cq-h", o.height)}</label></div>
 			<div class="sk-row"><label class="sk-field"><span>${t("cq_km")}</span>${qtyBox("cq-km", 0)}</label>
 			<label class="sk-check"><input type="checkbox" id="cq-tr" data-cq="1"> ${t("cq_transport")}</label>
 			<label class="sk-check"><input type="checkbox" id="cq-crane" data-cq="1"> ${t("cq_crane")}</label></div>
 			<label class="sk-field"><span>${t("cq_disc")} (${t("cq_disc_max")} ${o.max_discount}%, ${t("cq_disc_sk")})</span>${qtyBox("cq-disc", 0)}</label>
-			<div id="cq-price" class="sk-card"></div>
-			<label class="sk-field"><span>${t("cq_corr")}</span>${qtyBox("cq-corr", "")}</label><p class="sk-note">${t("cq_corr_how")}</p>
-			<button class="sk-btn ok wide" data-act="fl-cabinq-save">${t("save")} + PDF</button><button class="sk-btn wide" data-act="close-sheet">${t("back")}</button>`);
+			<label class="sk-field"><span>${t("cq_corr")}</span>${qtyBox("cq-corr", "")}</label><p class="sk-note">${t("cq_corr_how")}</p></details>
+			<button class="sk-btn ok wide" data-act="fl-cabinq-save">📝 ${t("mq_make")}</button><button class="sk-btn wide" data-act="close-sheet">${t("back")}</button>`);
+		if (pre) { // SK 3-Dec (A): filled from the deal / drawing; the person only checks it
+			const setv = (id, v) => { const e = document.getElementById(id); if (e && v != null && v !== "") e.value = v; };
+			if (pre.type && o.types.some((x) => x.key === pre.type)) setv("cq-type", pre.type);
+			setv("cq-l", pre.length); setv("cq-w", pre.width); setv("cq-h", pre.height); setv("cq-q", pre.qty);
+			Object.entries(pre.options || {}).forEach(([k, n]) => { const c = document.getElementById("cq-o-" + k); if (c) c.checked = true; setv("cq-n-" + k, n); });
+		}
 		const box = document.querySelector(".sk-sheet") || document;
 		const rerun = debounceSearch(cabinPrice, "#cq-l-none");
 		box.querySelectorAll("input, select").forEach((el) => { el.addEventListener("input", rerun); el.addEventListener("change", rerun); });
 		cabinPrice();
+	}
+	// SK 3-Dec "approve" (E): the quote is the app's output: open it or send it to the customer in one tap
+	function quoteDoneSheet(r) {
+		if (!r || !r.name || !r.pdf) return;
+		const mobile = (current && current.mobile) || "";
+		sheet(`<h3 class="sk-h">✅ ${t("mq_done")}: ${esc(r.name)}</h3>
+			<a class="sk-btn wide" href="${esc(r.pdf)}" target="_blank">📄 ${t("pdf")}</a>
+			<button class="sk-btn ok wide" data-act="wa-send" data-doctype="Quotation" data-name="${esc(r.name)}" data-mobile="${esc(mobile)}">💬 ${t("send_customer")}</button>
+			<button class="sk-btn wide" data-act="share-pdf" data-pdf="${esc(r.pdf)}" data-file="${esc(r.name)}.pdf">↗ ${t("share_pdf")}</button>
+			<button class="sk-btn wide" data-act="close-sheet">${t("back")}</button>`);
 	}
 	function cabinReq() {
 		const options = {};
@@ -3331,6 +3355,7 @@
 		const [d, o, mails] = await Promise.all([call("crm_detail", { doctype, name }), options(), call("mail_thread", { doctype, name }).catch(() => [])]);
 		const doc = d.doc;
 		S.detailDoc = doc;
+		S.detailD = d;
 		current = { doctype, name, mobile: doc.mobile_no || doc.phone, email: doc.email };
 		const statuses = (doctype === "CRM Lead" ? o.lead_statuses : o.deal_statuses) || [];
 		// SK 28-Oct mandatory gate: a status whose data is not there yet is locked (🔒) and says what to fill
@@ -5465,9 +5490,9 @@
 					if (r.discount_waiting) toast(t("cq_waiting"));
 					else if (r.submitted) toast(`✓ ${t("df_submitted")}`);
 					else if (r.submit_missing && r.submit_missing.length) toast(`${t("g_fill")}: ${r.submit_missing.join(", ")}`, true);
-					window.open(r.pdf, "_blank");
 				} finally { el.disabled = false; }
-				return go("detail");
+				await go("detail");
+				return quoteDoneSheet(r);
 			}
 			case "fl-bq-save": {
 				const req = buildingReq();
@@ -5509,30 +5534,48 @@
 				const items = [...Array(S.qLines).keys()].map((k) => ({ item_code: val("ql-item" + k), qty: val("ql-qty" + k), rate: val("ql-rate" + k), description: val("ql-desc" + k) })).filter((x) => x.item_code);
 				try {
 					const r = await call("flow_make_quotation", { deal: S.qDeal, lead: S.qLead, items: JSON.stringify(items), valid_days: val("ql-valid"), note: val("ql-note") }, true);
-					closeSheet(); window.open(r.pdf, "_blank");
+					closeSheet();
 					if (r.submitted) saved(`${t("fl_quote_saved")}: ${r.name} · ${t("g_qsubmitted")}`);
 					else toast(`${t("fl_quote_saved")}: ${r.name}. ${t("g_fill")}: ${(r.missing || []).join(", ")}`, true);
+					await go("detail");
+					return quoteDoneSheet(r);
 				} finally { el.disabled = false; }
-				return go("detail");
 			}
-			case "fl-order":
+			case "fl-order": {
 				S.flQuote = el.dataset.name;
+				const cn = S.foCust = await call("order_customer_needs", { quotation: el.dataset.name }).catch(() => ({ keys: [] }));
+				const want = (k) => (cn.keys || []).includes(k);
+				// SK 3-Dec "approve": the customer's GSTIN (or No GSTIN), billing address and PIN come here, with the order
+				const cust = !(cn.keys || []).length ? "" : `<div class="sk-card sk-gate"><div class="sk-item-title">🧾 ${t("g_cust")}</div>
+					<p class="sk-note">${(cn.missing || []).map(esc).join(" · ")}</p>
+					<div ${want("gstin") ? "" : "hidden"}>${formField("fo-gstin", t("g_gstin"))}<label class="sk-check"><input id="fo-unreg" type="checkbox"> ${t("g_unreg")}</label></div>
+					<div ${want("address") ? "" : "hidden"}>${formField("fo-addr", t("g_addr"), true)}
+					<label class="sk-field"><span>${t("g_pin")}</span><div class="sk-input-row"><input id="fo-pin" type="tel" maxlength="6"></div></label>
+					<label class="sk-field"><span>${t("g_state")} <small>(${t("auto_gstin")})</small></span><select id="fo-state" class="sk-select"><option value=""></option>${opts("gst_states", GST_STATES).map((x) => `<option>${esc(x)}</option>`).join("")}</select></label></div></div>`;
 				// SK 28-Oct mandatory gate: Deal Won needs order date, promised delivery date and the PO number or PO copy
-				return sheet(`<h3 class="sk-h">✅ ${t("fl_order_received")}</h3><p class="sk-note">${esc(el.dataset.name)} · ${t("fl_order_why")}</p>
+				return sheet(`<h3 class="sk-h">✅ ${t("fl_order_received")}</h3><p class="sk-note">${esc(el.dataset.name)} · ${t("fl_order_why")}</p>${cust}
 					<label class="sk-field"><span>${t("g_order_date")} *</span><input id="fo-odate" type="date" value="${new Date().toISOString().slice(0, 10)}"></label>
 					<label class="sk-field"><span>${t("fl_delivery")} *</span><input id="fo-date" type="date"></label>
 					${formField("fo-po", t("fl_po_no") + " *")}<label class="sk-field"><span>${t("g_po_date")} *</span><input id="fo-podate" type="date"></label>
 					${photoField("fo-pophoto", "📷 " + t("g_po_photo"))}
 					<button class="sk-btn ok wide" data-act="fl-order-save">${t("save")}</button><button class="sk-btn wide" data-act="close-sheet">${t("back")}</button>`);
+			}
 			case "fl-order-save": {
 				const poFile = document.getElementById("fo-pophoto");
+				const cw = (k) => ((S.foCust && S.foCust.keys) || []).includes(k), unreg = !!(document.getElementById("fo-unreg") || {}).checked;
+				const gst = (val("fo-gstin") || "").toUpperCase(), gstOk = /^[0-9]{2}[A-Z0-9]{10}[0-9A-Z]{3}$/.test(gst);
+				if (!mustFill([["fo-gstin", t("g_gstin"), !cw("gstin") || unreg || gstOk], ["fo-addr", t("g_addr"), !cw("address") || !!val("fo-addr")],
+					["fo-pin", t("g_pin"), !cw("address") || /^\d{6}$/.test(val("fo-pin"))],
+					["fo-state", t("g_state"), !cw("address") || !!val("fo-state") || gstOk || !(unreg || cw("gstin"))]])) return;
 				if (!mustFill([["fo-odate", t("g_order_date")], ["fo-date", t("fl_delivery")],
 					["fo-po", t("g_po_or_photo"), !!val("fo-po") || !!(poFile && poFile.files[0])],
 					["fo-podate", t("g_po_date"), !val("fo-po") || !!val("fo-podate") || !!(poFile && poFile.files[0])]])) return;
 				el.disabled = true;
 				try {
 					const r = await call("flow_order_received", { quotation: S.flQuote, delivery_date: val("fo-date"), po_no: val("fo-po"),
-						order_date: val("fo-odate"), po_date: val("fo-podate") || null, po_photo: await photoUrl("fo-pophoto") }, true);
+						order_date: val("fo-odate"), po_date: val("fo-podate") || null, po_photo: await photoUrl("fo-pophoto"),
+						gstin: cw("gstin") && !unreg ? gst : null, unregistered: cw("gstin") && unreg ? 1 : 0,
+						address: cw("address") ? val("fo-addr") : null, pincode: cw("address") ? val("fo-pin") : null, state: cw("address") ? val("fo-state") || null : null }, true);
 					closeSheet(); saved(r.submitted ? `${t("g_won")}: ${r.name}` : `${t("fl_so_saved")}: ${r.name}. ${t("g_wait_confirm")}`);
 				} finally { el.disabled = false; }
 				return go("detail");

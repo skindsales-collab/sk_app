@@ -912,3 +912,7 @@ body.sk-kiosk .sk-head, body.sk-kiosk .sk-viewbar, body.sk-kiosk .sk-bottom { di
 .sk-iv-cam { width: 160px; height: 120px; border-radius: 8px; background: #000; margin: 6px 0; }
 .sk-iv-timer { font-weight: 700; color: #d6453f; font-size: 18px; }
 .sk-call-office { margin-top: 14px; background: #2e9d5b; color: #fff; text-align: center; text-decoration: none; display: block; }
+
+/* SK 3-Dec minimum-input quote: rarely used fields folded under More */
+.sk-cq-more { margin: 8px 0; border: 1px solid #d0d7de; border-radius: 10px; padding: 6px 10px; }
+.sk-cq-more > summary { cursor: pointer; font-weight: 600; padding: 4px 0; }

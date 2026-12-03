@@ -11,7 +11,7 @@ import frappe
 
 
 def order_received(user: str, quotation: str, delivery_date=None, po_no: str | None = None, po_photo: str | None = None,
-		order_date=None, po_date=None) -> dict:
+		order_date=None, po_date=None, customer_details: dict | None = None) -> dict:
 	"""Step 3 (Sales): the customer said yes = Deal Won (SK 28-Oct). Mandatory gate: order date, promised delivery
 	date and the customer's PO number or PO copy; the quotation must be complete. The Sales Order is made from the
 	quotation and submitted; the deal then shows Won. When the person may not submit orders it waits for the
@@ -28,6 +28,20 @@ def order_received(user: str, quotation: str, delivery_date=None, po_no: str | N
 		frappe.throw(_("The delivery date is before the order date"))
 	q = frappe.get_doc("Quotation", quotation)
 	q.check_permission("write")
+	# SK 3-Dec "approve": the customer's GSTIN (or No GSTIN), billing address and PIN are asked here, with the order, not
+	# before the quote; the order is not saved until ERPNext has them (the state comes from the GSTIN)
+	if q.quotation_to == "Customer" and q.party_name:
+		if customer_details and any(v not in (None, "", 0, "0") for v in customer_details.values()):
+			from sk_app.writers.customer import same_gstin
+
+			other = same_gstin(customer_details.get("gstin"), q.party_name)
+			if other:  # the same company already is a customer: say so plainly, nothing is saved twice
+				frappe.throw(_("GSTIN {0} is already on customer {1} ({2}). On the deal tap 'Use this customer', then make the quote for it "
+					"and the order.").format((customer_details.get("gstin") or "").upper(), other.customer_name, other.name), title=_("Same GSTIN"))
+			gates.complete_customer(q.party_name, **customer_details)
+		cust = gates.customer_missing(q.party_name)
+		if cust:
+			gates.stop(_("Order cannot be saved"), [(k, _("Customer: {0}").format(t)) for k, t in cust])
 	deal = q.get("crm_deal")
 	if deal and frappe.db.exists("CRM Deal", deal):  # the deal's own data first, so Won is not refused at the end
 		lead_gaps = gates.record_missing("CRM Deal", frappe.get_doc("CRM Deal", deal))

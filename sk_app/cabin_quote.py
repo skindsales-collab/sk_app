@@ -172,7 +172,20 @@ def options(user: str | None = None) -> dict:
 	return {"version": rc["version"], "types": [{"key": k, "label": v["label"], "sizes": list(v.get("fixed", {}))} for k, v in rc["types"].items()],
 		"options": [{"key": k, "label": v["label"], "unit": v["unit"], "rate": v["rate"]} for k, v in rc["options"].items()],
 		"design_types": rc.get("design_price_types", []), "height": rc["standard_height_ft"], "max_discount": max_discount(user) if user else 0,
-		"terms": rc["terms"]}
+		"terms": rc["terms"], "top": top_options(rc)}
+
+
+def top_options(rc: dict | None = None, n: int = 4) -> list:
+	"""SK 3-Dec "approve" (D): the extras used most in the last year's quotes are shown first; the rest go under More."""
+	rc = rc or rate_card()
+	got = frappe.cache().get_value("sk_cabin_top_options")
+	if got is None:
+		since = frappe.utils.add_days(frappe.utils.nowdate(), -365)
+		count = {k: frappe.db.count("Quotation Item", {"description": ["like", f"{v['label'][:40]}%"], "docstatus": ["<", 2],
+			"creation": [">=", since]}) for k, v in rc["options"].items()}
+		got = sorted(rc["options"], key=lambda k: (-count[k], list(rc["options"]).index(k)))
+		frappe.cache().set_value("sk_cabin_top_options", got, expires_in_sec=86400)
+	return [k for k in got if k in rc["options"]][:n]
 
 
 # ---------- who may give a discount ----------

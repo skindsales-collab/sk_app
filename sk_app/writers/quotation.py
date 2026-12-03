@@ -174,7 +174,7 @@ def submit_quotation(user: str, quotation: str, quiet: bool = False) -> dict:
 		q.reload()
 		missing = gates.R.quotation_missing({"party_name": q.party_name, "valid_till": q.valid_till, "items": gates._rows(q),
 			"taxes": len(q.get("taxes") or []), "total_taxes_and_charges": q.total_taxes_and_charges, "terms": q.terms})
-		missing += gates.customer_missing(q.party_name) if q.quotation_to == "Customer" else []
+		missing += [x for x in gates.quote_customer_missing(q.party_name) if x[0] != "segment"] if q.quotation_to == "Customer" else []
 		return {"submitted": False, "missing": [t for _k, t in missing]}
 	finally:
 		frappe.set_user(current)

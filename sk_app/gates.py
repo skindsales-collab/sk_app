@@ -137,7 +137,7 @@ def status_missing(doctype: str, doc, status: str) -> list:
 	if step == "Quotation" and doctype == "CRM Deal":  # SK 1-Dec (deal 00160): the quote stage names the customer data still missing
 		from sk_app.erp_flow import customer_of
 
-		missing += [(k, w) for k, w in customer_missing(customer_of(doc.name), segment=True) if k != "customer"]
+		missing += [(k, w) for k, w in quote_customer_missing(customer_of(doc.name), doc.name) if k != "customer"]
 	if step in ("Quotation", "Negotiations", "Won"):
 		missing += R.deal_step_needs(step, *erp_docs(deal_of(doctype, doc), doc.name if doctype == "CRM Lead" else None))
 	return missing
@@ -261,6 +261,21 @@ def customer_missing(customer: str | None, segment: bool = False) -> list:
 	return out
 
 
+# SK 3-Dec "approve" (minimum input for a quote): a quote needs only the customer's name and mobile (plus the Cabin /
+# Non-Cabin group, filled from the deal). GSTIN, billing address, state and PIN are asked at the Sales Order, where
+# check_sales_order still needs the complete customer before it is submitted.
+QUOTE_CUSTOMER_KEYS = ("customer", "customer_name", "mobile_no", "segment")
+
+
+def quote_customer_missing(customer: str | None, deal: str | None = None) -> list:
+	"""What a quote needs from the customer. No customer yet on a deal is fine: the quote makes it from the deal."""
+	if not customer and deal:
+		d = frappe.db.get_value("CRM Deal", deal, ["organization", "lead_name", "mobile_no"], as_dict=True) or {}
+		out = [] if (d.get("organization") or d.get("lead_name")) else [("customer", "Customer's company or name on the deal")]
+		return out + ([] if R.mobile_ok(d.get("mobile_no")) else [("mobile_no", "Customer's mobile number")])
+	return [(k, t) for k, t in customer_missing(customer, segment=True) if k in QUOTE_CUSTOMER_KEYS]
+
+
 def complete_customer(customer: str, gstin=None, unregistered=0, gst_note=None, address=None, city=None, state=None,
 		pincode=None, mobile=None) -> dict:
 	"""Fill GSTIN / unregistered reason, billing address and mobile on a customer (from the deal screen)."""
@@ -354,10 +369,9 @@ def check_quote_step(doc, method=None):
 		why = None
 	if why:
 		frappe.throw(_(why) + f" ({deal}: {d.custom_design_status or '-'})", title=_("Step missing"))
-	# SK 23-Nov (approved): the customer's GSTIN (or No GSTIN), billing address and mobile are filled on the deal BEFORE a
-	# quote is made, so no quote is left as a draft that cannot be submitted
+	# SK 3-Dec (approve, replaces 23-Nov): before a quote only the customer's name and mobile; GSTIN / address at the order
 	if doc.is_new() and doc.get("quotation_to") == "Customer" and doc.get("party_name"):
-		missing = customer_missing(doc.party_name, segment=True)
+		missing = quote_customer_missing(doc.party_name)
 		if missing:
 			frappe.throw(_("Fill the customer details on the deal first (Customer card on the deal in SK App), then make the quote:")
 				+ "\n" + "\n".join(f"• {t}" for _k, t in missing), title=_("Customer details missing"))
@@ -406,7 +420,7 @@ def check_quotation(doc, method=None):
 	missing = R.quotation_missing({"party_name": doc.party_name, "valid_till": doc.valid_till, "items": _rows(doc),
 		"taxes": len(doc.get("taxes") or []), "total_taxes_and_charges": doc.total_taxes_and_charges, "terms": doc.terms})
 	if doc.quotation_to == "Customer" and doc.party_name:
-		missing += [(k, _("Customer: {0}").format(t)) for k, t in customer_missing(doc.party_name)]
+		missing += [(k, _("Customer: {0}").format(t)) for k, t in quote_customer_missing(doc.party_name) if k != "segment"]
 	if missing:
 		stop(_("Quotation {0} cannot be submitted").format(doc.name), missing)
 
