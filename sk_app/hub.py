@@ -183,6 +183,8 @@ def call_tool(name: str, arguments: dict) -> dict:
 		return _tool_error(f"{type(e).__name__}: {_clean(e)}")
 
 	frappe.clear_messages()  # msgprints from ERPNext validations are not for the JSON answer
+	if isinstance(output, dict) and "_mcp_content" in output:  # read_file: a picture goes back as an image, not as JSON text
+		return {"content": output["_mcp_content"], "isError": False}
 	text = json.dumps(output, default=str, ensure_ascii=False, indent=1)
 	if len(text) > hub_tools.MAX_ANSWER_CHARS:
 		text = (

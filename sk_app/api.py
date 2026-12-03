@@ -2338,6 +2338,14 @@ def flow_order_received(quotation, delivery_date=None, po_no=None, po_photo=None
 	return order_w.order_received(_me().user, quotation, delivery_date, po_no, po_photo, order_date, po_date, customer_details=details)
 
 
+@frappe.whitelist(methods=["POST"])
+def ms_quote_send(deal, price, files=None, note=None):
+	"""SK 3-Dec (approve): machine shifting quote from the RFQ: files + our price; Claude writes the quote."""
+	from sk_app import ms_quote
+
+	return ms_quote.send_for_quote(_me().user, deal, price, _list(files), note)
+
+
 @frappe.whitelist()
 def cabin_quote_prefill(deal):
 	"""SK 3-Dec (A): the quote screen filled from the deal and design's drawing data."""

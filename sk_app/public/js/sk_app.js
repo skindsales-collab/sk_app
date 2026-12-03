@@ -1106,7 +1106,7 @@
 		dk_text: "Tell us (speak or type, Marathi or English)", dk_send: "Send", dk_sent: "Sent", dk_reply_in: "Reply within 1 working day.",
 		dk_pick_kind: "Pick Problem, Question or Suggestion", dk_my: "My requests", dk_st_sent: "Sent", dk_st_solving: "Being solved",
 		dk_st_ceo: "Waiting CEO approval", dk_st_solved: "Solved: read the reply", dk_st_closed: "Closed", dk_from: "From", dk_with: "With",
-		dk_by: "Reply by", dk_reply: "Reply", dk_solved: "✅ Solved", dk_not_solved: "❌ Not solved", dk_type: "Solution type", mq_more_opts: "More extras", mq_more: "More (height, transport, discount, corrected amount)", mq_make: "Make quote", mq_done: "Quote ready",
+		dk_by: "Reply by", dk_reply: "Reply", dk_solved: "✅ Solved", dk_not_solved: "❌ Not solved", dk_type: "Solution type", msq_btn: "Machine shifting quote", msq_why: "Attach what the customer sent and type our price. Claude writes the full quote from it (scope, terms) and you get Check and send within about an hour.", msq_rfq: "Customer RFQ / mail / screenshot (a mail to sales@ is already on the deal)", msq_vendor: "Vendor quote (if any)", msq_price: "Our price, lump sum, before GST (₹)", msq_note: "Anything to add", msq_send: "Send for quote", msq_sent: "Sent: the quote comes as Check and send on My Day", mq_more_opts: "More extras", mq_more: "More (height, transport, discount, corrected amount)", mq_make: "Make quote", mq_done: "Quote ready",
 		dk_major: "needs CEO approval", dk_note: "Note (optional)", dk_save_type: "Save type", dk_reply_q: "Reply to the person (speak or type)",
 		dk_faq: "Add to the FAQ of this role", dk_solve_btn: "✅ Send reply and close", dk_wait_ceo: "Waiting for CEO approval before it can be closed.",
 		dk_approve: "✅ Approve", dk_reject: "✖ Reject", dk_hold: "⏸ Hold", dk_open_erp: "Open in ERPNext", dk_steps: "Steps",
@@ -1116,7 +1116,7 @@
 		dk_text: "सांगा (बोला किंवा लिहा, मराठी किंवा इंग्रजी)", dk_send: "पाठवा", dk_sent: "पाठवले", dk_reply_in: "1 कामाच्या दिवसात उत्तर.",
 		dk_pick_kind: "अडचण, प्रश्न किंवा सूचना निवडा", dk_my: "माझ्या विनंत्या", dk_st_sent: "पाठवले", dk_st_solving: "सोडवत आहेत",
 		dk_st_ceo: "CEO मंजुरीची वाट", dk_st_solved: "सोडवले: उत्तर वाचा", dk_st_closed: "बंद", dk_from: "कडून", dk_with: "कडे",
-		dk_by: "उत्तर तारीख", dk_reply: "उत्तर", dk_solved: "✅ सुटले", dk_not_solved: "❌ सुटले नाही", dk_type: "उपायाचा प्रकार", mq_more_opts: "इतर extras", mq_more: "अधिक (उंची, वाहतूक, सूट, बदललेली रक्कम)", mq_make: "कोटेशन बनवा", mq_done: "कोटेशन तयार",
+		dk_by: "उत्तर तारीख", dk_reply: "उत्तर", dk_solved: "✅ सुटले", dk_not_solved: "❌ सुटले नाही", dk_type: "उपायाचा प्रकार", msq_btn: "मशीन शिफ्टिंग कोटेशन", msq_why: "ग्राहकाने पाठवलेले जोडा आणि आपली किंमत लिहा. Claude त्यावरून पूर्ण कोटेशन (scope, अटी) बनवेल; सुमारे एका तासात Check and send येईल.", msq_rfq: "ग्राहकाचे RFQ / मेल / screenshot (sales@ वर आलेला मेल deal वर आधीच आहे)", msq_vendor: "Vendor चे कोटेशन (असल्यास)", msq_price: "आपली किंमत, lump sum, GST शिवाय (₹)", msq_note: "आणखी काही", msq_send: "कोटेशनसाठी पाठवा", msq_sent: "पाठवले: कोटेशन My Day वर Check and send म्हणून येईल", mq_more_opts: "इतर extras", mq_more: "अधिक (उंची, वाहतूक, सूट, बदललेली रक्कम)", mq_make: "कोटेशन बनवा", mq_done: "कोटेशन तयार",
 		dk_major: "CEO मंजुरी लागेल", dk_note: "टीप (हवी तर)", dk_save_type: "प्रकार जतन करा", dk_reply_q: "त्या व्यक्तीला उत्तर (बोला किंवा लिहा)",
 		dk_faq: "या रोलच्या FAQ मध्ये जोडा", dk_solve_btn: "✅ उत्तर पाठवा आणि बंद करा", dk_wait_ceo: "बंद करण्याआधी CEO मंजुरीची वाट.",
 		dk_approve: "✅ मंजूर", dk_reject: "✖ नामंजूर", dk_hold: "⏸ थांबवा", dk_open_erp: "ERPNext मध्ये उघडा", dk_steps: "टप्पे",
@@ -3051,7 +3051,7 @@
 	function flowButtons(doctype, d) {
 		// SK 28-Oct mandatory gate: a draft quotation is submitted first (all data there); the order comes from a submitted one
 		if (doctype === "Quotation" && d.docstatus === 0)
-			return `<button class="sk-btn go wide" data-act="fl-qsubmit" data-name="${esc(d.name)}">📤 ${t("g_qsubmit")}</button>`;
+			return `<button class="sk-btn go wide" data-act="fl-qsubmit" data-name="${esc(d.name)}" data-pdf="${esc(d.pdf || "")}">📤 ${t("g_qsubmit")}</button>`;
 		if (doctype === "Quotation" && d.docstatus === 1 && !["Ordered", "Lost", "Expired"].includes(d.status))
 			return `<button class="sk-btn ok wide" data-act="fl-order" data-name="${esc(d.name)}">✅ ${t("fl_order_received")}</button>`;
 		if (doctype === "Sales Order" && d.docstatus === 0)
@@ -3405,6 +3405,7 @@
 			${doctype === "CRM Deal" && d.quote_gate && d.quote_gate.can_approve_drawing ? `<button class="sk-btn go wide" data-act="drawing-ok" data-name="${esc(name)}">✅ ${t("df_approve")}</button>` : ""}
 			${doctype === "CRM Deal" && !quoteOk(d) ? `<div class="sk-card sk-gap sk-block"><div class="sk-item-title sk-due">⛔ ${t("df_quote_wait")}</div><p class="sk-note"><b>${t("qb_missing")}:</b><br>${quoteMissing(d).map((m) => "• " + esc(m)).join("<br>")}</p></div>` : ""}
 			${doctype === "CRM Deal" && quoteOk(d) ? `<button class="sk-btn go wide" data-act="fl-cabinq" data-dt="${esc(doctype)}" data-name="${esc(name)}">📝 ${t("fl_new_quote")}: ${t("cq_title")}</button>` : ""}
+			${doctype === "CRM Deal" && !/cabin/i.test(doc.sk_segment || "") ? `<button class="sk-btn go wide" data-act="fl-msq" data-name="${esc(name)}">🚚 ${t("msq_btn")}</button>` : ""}
 			${doctype === "CRM Deal" && quoteOk(d) ? `<button class="sk-btn wide" data-act="fl-quote" data-dt="${esc(doctype)}" data-name="${esc(name)}">📝 ${t("cq_other")}</button>` : ""}
 			${d.quote_pending && d.quote_pending.file ? `<div class="sk-card sk-gap"><div class="sk-item-title">📄 ${t("dq_title")}</div><div class="sk-item-meta">${esc(d.quote_pending.file)}</div>
 				<p class="sk-note">${t("dq_how")}</p></div>` : ""}
@@ -5584,6 +5585,24 @@
 				el.disabled = true;
 				try { await call("flow_submit_quotation", { quotation: el.dataset.name }, true); saved(t("g_qsubmitted")); }
 				finally { el.disabled = false; }
+				await go("detail");
+				return el.dataset.pdf ? quoteDoneSheet({ name: el.dataset.name, pdf: el.dataset.pdf }) : undefined; // SK 3-Dec: send at once
+			}
+			case "fl-msq": // SK 3-Dec (approve): machine shifting quote from what the customer sent + our price
+				S.msqDeal = el.dataset.name;
+				return sheet(`<h3 class="sk-h">🚚 ${t("msq_btn")}</h3><p class="sk-note">${t("msq_why")}</p>
+					${photoField("msq-rfq", "📎 " + t("msq_rfq"), true)}${photoField("msq-vendor", "📎 " + t("msq_vendor"), true)}
+					<label class="sk-field"><span>${t("msq_price")} *</span>${qtyBox("msq-price", "")}</label>
+					${formField("msq-note", t("msq_note") + ` (${t("optional")})`, true)}
+					<button class="sk-btn ok wide" data-act="fl-msq-send">📤 ${t("msq_send")}</button><button class="sk-btn wide" data-act="close-sheet">${t("back")}</button>`);
+			case "fl-msq-send": {
+				if (!mustFill([["msq-price", t("msq_price"), Number(val("msq-price")) > 0]])) return;
+				el.disabled = true;
+				try {
+					const files = [await photoUrl("msq-rfq"), await photoUrl("msq-vendor")].filter(Boolean);
+					await call("ms_quote_send", { deal: S.msqDeal, price: val("msq-price"), files: JSON.stringify(files), note: val("msq-note") }, true);
+					closeSheet(); saved(t("msq_sent"));
+				} finally { el.disabled = false; }
 				return go("detail");
 			}
 			case "fl-confirm": { el.disabled = true; const r = await call("flow_confirm_order", { sales_order: el.dataset.name }, true); saved(`✔ ${r.name} · ${r.status}`); return go("detail"); }

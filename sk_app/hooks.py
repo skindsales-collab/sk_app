@@ -74,7 +74,8 @@ doc_events = {
 		"before_insert": ["sk_app.doubles.check_deal", "sk_app.gates.check_new_deal"], "on_update": ["sk_app.deal_quotes.on_deal_update", "sk_app.lead_follow.on_deal_update"]},
 	# SK 4-Nov: members also work in ERPNext or through Claude: the quote / payment checks run on the record, whatever the route
 	"Quotation": {"before_validate": "sk_app.party_currency.warm", "before_insert": "sk_app.gates.check_quote_step", "before_submit": ["sk_app.gates.check_quote_step", "sk_app.gates.check_quote_scope", "sk_app.gates.check_quotation"],
-		"validate": "sk_app.writers.quotation.on_validate", "on_submit": "sk_app.quote_pdf.attach_on_submit"},
+		"validate": "sk_app.writers.quotation.on_validate", "on_submit": ["sk_app.quote_pdf.attach_on_submit", "sk_app.ms_quote.on_quote_submit"],
+		"after_insert": "sk_app.ms_quote.on_quote_insert"},  # SK 3-Dec: machine shifting quote from the RFQ
 	"Item": {"validate": "sk_app.writers.item.on_validate"},
 	# SK 4-Nov rebuild (S3): the customer's salesperson is set at save, not the next night (the nightly run stays as a safety net)
 	"Customer": {"before_insert": "sk_app.segments.customer_group_from_deal", "validate": "sk_app.writers.customer.check_same_gstin", "after_insert": "sk_app.writers.customer.after_insert",

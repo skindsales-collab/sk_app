@@ -57,6 +57,9 @@ def after_migrate():
 	ensure_rows()  # SK 4-Nov rebuild: one SK Path Switch row per module, all Old + Warn only (nothing changes until SK switches)
 	ensure_crm_fields()
 	ensure_mail_fields()
+	from sk_app import ms_quote
+
+	_safe(ms_quote.ensure_setup, "machine shifting quote setup")  # SK 3-Dec
 	from sk_app import segments
 
 	segments.ensure_customer_groups()

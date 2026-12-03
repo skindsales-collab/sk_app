@@ -381,6 +381,46 @@ def attach_file(doctype: str, name: str, file_name: str, content_base64: str, pr
 	return {"file_url": f.file_url, "on": f"{doctype} {name}", "fields": list((fields or {}).keys())}
 
 
+IMAGE_TYPES = {"png": "image/png", "jpg": "image/jpeg", "jpeg": "image/jpeg", "webp": "image/webp", "gif": "image/gif"}
+
+
+def read_file(doctype: str, name: str, file_name: str | None = None) -> dict:
+	"""SK 3-Dec (machine shifting quote from the RFQ): what a file on a record says, read inside ERPNext (no outside
+	service). A PDF comes back as its text, an image (screenshot / photo) as the picture itself. Only files on a record
+	the signed-in person may read. Without file_name: the list of the record's files."""
+	import base64
+	import io
+
+	_can_read(doctype)
+	if not frappe.has_permission(doctype, "read", doc=name):
+		raise frappe.PermissionError(f"Not permitted to read {doctype} {name}")
+	files = frappe.get_all("File", filters={"attached_to_doctype": doctype, "attached_to_name": name, "is_folder": 0},
+		fields=["name", "file_name", "file_size", "creation"], order_by="creation asc")
+	if not file_name:
+		return {"files": files}
+	row = next((f for f in files if f.file_name == file_name or f.name == file_name), None)
+	if not row:
+		frappe.throw(frappe._("No file {0} on {1} {2}").format(file_name, doctype, name))
+	f = frappe.get_doc("File", row.name)
+	raw = f.get_content()
+	raw = raw.encode() if isinstance(raw, str) else raw
+	ext = (f.file_name or "").rsplit(".", 1)[-1].lower()
+	if ext == "pdf":
+		from pypdf import PdfReader
+
+		pages = [p.extract_text() or "" for p in PdfReader(io.BytesIO(raw)).pages[:20]]
+		text = "\n\n".join(f"[page {i + 1}]\n{t.strip()}" for i, t in enumerate(pages))
+		return {"file": f.file_name, "pages": len(pages), "text": text or "(no text in this PDF: it is a scan; ask for a photo or the mail)"}
+	if ext in IMAGE_TYPES:
+		if len(raw) > 5 * 1024 * 1024:
+			frappe.throw(frappe._("Picture over 5 MB"))
+		return {"_mcp_content": [{"type": "text", "text": f"{f.file_name} on {doctype} {name}"},
+			{"type": "image", "data": base64.b64encode(raw).decode(), "mimeType": IMAGE_TYPES[ext]}]}
+	if ext in ("txt", "csv", "eml", "html", "htm"):
+		return {"file": f.file_name, "text": raw.decode("utf-8", "ignore")[:MAX_ANSWER_CHARS - 500]}
+	frappe.throw(frappe._("This file type ({0}) cannot be read here: PDF, picture or text only").format(ext))
+
+
 def _internal_record_of(doctype: str, name: str) -> str | None:
 	"""The internal Project behind a customer-facing record: deal -> its quotation -> sales order -> project."""
 	try:
@@ -561,6 +601,8 @@ TOOLS = {
 			},
 			["doctype"],
 		),
+		_tool(read_file, "Read a file on a record", "What a file attached to a record says, read inside ERPNext: a PDF as text, a screenshot / photo as the picture. Without file_name: the record's file list. Use it for a customer's RFQ or a vendor quote on a CRM Deal.",
+			{"doctype": {"type": "string"}, "name": {"type": "string"}, "file_name": {"type": "string", "description": "file name or File id; leave out to list the files"}}, ["doctype", "name"]),
 		_tool(get_record, "Get one record", "One full record including its child tables (items, taxes ...).", {"doctype": {"type": "string"}, "name": {"type": "string"}}, ["doctype", "name"]),
 		_tool(count_records, "Count records", "How many records match the filters.", {"doctype": {"type": "string"}, "filters": _FILTERS}, ["doctype"]),
 		_tool(item_stock, "Stock of an item", "Stock of one item in every warehouse: actual, reserved, ordered and projected qty.", {"item_code": {"type": "string"}}, ["item_code"]),
