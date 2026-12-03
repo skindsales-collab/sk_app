@@ -10,3 +10,5 @@ sk_app.patches.drop_old_crm_load_assignment_mails
 sk_app.patches.tick_pairs_with_own_voucher_numbers
 sk_app.patches.crm_deal_layout_cabin_first
 sk_app.patches.relink_won_deals_1dec
+sk_app.patches.merge_sources_statuses_1dec
+sk_app.patches.move_cold_junk_1dec

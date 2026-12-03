@@ -57,6 +57,12 @@ def cold_list(user: str, q: str | None = None) -> list[dict]:
 	if not has_field():
 		return []
 	filters = {"lead_owner": user, "converted": 0, FIELD: 1}
+	# SK 1-Dec Fix 18: Lost / Junk ones are not call-list work (they go to the Marketing list)
+	from sk_app.lead_status import closed_lead_statuses
+
+	shut = [x for x in closed_lead_statuses() if x != "Deal Won"]
+	if shut:
+		filters["status"] = ["not in", shut]
 	or_filters = None
 	if (q or "").strip():
 		like = f"%{q.strip()}%"
@@ -140,3 +146,24 @@ def move_all_once():
 		return
 	move_all()
 	frappe.db.set_default("sk_cold_to_marketing", "1")
+
+
+def check_no_junk(doc, method=None):
+	"""CRM Lead validate (app, desk, SK Hub): a cold-calling / marketing lead is never set to Junk (SK 1-Dec Fix 18)."""
+	from sk_app.cold_rules import NO_JUNK, junk_refused
+
+	if not doc.has_value_changed("status") or frappe.flags.in_migrate or frappe.flags.in_patch:
+		return
+	typ = frappe.get_cached_value("CRM Lead Status", doc.status, "type") if doc.status else None
+	if junk_refused(typ, doc.status, doc.get(FIELD), doc.get("source")):
+		frappe.throw(_(NO_JUNK), title=_("Not Junk"))
+
+
+def cold_filter() -> list:
+	"""For Junk / Lost counts: leave out cold-calling and marketing leads (SK 1-Dec Fix 18)."""
+	from sk_app.cold_rules import MARKETING_SOURCES
+
+	out = [["source", "not in", list(MARKETING_SOURCES)]]
+	if has_field():
+		out.append([FIELD, "!=", 1])
+	return out

@@ -185,7 +185,12 @@ def sales(user: str, segment=None, only_self=False) -> list[dict]:
 	if _has("CRM Lead"):
 		# SK 1-Nov logic check B7: a lead that became a deal is counted on its deal only (no double count)
 		for l in frappe.get_all("CRM Lead", filters={"status": ["in", list(lead_closed)], "converted": 0, **since, **seg, **_in("lead_owner", owners)},
-				fields=["name", "first_name", "organization", "status", "lead_owner", "modified"], limit=0):
+				fields=["name", "first_name", "organization", "status", "lead_owner", "modified", "source"]
+				+ (["sk_cold"] if frappe.get_meta("CRM Lead").has_field("sk_cold") else []), limit=0):
+			from sk_app.cold_rules import is_cold
+
+			if lead_closed[l.status] != "Deal Won" and is_cold(l.get("sk_cold"), l.source):
+				continue  # SK 1-Dec Fix 18: cold-calling / marketing data is not a Junk / Lost lead
 			done[lead_closed[l.status]].append(_row(l.organization or l.first_name or l.name, f"{str(l.modified)[:10]} · {_name(l.lead_owner)}", None, "CRM Lead", l.name))
 	if _has("CRM Deal"):
 		kinds = {r.name: r.type for r in frappe.get_all("CRM Deal Status", fields=["name", "type"])}
