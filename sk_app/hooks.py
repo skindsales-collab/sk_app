@@ -169,3 +169,6 @@ on_session_creation = "sk_app.applock.on_login"
 
 # SK 8-Dec: one lock in front of every save / upload / export for a view-only login (sk_app.core.view_only)
 before_request = ["sk_app.core.view_only.before_request"]
+
+# SK 8-Dec: a cabin BOM keeps the rates typed in it (ERPNext re-read them from valuation on every save / Update Cost)
+override_doctype_class = {"BOM": "sk_app.bom_rates.SKBOM"}
