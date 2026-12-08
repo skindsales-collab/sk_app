@@ -1,0 +1,60 @@
+{
+ "doctype": "DocType",
+ "name": "SK Day Minutes Row",
+ "module": "SK App",
+ "custom": 0,
+ "engine": "InnoDB",
+ "creation": "2026-12-08 15:00:00.000000",
+ "modified": "2026-12-08 15:00:00.000000",
+ "owner": "Administrator",
+ "modified_by": "Administrator",
+ "description": "One activity of the day: count, minutes and one example record.",
+ "field_order": [
+  "activity",
+  "label",
+  "count",
+  "minutes",
+  "example"
+ ],
+ "fields": [
+  {
+   "fieldname": "activity",
+   "fieldtype": "Data",
+   "label": "Activity",
+   "in_list_view": 1
+  },
+  {
+   "fieldname": "label",
+   "fieldtype": "Data",
+   "label": "Label",
+   "in_list_view": 1
+  },
+  {
+   "fieldname": "count",
+   "fieldtype": "Int",
+   "label": "Count",
+   "in_list_view": 1
+  },
+  {
+   "fieldname": "minutes",
+   "fieldtype": "Float",
+   "label": "Minutes",
+   "in_list_view": 1
+  },
+  {
+   "fieldname": "example",
+   "fieldtype": "Data",
+   "label": "Example record",
+   "in_list_view": 1
+  }
+ ],
+ "states": [],
+ "actions": [],
+ "links": [],
+ "sort_field": "creation",
+ "sort_order": "DESC",
+ "index_web_pages_for_search": 0,
+ "istable": 1,
+ "editable_grid": 1,
+ "permissions": []
+}

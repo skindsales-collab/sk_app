@@ -87,7 +87,8 @@ FUNCTIONS = {
 		# SK 28-Oct (Aarti is acting purchase manager with HR): she raises purchase requisitions from HR too
 		# SK 20-Nov: HR is Samir now and his main HR work is recruitment: Hiring first; the purchase requisition button was
 		# Aarti's (acting purchase manager) and leaves HR with her
-		"tiles": COMMON_TILES[:1] + ["hiring", "attendance", "new_joiner"] + COMMON_TILES[1:] + ["team_scorecards", "mail"],  # SK 17-Nov: hiring
+		# SK 8-Dec 480-minute day: HR (Samir) gets Team Reports for the presence view (thumb vs minutes)
+		"tiles": COMMON_TILES[:1] + ["hiring", "attendance", "new_joiner", "team_reports"] + COMMON_TILES[1:] + ["team_scorecards", "mail"],  # SK 17-Nov: hiring
 		"live": True,
 		"erpnext_roles": ["HR User", "HR Manager"],
 		"desk": "/app/hr",

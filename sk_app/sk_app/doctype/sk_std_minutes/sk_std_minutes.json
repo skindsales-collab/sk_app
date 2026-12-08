@@ -1,0 +1,124 @@
+{
+ "doctype": "DocType",
+ "name": "SK Std Minutes",
+ "module": "SK App",
+ "custom": 0,
+ "engine": "InnoDB",
+ "creation": "2026-12-08 15:00:00.000000",
+ "modified": "2026-12-08 15:00:00.000000",
+ "owner": "Administrator",
+ "modified_by": "Administrator",
+ "description": "SK 8-Dec-2026 480-minute day: standard minutes for each piece of work in ERPNext. SK edits the minutes here; the day's minutes of every person are counted from these.",
+ "field_order": [
+  "activity_key",
+  "role",
+  "label_en",
+  "label_mr",
+  "column_1",
+  "source_doctype",
+  "rule",
+  "match_value",
+  "minutes",
+  "max_per_day",
+  "active"
+ ],
+ "fields": [
+  {
+   "fieldname": "activity_key",
+   "fieldtype": "Data",
+   "label": "Activity key",
+   "reqd": 1,
+   "unique": 1,
+   "in_list_view": 1
+  },
+  {
+   "fieldname": "role",
+   "fieldtype": "Select",
+   "label": "Role",
+   "options": "Sales\nAccounts\nPurchase\nStore\nProduction\nHR\nAll",
+   "reqd": 1,
+   "in_list_view": 1,
+   "in_standard_filter": 1
+  },
+  {
+   "fieldname": "label_en",
+   "fieldtype": "Data",
+   "label": "Label (English)",
+   "reqd": 1,
+   "in_list_view": 1
+  },
+  {
+   "fieldname": "label_mr",
+   "fieldtype": "Data",
+   "label": "Label (Marathi)"
+  },
+  {
+   "fieldname": "column_1",
+   "fieldtype": "Column Break",
+   "label": ""
+  },
+  {
+   "fieldname": "source_doctype",
+   "fieldtype": "Link",
+   "label": "Source DocType",
+   "options": "DocType"
+  },
+  {
+   "fieldname": "rule",
+   "fieldtype": "Select",
+   "label": "Rule",
+   "options": "create\nsubmit\nstatus change\nreal duration\nper line\nwork book type",
+   "reqd": 1
+  },
+  {
+   "fieldname": "match_value",
+   "fieldtype": "Data",
+   "label": "Match (status / work type)",
+   "description": "Status the record moves to, work book type, 'amended' for a revised quotation, 'short' for a one-word desk reply"
+  },
+  {
+   "fieldname": "minutes",
+   "fieldtype": "Float",
+   "label": "Minutes",
+   "in_list_view": 1,
+   "description": "Standard minutes per record (per line for 'per line'; added to the real time for 'real duration')"
+  },
+  {
+   "fieldname": "max_per_day",
+   "fieldtype": "Float",
+   "label": "Max minutes per day",
+   "description": "0 = no cap"
+  },
+  {
+   "fieldname": "active",
+   "fieldtype": "Check",
+   "label": "Active",
+   "default": "1",
+   "in_list_view": 1
+  }
+ ],
+ "states": [],
+ "actions": [],
+ "links": [],
+ "sort_field": "role",
+ "sort_order": "ASC",
+ "index_web_pages_for_search": 0,
+ "permissions": [
+  {
+   "role": "System Manager",
+   "read": 1,
+   "write": 1,
+   "create": 1,
+   "delete": 1,
+   "report": 1,
+   "export": 1
+  },
+  {
+   "role": "HR Manager",
+   "read": 1,
+   "report": 1
+  }
+ ],
+ "autoname": "field:activity_key",
+ "title_field": "label_en"
+}

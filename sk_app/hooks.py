@@ -28,7 +28,8 @@ jinja = {"methods": ["sk_app.cabin_quote.sk_cabin_quote_html", "sk_app.tax_invoi
 scheduler_events = {
 	"hourly": ["sk_app.deal_quotes.sync", "sk_app.lead_follow.hourly", "sk_app.guide.hourly", "sk_app.day_report.auto_reports", "sk_app.activities.noon_nudge", "sk_app.mailbox.remind",
 		"sk_app.hiring.hourly",  # SK 17-Nov hiring: 48 h hand-over to HR, interview reminders, 6-month and 7-day clean-ups
-		"sk_app.old_crm_load.hourly"],  # SK 6-Nov: old CRM leads SK uploads as a File are loaded once
+		"sk_app.old_crm_load.hourly",  # SK 6-Nov: old CRM leads SK uploads as a File are loaded once
+		"sk_app.time480.hourly"],  # SK 8-Dec 480-minute day: 9 AM - 8 PM count + 12 noon under-120 card
 	# IndiaMART / JustDial / GeM mails to the team mailboxes become CRM leads (free route, point 14)
 	"cron": {"*/5 * * * *": ["sk_app.lead_sources.scan", "sk_app.mailbox.link_known", "sk_app.mailbox.route_suppliers", "sk_app.mailbox.auto_leads"],
 		# SK 27-Oct: the AI's actions to lift each graph, every morning before work
@@ -39,7 +40,8 @@ scheduler_events = {
 		"0 2 * * *": ["sk_app.issue_desk.auto_close", "sk_app.mailbox.ensure_fetch_all"],  # SK 21-Nov: mailboxes stay on ALL mails
 		# SK 4-Nov before / after rebuild scorecard: the day's numbers saved once, the same way on the old and the new path
 		# SK 6-Nov KF-04447: every payment against its bill(s), nightly before the scorecard
-		"15 23 * * *": ["sk_app.writers.payment_allocate.link_unallocated"],
+		# SK 8-Dec 480-minute day: the day's final count + each person's AI action (time480.final)
+		"15 23 * * *": ["sk_app.writers.payment_allocate.link_unallocated", "sk_app.time480.final"],
 		# SK 6-Nov people rule: every active employee / service supplier in the app, nightly before the scorecard counts
 		"30 23 * * *": ["sk_app.writers.app_user.nightly", "sk_app.core.imports.check", "sk_app.core.gate.nightly"],  # SK 6-Nov: source vs ERPNext per import
 		# rebuild Flow 6 HR (New path): yesterday's punches -> Attendance once the Optick file is in (by 10 AM), one missed-punch
@@ -47,6 +49,8 @@ scheduler_events = {
 		"30 10 * * *": ["sk_app.writers.attendance.daily", "sk_app.writers.leave.check_holidays"],
 		"20 23 * * *": ["sk_app.writers.attendance.today"],  # job J 9-Nov: today's punches (any machine) at the end of the day
 		"45 23 * * *": ["sk_app.core.scorecard.nightly"],
+		# SK 8-Dec 480-minute day: the 8:30 AM plan of 420 minutes
+		"30 8 * * *": ["sk_app.time480.morning_plans"],
 		# SK 14-Nov "approve": the night check of all data since 1-Apr, after the payment linking and login runs above
 		"55 23 * * *": ["sk_app.core.night_check.nightly"],
 		# SK 17-Nov hiring: 10 AM and 4 PM Mon-Sat, the HR owners forward the WhatsApp resumes to the HR Gmail

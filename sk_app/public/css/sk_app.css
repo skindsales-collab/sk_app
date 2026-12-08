@@ -924,3 +924,20 @@ body.sk-readonly main .sk-micbox, body.sk-readonly main .sk-photo, body.sk-reado
 body.sk-readonly a[href^="tel:"], body.sk-readonly a[href^="mailto:"], body.sk-readonly a[href*="wa.me"], body.sk-readonly a[href^="whatsapp:"],
 body.sk-readonly [data-contact], body.sk-readonly .sk-contact, body.sk-readonly [data-kaadd], body.sk-readonly [data-kadone], body.sk-readonly [data-kafinish],
 body.sk-readonly [data-kaprio], body.sk-readonly [data-elsave], body.sk-readonly [data-ptype] { display: none !important; }
+/* SK 8-Dec 480-minute day: ring on My Day, plan list, Time tab */
+.sk-480 { background: var(--card); border-radius: 12px; padding: 10px 12px; margin: 8px 0; box-shadow: 0 1px 3px rgba(0,0,0,.08); }
+.sk-480 .sk-row { align-items: center; gap: 12px; }
+.sk-ring { width: 84px; height: 84px; flex: none; }
+.sk-ring-bg { fill: none; stroke: var(--light); stroke-width: 9; }
+.sk-ring-fg { fill: none; stroke-width: 9; stroke-linecap: round; stroke: var(--red); }
+.sk-ring-fg.c-green { stroke: var(--green); } .sk-ring-fg.c-amber { stroke: var(--yellow); }
+.sk-ring-v { font-size: 20px; font-weight: 700; fill: var(--ink); } .sk-ring-of { font-size: 11px; fill: var(--muted); }
+.c-green { color: var(--green); } .c-amber { color: var(--yellow); } .c-red { color: var(--red); }
+.sk-p480 { display: flex; align-items: center; gap: 8px; padding: 6px 2px; border-bottom: 1px solid var(--light); list-style: none; }
+.sk-p480 .sk-link { text-align: left; min-width: 0; overflow-wrap: anywhere; }
+.sk-p480.done .sk-link { color: var(--green); text-decoration: line-through; }
+.sk-p480.late { box-shadow: inset 3px 0 0 var(--red); padding-left: 6px; }
+.sk-p480s { padding: 0; margin: 4px 0; }
+.sk-owner { color: var(--navy); font-weight: 700; }
+.sk-t480-mv { max-width: 46%; font-size: 14px; }
+.sk-t480-more:empty { display: none; }

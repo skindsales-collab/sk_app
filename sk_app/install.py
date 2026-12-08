@@ -63,6 +63,9 @@ def after_migrate():
 	from sk_app.core.view_only import ensure_role as reviewer_role
 
 	_safe(reviewer_role, "view-only reviewer role")  # SK 8-Dec: SK Sales Reviewer stays read-only after every deploy
+	from sk_app.time480 import ensure_std_minutes
+
+	_safe(ensure_std_minutes, "480-minute day standard minutes")  # SK 8-Dec: seed rows added once, SK's edits kept
 	from sk_app import segments
 
 	segments.ensure_customer_groups()

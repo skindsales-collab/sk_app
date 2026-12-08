@@ -471,6 +471,23 @@ def morning() -> dict:
 			add(to, _("Possible double / wrong entries ({0})").format(dcount), doubles.report_html(found), dcount)
 	except Exception:
 		frappe.log_error("SK App morning mail: doubles section")
+	# 3b. SK 8-Dec 480-minute day: yesterday's people under 50% with their AI action, as lines inside the same mail
+	try:
+		from sk_app import day_report, time480
+
+		yday = frappe.utils.add_days(nowdate(), -1)
+		lines = time480.mail_lines(yday)
+		if lines:
+			to = routes.get("summary") or [frappe.db.get_value("User", u, "email") for u in ceos]
+			add(to, _("480-minute day: {0} under 50%").format(len(lines)), time480.mail_html(lines, yday), 0)
+			for boss in {frappe.db.get_value("SK App User", {"user": r["user"]}, "manager") for r in lines} - {None, ""} - set(ceos):
+				team = {p.user for p in day_report._team(boss)}
+				mine = [r for r in lines if r["user"] in team]
+				email = frappe.db.get_value("User", boss, "email")
+				if mine and has_real_email(email):
+					add([email], _("480-minute day: {0} of your team under 50%").format(len(mine)), time480.mail_html(mine, yday), 0, boss)
+	except Exception:
+		frappe.log_error("SK App morning mail: 480-minute section")
 	# 4. the CEO's count summary
 	summary_to = routes.get("summary") or [frappe.db.get_value("User", u, "email") for u in ceos]
 	add(summary_to, _("Summary: {0} open items, {1} people").format(len(rows), len(by)), summary_html(by, new, fixed_by_user, names, rows), 0)

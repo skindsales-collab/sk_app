@@ -32,7 +32,11 @@
 			score: "Score this month", target: "Target", actual: "Actual", not_live: "not live yet",
 			lang: "मराठी", leads: "Leads", deals: "Deals", due: "due", min: "min",
 			follow_up: "Follow-up", new_lead: "New Lead", training: "Training", day_report: "Day Report",
-			team_reports: "Team Reports", overdue: "Overdue", new_badge: "No call yet", next: "Next", last: "Last",
+			team_reports: "Team Reports", overdue: "Overdue",
+			t480_today: "Today", t480_plan: "Today's plan (420 min)", t480_score: "Score", t480_tap: "Tap work ERPNext cannot see", t480_acts: "Counted from ERPNext today",
+			tr_reports: "Reports", tr_time: "Time", t480_thumb: "Thumb", t480_gap: "Gap", t480_ai: "AI action", t480_trend: "Average minutes, last 7 days",
+			t480_move: "Move", t480_free: "free min", t480_records: "Records of the day", t480_presence: "Presence: thumb vs minutes", t480_none: "No minutes yet",
+			t480_late: "days late", t480_moved: "Moved to", t480_from: "From", t480_under: "under 50%", t480_my_trend: "Minutes, last 7 days", t480_plan_short: "Plan", new_badge: "No call yet", next: "Next", last: "Last",
 			call: "Call", whatsapp: "WhatsApp", email: "Email", status: "Status", notes: "Notes", add_note: "Add note",
 			note_q: "Note (type, speak or photo)", files: "Files & drawings", attach: "Attach photo / file",
 			tasks: "CRM tasks", calls: "Calls", quotations: "Quotations", sales_orders: "Sales Orders",
@@ -94,7 +98,11 @@
 			score: "या महिन्याचा स्कोअर", target: "लक्ष्य", actual: "प्रत्यक्ष", not_live: "अजून सुरू नाही",
 			lang: "English", leads: "लीड", deals: "डील", due: "मुदत", min: "मिनिटे",
 			follow_up: "फॉलो-अप", new_lead: "नवीन लीड", training: "प्रशिक्षण", day_report: "दिवसाचा अहवाल",
-			team_reports: "टीम अहवाल", overdue: "उशीर", new_badge: "अजून कॉल नाही", next: "पुढे", last: "शेवटचे",
+			team_reports: "टीम अहवाल", overdue: "उशीर",
+			t480_today: "आज", t480_plan: "आजचा प्लॅन (४२० मि.)", t480_score: "गुण", t480_tap: "ERPNext मध्ये न दिसणारे काम टॅप करा", t480_acts: "आज ERPNext मधून मोजले",
+			tr_reports: "अहवाल", tr_time: "वेळ", t480_thumb: "थंब", t480_gap: "कमतरता", t480_ai: "AI कृती", t480_trend: "सरासरी मिनिटे, मागील ७ दिवस",
+			t480_move: "हलवा", t480_free: "मोकळी मि.", t480_records: "दिवसाच्या नोंदी", t480_presence: "हजेरी: थंब विरुद्ध मिनिटे", t480_none: "अजून मिनिटे नाहीत",
+			t480_late: "दिवस उशीर", t480_moved: "याच्याकडे हलवले", t480_from: "कडून", t480_under: "५०% पेक्षा कमी", t480_my_trend: "मिनिटे, मागील ७ दिवस", t480_plan_short: "प्लॅन", new_badge: "अजून कॉल नाही", next: "पुढे", last: "शेवटचे",
 			call: "कॉल", whatsapp: "WhatsApp", email: "ईमेल", status: "स्थिती", notes: "नोंदी", add_note: "नोंद जोडा",
 			note_q: "नोंद (टाईप, बोला किंवा फोटो)", files: "फाईल्स आणि ड्रॉइंग", attach: "फोटो / फाईल जोडा",
 			tasks: "CRM कामे", calls: "कॉल", quotations: "कोटेशन", sales_orders: "सेल्स ऑर्डर",
@@ -2642,14 +2650,39 @@
 		const done = (d.done || []).map((x) => `<li class="sk-item k-done"><div><div class="sk-item-title">✓ ${esc(x.title)}</div><div class="sk-item-meta">${esc(hm(x.time))}</div></div></li>`).join("");
 		S.att = d.attendance;
 		const plan = await call("my_day_plan", {}, true).catch(() => null);
+		const t480 = await call("my_time", {}, true).catch(() => null);  // SK 8-Dec: Today X / 480 min + the day's plan
 		// today's time plan: the function's routine (manual checklist), meetings and open work in the free time
 		const today = await renderCalToday().catch(() => `<h3 class="sk-h">${t("to_do")}</h3><ul class="sk-list">${d.items.map(itemRow).join("") || `<li class="sk-empty">${t("nothing")}</li>`}</ul>
 			<h3 class="sk-h">✓ ${t("done_today")}</h3><ul class="sk-list">${done || `<li class="sk-empty">—</li>`}</ul>`);
 		calTab = "today";
 		// SK 26-Oct (point 15): My Day and My Calendar are one icon: Today here, Week / Month as tabs
-		root.innerHTML = header(t("my_day")) + `<main>${calTabs()}${attLine(d.attendance)}${planHtml(plan)}${cardHtml(state.card || d.card)}
+		root.innerHTML = header(t("my_day")) + `<main>${ring480Html(t480)}${calTabs()}${attLine(d.attendance)}${planHtml(plan)}${cardHtml(state.card || d.card)}
 			<button class="sk-btn go wide" data-go="work_book">${t("did_extra")}</button>
 			${today}</main>`;
+	}
+	// SK 8-Dec 480-minute day: the ring (minutes counted from ERPNext, of 480), score, the plan with minutes, one-tap work types
+	const MR480 = (x) => (state.lang === "Marathi" && x.label_mr ? x.label_mr : x.label);
+	function ringSvg(v, of, c) {
+		const r = 34, L = 2 * Math.PI * r, p = Math.max(0, Math.min(1, (v || 0) / (of || 480)));
+		return `<svg viewBox="0 0 84 84" class="sk-ring"><circle cx="42" cy="42" r="${r}" class="sk-ring-bg"/><circle cx="42" cy="42" r="${r}" class="sk-ring-fg c-${c}"
+			stroke-dasharray="${(L * p).toFixed(1)} ${L.toFixed(1)}" transform="rotate(-90 42 42)"/><text x="42" y="40" text-anchor="middle" class="sk-ring-v">${v || 0}</text>
+			<text x="42" y="56" text-anchor="middle" class="sk-ring-of">/ ${of || 480}</text></svg>`;
+	}
+	function planRow480(x) {
+		const open = x.doctype && x.name ? `data-open="${esc(x.doctype)}" data-name="${esc(x.name)}"` : "";
+		return `<li class="sk-p480 ${x.done ? "done" : ""} ${x.late >= 2 ? "late" : ""}"><button class="sk-link sk-grow" ${open}>${x.done ? "✓ " : ""}${esc(x.title)}${x.moved_from ? ` <small>↪ ${t("t480_from")}</small>` : ""}</button>
+			<small>${x.late >= 2 ? `⚠ ${x.late} ${t("t480_late")} · ` : ""}${x.minutes} ${t("min")}</small></li>`;
+	}
+	function ring480Html(d) {
+		if (!d) return "";
+		const pc = d.minutes >= 384 ? "green" : d.minutes >= 240 ? "amber" : "red";
+		const plan = (d.plan || []).filter((x) => !x.moved_to);
+		return `<section class="sk-480"><div class="sk-row">${ringSvg(d.minutes, d.of, pc)}<div class="sk-grow">
+			<b>${t("t480_today")} ${d.minutes} / ${d.of} ${t("min")}</b><div class="sk-item-meta">${t("t480_score")} <b class="c-${d.c}">${d.score}</b> · ${t("t480_plan_short")} ${d.plan_done}/${d.plan_total}</div>
+			${d.ai ? `<div class="sk-note">🤖 ${esc(d.ai)}</div>` : ""}</div></div>
+			${(d.rows || []).length ? `<div class="sk-chips sk-gap">${d.rows.slice(0, 6).map((r) => `<span class="chip2">${esc(MR480(r))} ${r.count} · ${r.minutes} ${t("min")}</span>`).join("")}</div>` : ""}
+			<div class="sk-item-meta sk-gap">${t("t480_tap")}</div><div class="sk-chips">${(d.work_types || []).map((w) => `<button class="sk-chip" data-act="t480-tap" data-wt="${esc(w.key)}">+ ${esc(state.lang === "Marathi" ? w.mr : w.en)}</button>`).join("")}</div>
+			${plan.length ? `<details class="sk-gap" ${plan.some((x) => !x.done) ? "open" : ""}><summary><b>${t("t480_plan")}</b></summary><ul class="sk-list sk-p480s">${plan.map(planRow480).join("")}</ul></details>` : ""}</section>`;
 	}
 	// Target Action Plan: today's calls / new leads / quotes from the monthly target, done vs plan; red from the 10th if behind
 	function planHtml(p) {
@@ -3858,10 +3891,51 @@
 		document.getElementById("f-plan").value = r.plan_tomorrow || "";
 	}
 
-	let teamDay = null;
+	let teamDay = null, teamTab = "reports";
+	const tabs480 = () => `<div class="cal-tabs">${["reports", "time"].map((k) => `<button class="${teamTab === k ? "on" : ""}" data-act="tr-tab" data-tab="${k}">${t("tr_" + k)}</button>`).join("")}</div>`;
+	// SK 8-Dec: Team Reports → Time: name first, thumb in / out, minutes / 480, score, top gap, AI action; tap for the day's records
+	async function renderTeamTime() {
+		const d = await call("team_day_time", teamDay ? { day: teamDay } : {});
+		const presence = d.scope === "presence";
+		const hhmm = (s) => (s ? String(s).slice(11, 16) : "—");
+		const rows = d.people.map((p) => `<li class="sk-item sk-t480 ${p.pct < 50 ? "k-lead_new" : ""}"><button class="sk-fu-main" data-act="t480-person" data-user="${esc(p.user)}">
+			<div class="sk-item-title"><span class="sk-owner">${esc(p.full_name)}</span> · ${p.minutes} / ${p.of} ${t("min")}${presence ? "" : ` · ${t("t480_score")} <b class="c-${p.c}">${p.score}</b>`}</div>
+			<div class="sk-item-meta">${esc(p.function || "")} · ${t("t480_thumb")} ${hhmm(p.thumb_in)}–${hhmm(p.thumb_out)}${presence ? "" : ` · ${t("t480_plan_short")} ${p.plan_done}/${p.plan_total}`}</div>
+			${!presence && p.gap ? `<div class="sk-item-meta">${t("t480_gap")}: ${esc(p.gap)}</div>` : ""}${!presence && p.ai ? `<div class="sk-note">🤖 ${esc(p.ai)}</div>` : ""}</button>
+			<div class="sk-t480-more" id="t480-${esc(p.user.replace(/[^a-z0-9]/gi, "_"))}"></div></li>`).join("");
+		const line = d.trend.some((x) => x.v != null) ? trendSvg({ points: d.trend, target: 480, unit: "" }) : "";
+		return `<div class="sk-score"><input type="date" id="f-day" class="sk-date" value="${esc(d.date)}"><div class="sk-score-num">${d.under} / ${d.total}</div><div>${t("t480_under")}</div></div>
+			${presence ? `<p class="sk-note">${t("t480_presence")}</p>` : ""}<h3 class="sk-h">${t("t480_trend")}</h3>${line || `<p class="sk-item-meta">${t("t480_none")}</p>`}
+			<ul class="sk-list">${rows || `<li class="sk-empty">${t("none")}</li>`}</ul>`;
+	}
+	async function personTime(user) {
+		const box = document.getElementById("t480-" + user.replace(/[^a-z0-9]/gi, "_"));
+		if (!box) return;
+		if (box.innerHTML) { box.innerHTML = ""; return; }
+		const d = await call("time_day_detail", { user, ...(teamDay ? { day: teamDay } : {}) });
+		const move = (x) => d.can_move && !x.done && !x.moved_to && d.members.length ? `<select class="sk-select sk-t480-mv" data-row="${esc(x.row)}"><option value="">⇄ ${t("t480_move")}</option>
+			${d.members.map((m) => `<option value="${esc(m.user)}">${esc(m.full_name)} · ${m.free} ${t("t480_free")}</option>`).join("")}</select>` : "";
+		box.innerHTML = `<h4 class="sk-h">${t("t480_my_trend")}</h4>${d.trend.some((x) => x.v != null) ? trendSvg({ points: d.trend, target: 480, unit: "" }) : ""}
+			${d.rows.length ? `<h4 class="sk-h">${t("t480_records")}</h4><ul class="sk-list">${d.rows.map((r) => `<li class="sk-item"><div class="sk-grow">${esc(MR480(r))} × ${r.count} · <b>${r.minutes} ${t("min")}</b>
+				${r.example ? `<div class="sk-item-meta">${esc(r.example)}</div>` : ""}</div></li>`).join("")}</ul>` : ""}
+			${d.plan.length ? `<h4 class="sk-h">${t("t480_plan")}</h4><ul class="sk-list sk-p480s">${d.plan.map((x) => planRow480(x).replace("</li>", (x.moved_to ? `<small>${t("t480_moved")} ✓</small>` : move(x)) + "</li>")).join("")}</ul>` : ""}`;
+		box.querySelectorAll(".sk-t480-mv").forEach((sel) => sel.addEventListener("change", async () => {
+			if (!sel.value) return;
+			await call("time_move_item", { row: sel.dataset.row, to_user: sel.value }, true);
+			toast(t("saved"));
+			box.innerHTML = "";
+			personTime(user);
+		}));
+	}
 	const dsiMonth = (p) => `${p.dsi_month || 0} / ${Math.round(p.dsi_target || 26)} ${t("dsi_this_month")}`;
 	async function renderTeamReports() {
+		if (teamTab === "time") {
+			root.innerHTML = header(t("team_reports")) + `<main>${tabs480()}${await renderTeamTime()}</main>`;
+			document.getElementById("f-day").addEventListener("change", (e) => { teamDay = e.target.value; go("team_reports"); });
+			return;
+		}
 		const d = await call("team_day_reports", teamDay ? { day: teamDay } : {});
+		if (!d.total && teamTab === "reports" && !renderTeamReports.seen) { renderTeamReports.seen = 1; teamTab = "time"; return renderTeamReports(); }  // HR presence: no team of their own
 		const ratings = opts("rating", ["Good", "OK", "Needs improvement"]);
 		const people = d.people.map((p) => {
 			const r = p.report;
@@ -3876,7 +3950,7 @@
 				<div class="sk-input-row"><input id="c-${esc(r.name)}" placeholder="${t("comment")}" value="${esc(r.manager_comment || "")}">${micBox("c-" + r.name)}</div>
 				<button class="sk-btn wide" data-act="save-review" data-report="${esc(r.name)}">${t("save_review")}</button></div></li>`;
 		}).join("");
-		root.innerHTML = header(t("team_reports")) + `<main><div class="sk-score"><input type="date" id="f-day" class="sk-date" value="${esc(d.date)}"><div class="sk-score-num">${d.sent} / ${d.total}</div><div>${t("sent_of")}</div></div>
+		root.innerHTML = header(t("team_reports")) + `<main>${tabs480()}<div class="sk-score"><input type="date" id="f-day" class="sk-date" value="${esc(d.date)}"><div class="sk-score-num">${d.sent} / ${d.total}</div><div>${t("sent_of")}</div></div>
 			<ul class="sk-list">${people || `<li class="sk-empty">${t("none")}</li>`}</ul></main>`;
 		document.getElementById("f-day").addEventListener("change", (e) => { teamDay = e.target.value; go("team_reports"); });
 	}
@@ -7286,6 +7360,14 @@
 				toast(t("saved"));
 				return go("home");
 			}
+			if (act === "t480-tap") {  // SK 8-Dec: one tap = a typed Work Book entry, counted in the 480 minutes
+				el.disabled = true;
+				await call("time_tap", { work_type: el.dataset.wt }, true);
+				toast(t("saved"));
+				return go("my_day");
+			}
+			if (act === "tr-tab") { teamTab = el.dataset.tab; return go("team_reports"); }
+			if (act === "t480-person") return personTime(el.dataset.user);
 			if (act === "save-work") {
 				el.disabled = true;
 				const chip = root.querySelector(".sk-chip.on");

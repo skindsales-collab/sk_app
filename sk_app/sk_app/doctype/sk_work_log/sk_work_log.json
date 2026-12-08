@@ -5,7 +5,7 @@
  "custom": 0,
  "engine": "InnoDB",
  "creation": "2026-10-25 08:30:00.000000",
- "modified": "2026-10-25 08:30:00.000000",
+ "modified": "2026-12-08 15:00:00.000000",
  "owner": "Administrator",
  "modified_by": "Administrator",
  "naming_rule": "Expression",
@@ -16,6 +16,7 @@
   "user",
   "date",
   "entry_type",
+  "work_type",
   "problem_type",
   "description",
   "column_1",
@@ -50,6 +51,13 @@
    "options": "Extra Work\nTask Update\nProblem\nHandoff",
    "default": "Extra Work",
    "in_list_view": 1
+  },
+  {
+   "fieldname": "work_type",
+   "fieldtype": "Select",
+   "label": "Type of work",
+   "options": "\nVisit\nMeeting\nCold call\nGMB post\nSupplier call\nStage photo\nOther",
+   "description": "SK 8-Dec 480-minute day: the type sets the standard minutes (SK Std Minutes)"
   },
   {
    "fieldname": "problem_type",

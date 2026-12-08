@@ -1,0 +1,100 @@
+{
+ "doctype": "DocType",
+ "name": "SK Day Plan Item",
+ "module": "SK App",
+ "custom": 0,
+ "engine": "InnoDB",
+ "creation": "2026-12-08 15:00:00.000000",
+ "modified": "2026-12-08 15:00:00.000000",
+ "owner": "Administrator",
+ "modified_by": "Administrator",
+ "description": "One item of the morning plan; ticks itself when its ERPNext record is saved or closed.",
+ "field_order": [
+  "item_key",
+  "title",
+  "ref_doctype",
+  "ref_name",
+  "minutes",
+  "done",
+  "first_planned",
+  "value",
+  "due",
+  "moved_to",
+  "moved_from"
+ ],
+ "fields": [
+  {
+   "fieldname": "item_key",
+   "fieldtype": "Data",
+   "label": "Key"
+  },
+  {
+   "fieldname": "title",
+   "fieldtype": "Data",
+   "label": "Work",
+   "in_list_view": 1
+  },
+  {
+   "fieldname": "ref_doctype",
+   "fieldtype": "Link",
+   "label": "Record type",
+   "options": "DocType",
+   "in_list_view": 1
+  },
+  {
+   "fieldname": "ref_name",
+   "fieldtype": "Dynamic Link",
+   "label": "Record",
+   "options": "ref_doctype",
+   "in_list_view": 1
+  },
+  {
+   "fieldname": "minutes",
+   "fieldtype": "Int",
+   "label": "Minutes",
+   "in_list_view": 1
+  },
+  {
+   "fieldname": "done",
+   "fieldtype": "Check",
+   "label": "Done",
+   "in_list_view": 1
+  },
+  {
+   "fieldname": "first_planned",
+   "fieldtype": "Date",
+   "label": "First planned"
+  },
+  {
+   "fieldname": "value",
+   "fieldtype": "Currency",
+   "label": "Money value"
+  },
+  {
+   "fieldname": "due",
+   "fieldtype": "Date",
+   "label": "Customer due date"
+  },
+  {
+   "fieldname": "moved_to",
+   "fieldtype": "Link",
+   "label": "Moved to",
+   "options": "User"
+  },
+  {
+   "fieldname": "moved_from",
+   "fieldtype": "Link",
+   "label": "Moved from",
+   "options": "User"
+  }
+ ],
+ "states": [],
+ "actions": [],
+ "links": [],
+ "sort_field": "creation",
+ "sort_order": "DESC",
+ "index_web_pages_for_search": 0,
+ "istable": 1,
+ "editable_grid": 1,
+ "permissions": []
+}

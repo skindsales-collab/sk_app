@@ -1,0 +1,186 @@
+{
+ "doctype": "DocType",
+ "name": "SK Day Minutes",
+ "module": "SK App",
+ "custom": 0,
+ "engine": "InnoDB",
+ "creation": "2026-12-08 15:00:00.000000",
+ "modified": "2026-12-08 15:00:00.000000",
+ "owner": "Administrator",
+ "modified_by": "Administrator",
+ "description": "SK 8-Dec-2026 480-minute day: one per person per date, counted hourly from ERPNext (no typing). No salary here.",
+ "field_order": [
+  "user",
+  "person_name",
+  "employee",
+  "function",
+  "date",
+  "column_1",
+  "thumb_in",
+  "thumb_out",
+  "first_action",
+  "last_action",
+  "minutes_engaged",
+  "engagement_pct",
+  "target_pct",
+  "score",
+  "plan_done",
+  "plan_total",
+  "ai_action",
+  "noon_nudged",
+  "rows_section",
+  "rows",
+  "plan_section",
+  "plan_items"
+ ],
+ "fields": [
+  {
+   "fieldname": "user",
+   "fieldtype": "Link",
+   "label": "User",
+   "options": "User",
+   "reqd": 1,
+   "in_list_view": 1,
+   "in_standard_filter": 1
+  },
+  {
+   "fieldname": "person_name",
+   "fieldtype": "Data",
+   "label": "Name",
+   "in_list_view": 1
+  },
+  {
+   "fieldname": "employee",
+   "fieldtype": "Link",
+   "label": "Employee",
+   "options": "Employee"
+  },
+  {
+   "fieldname": "function",
+   "fieldtype": "Data",
+   "label": "Function",
+   "in_standard_filter": 1
+  },
+  {
+   "fieldname": "date",
+   "fieldtype": "Date",
+   "label": "Date",
+   "reqd": 1,
+   "in_list_view": 1,
+   "in_standard_filter": 1
+  },
+  {
+   "fieldname": "column_1",
+   "fieldtype": "Column Break",
+   "label": ""
+  },
+  {
+   "fieldname": "thumb_in",
+   "fieldtype": "Datetime",
+   "label": "Thumb in"
+  },
+  {
+   "fieldname": "thumb_out",
+   "fieldtype": "Datetime",
+   "label": "Thumb out"
+  },
+  {
+   "fieldname": "first_action",
+   "fieldtype": "Datetime",
+   "label": "First action"
+  },
+  {
+   "fieldname": "last_action",
+   "fieldtype": "Datetime",
+   "label": "Last action"
+  },
+  {
+   "fieldname": "minutes_engaged",
+   "fieldtype": "Float",
+   "label": "Minutes (of 480)",
+   "in_list_view": 1
+  },
+  {
+   "fieldname": "engagement_pct",
+   "fieldtype": "Percent",
+   "label": "Engagement %"
+  },
+  {
+   "fieldname": "target_pct",
+   "fieldtype": "Percent",
+   "label": "Month target %"
+  },
+  {
+   "fieldname": "score",
+   "fieldtype": "Int",
+   "label": "Score",
+   "in_list_view": 1
+  },
+  {
+   "fieldname": "plan_done",
+   "fieldtype": "Int",
+   "label": "Plan done"
+  },
+  {
+   "fieldname": "plan_total",
+   "fieldtype": "Int",
+   "label": "Plan items"
+  },
+  {
+   "fieldname": "ai_action",
+   "fieldtype": "Small Text",
+   "label": "AI action"
+  },
+  {
+   "fieldname": "noon_nudged",
+   "fieldtype": "Check",
+   "label": "Noon nudge sent"
+  },
+  {
+   "fieldname": "rows_section",
+   "fieldtype": "Section Break",
+   "label": "Activities"
+  },
+  {
+   "fieldname": "rows",
+   "fieldtype": "Table",
+   "label": "Activities",
+   "options": "SK Day Minutes Row"
+  },
+  {
+   "fieldname": "plan_section",
+   "fieldtype": "Section Break",
+   "label": "Plan"
+  },
+  {
+   "fieldname": "plan_items",
+   "fieldtype": "Table",
+   "label": "Plan",
+   "options": "SK Day Plan Item"
+  }
+ ],
+ "states": [],
+ "actions": [],
+ "links": [],
+ "sort_field": "date",
+ "sort_order": "DESC",
+ "index_web_pages_for_search": 0,
+ "permissions": [
+  {
+   "role": "System Manager",
+   "read": 1,
+   "write": 1,
+   "create": 1,
+   "delete": 1,
+   "report": 1,
+   "export": 1
+  },
+  {
+   "role": "HR Manager",
+   "read": 1,
+   "report": 1
+  }
+ ],
+ "autoname": "format:DM-{date}-{user}",
+ "title_field": "person_name"
+}

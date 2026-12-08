@@ -35,6 +35,7 @@ from sk_app.writers import work_order as wo_writer  # Plan A step 1: the Product
 from sk_app.functions import home_for, sections_for
 from sk_app.core import view_only  # SK 8-Dec: Director review login (view only)
 from sk_app.logic import rank_items
+from sk_app import time480, time_rules  # SK 8-Dec 480-minute day
 
 CARD_REUSE_MINUTES = 10
 
@@ -388,7 +389,7 @@ def add_dsi(what_changed, before_text=None, after_text=None, saving_type=None, s
 
 @frappe.whitelist(methods=["POST"])
 def add_work(description, entry_type="Extra Work", problem_type=None, reference_doctype=None,
-		reference_name=None, assigned_to=None, photo=None):
+		reference_name=None, assigned_to=None, photo=None, work_type=None):
 	"""Daily Work Book: extra work, task update, problem report or hand-off."""
 	profile = _me()
 	if entry_type not in ("Extra Work", "Task Update", "Problem", "Handoff"):
@@ -400,6 +401,7 @@ def add_work(description, entry_type="Extra Work", problem_type=None, reference_
 		"doctype": "SK Work Log", "user": profile.user, "date": getdate(), "entry_type": entry_type,
 		"problem_type": problem_type, "description": description, "reference_doctype": reference_doctype,
 		"reference_name": reference_name, "assigned_to": assigned_to, "photo": photo,
+		"work_type": work_type if work_type in time_rules.WORK_TYPE_MR else None,  # SK 8-Dec: type sets the 480-day minutes
 	}).insert(ignore_permissions=True)
 	if assigned_to:
 		from frappe.desk.form.assign_to import add as assign
@@ -791,6 +793,37 @@ def my_day_reports(days=14):
 @frappe.whitelist()
 def team_day_reports(day=None):
 	return day_report.team(_me().user, day)
+
+
+# ---- 480-minute day (SK 8-Dec) ----
+
+@frappe.whitelist()
+def my_time():
+	"""My Day top card: Today X / 480 min, score, the plan with minutes, the day's activities."""
+	return time480.my_time(_me().user)
+
+
+@frappe.whitelist(methods=["POST"])
+def time_tap(work_type, photo=None):
+	"""One tap for work ERPNext cannot see (visit, cold call, supplier call, stage photo, meeting)."""
+	return time480.tap_work(_me().user, work_type, photo)
+
+
+@frappe.whitelist()
+def team_day_time(day=None):
+	"""Team Reports → Time: SK sees all, a manager the team, HR a presence view (thumb vs minutes)."""
+	return time480.team_day_time(_me().user, day)
+
+
+@frappe.whitelist()
+def time_day_detail(user, day=None):
+	return time480.day_detail(_me().user, user, day)
+
+
+@frappe.whitelist(methods=["POST"])
+def time_move_item(row, to_user):
+	"""Manager, one tap: a plan item moves to a team member with free minutes."""
+	return time480.move_item(_me().user, row, to_user)
 
 
 @frappe.whitelist(methods=["POST"])

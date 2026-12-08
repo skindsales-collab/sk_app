@@ -78,6 +78,10 @@ def rules(user: str, functions: list[str]) -> list[dict]:
 			out.append({"key": "acts", "term": "short", "days": 0, "priority": "Medium",
 				"text": f"Hit today's activity targets, first: {', '.join(missed)}",
 				"why": f"Yesterday {y['hit']} of {y['total']} activities reached their target"})
+	# 6. SK 8-Dec 480-minute day: the 7 rules (own day, and the team's for a manager / HR), cancelled when the reason is gone
+	from sk_app import time480
+
+	out += _safe(lambda: time480.ai_rules_for(user, functions), []) or []
 	return out
 
 
