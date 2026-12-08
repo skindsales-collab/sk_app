@@ -134,7 +134,7 @@ def before_request():
 		refuse()
 
 
-def doc_guard(doc, method=None):
+def doc_guard(doc, method=None, *args, **kwargs):  # before_rename also passes old, new, merge
 	"""hooks doc_events "*": no record is written in a view-only login's name, whatever the route."""
 	if frappe.flags.get("in_migrate") or frappe.flags.get("in_install") or frappe.flags.get("in_patch"):
 		return
