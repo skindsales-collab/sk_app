@@ -76,3 +76,10 @@ def below_cost_reason(corrected: float, cost: float) -> str | None:
 	if corrected > 0 and cost > 0 and corrected < cost:
 		return f"Corrected amount Rs {corrected:,.0f} is below the cost Rs {cost:,.0f}: waits for SK"
 	return None
+
+
+def price_too_big(amount: float, suggested: float) -> bool:
+	"""SK 8-Dec: a typed price above 3x the suggested price, or above Rs 5 crore, is a typing / autofill mistake."""
+	amount, suggested = float(amount or 0), float(suggested or 0)
+	return amount > 5_00_00_000 or (suggested > 0 and amount > 3 * suggested)
+

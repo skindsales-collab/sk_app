@@ -834,7 +834,7 @@
 		np_vendor: "Vendor (in ERPNext)", np_new_vendor: "or new vendor name", np_sub: "Subcontracted: the vendor makes it", np_add: "Add in ERPNext",
 		np_will: "Will add", np_have: "Already in ERPNext", np_added: "Added",
 		cq_other: "Other quotation (non-cabin)", cq_rc: "Rate card", cq_disc_list: "Quotation discounts", cq_ok: "Approve", cq_no: "Reject",
-		fl_new_quote: "Make quotation", dq_price: "Design price", dq_one: "The quotation is made from the deal and Design's drawing data: size, options and price. Nothing to type again.", dq_other_price: "Different price?", dq_corr_how: "Only if you agreed another price with the customer. Below the cost it waits for SK's OK.", dq_waits_sk: "Quotation saved. Your price waits for SK's OK before it goes out.", dq_existing: "Quote already on this deal", dq_ex_sent: "Already sent to the customer", dq_ex_draft: "Not sent yet", dq_ex_waiting: "Price waits for SK's OK", dq_keep: "Keep this price", dq_new_price: "Make it with the new price", qg_design: "Design", qg_drawing_ok: "Customer's OK on the drawing: tap Drawing approved", qg_size: "Cabin size (length x width) in the requirement", qg_mobile_no: "Customer's mobile number", qg_customer: "Customer's company or name", dq_title: "Quote PDF made outside SK App (reference only)", dq_how: "This PDF is not sent to the customer. Tap Make quotation above and write the scope and specification lines: the quote prints in the SK format.", dq_amount: "Quote amount ₹ (before GST)", dq_make: "Make ERPNext quotation", dq_done: "Quotation saved in ERPNext ✓", fl_quote_why: "Saved in ERPNext as a Quotation for this customer (the customer is made by itself). The PDF opens to send.",
+		fl_new_quote: "Make quotation", dq_price: "Design price", dq_one: "The quotation is made from the deal and Design's drawing data: size, options and price. Nothing to type again.", dq_other_price: "Different price?", dq_corr_how: "Only if you agreed another price with the customer. Below the cost it waits for SK's OK.", dq_waits_sk: "Quotation saved. Your price waits for SK's OK before it goes out.", dq_existing: "Quote already on this deal", price_too_big: "This price looks wrong (too big). Please check the number", dq_ex_sent: "Already sent to the customer", dq_ex_draft: "Not sent yet", dq_ex_waiting: "Price waits for SK's OK", dq_keep: "Keep this price", dq_new_price: "Make it with the new price", qg_design: "Design", qg_drawing_ok: "Customer's OK on the drawing: tap Drawing approved", qg_size: "Cabin size (length x width) in the requirement", qg_mobile_no: "Customer's mobile number", qg_customer: "Customer's company or name", dq_title: "Quote PDF made outside SK App (reference only)", dq_how: "This PDF is not sent to the customer. Tap Make quotation above and write the scope and specification lines: the quote prints in the SK format.", dq_amount: "Quote amount ₹ (before GST)", dq_make: "Make ERPNext quotation", dq_done: "Quotation saved in ERPNext ✓", fl_quote_why: "Saved in ERPNext as a Quotation for this customer (the customer is made by itself). The PDF opens to send.",
 		fl_add_item: "Add item", fl_rate_blank: "blank = price list", fl_valid: "Valid for days", fl_desc: "Description (Enter = new line)", fl_terms: "Terms / note", fl_quote_saved: "Quotation saved",
 		fl_order_why: "Order received = Deal Won. The Sales Order is made from the quotation and submitted.", fl_delivery: "Promised delivery date", fl_po_no: "Customer PO no",
 		g_fill: "Please fill first", g_missing: "Data missing: this cannot move on until it is filled", g_save: "Save details", g_locked: "Locked: fill first",
@@ -884,7 +884,7 @@
 		np_vendor: "व्हेंडर (ERPNext मध्ये)", np_new_vendor: "किंवा नवीन व्हेंडर नाव", np_sub: "सबकॉन्ट्रॅक्ट: व्हेंडर बनवतो", np_add: "ERPNext मध्ये जोडा",
 		np_will: "जोडले जाईल", np_have: "आधीच ERPNext मध्ये", np_added: "जोडले",
 		cq_other: "इतर कोटेशन (नॉन-केबिन)", cq_rc: "रेट कार्ड", cq_disc_list: "कोटेशन सूट", cq_ok: "मंजूर", cq_no: "नाकारा",
-		fl_new_quote: "कोटेशन बनवा", dq_price: "डिझाईनची किंमत", dq_one: "कोटेशन डील व डिझाईनच्या ड्रॉइंग माहितीवरून बनते: साइज, पर्याय व किंमत. पुन्हा काही टाइप करायचे नाही.", dq_other_price: "वेगळी किंमत?", dq_corr_how: "ग्राहकाशी वेगळी किंमत ठरली असेल तरच. खर्चापेक्षा कमी असल्यास SK च्या OK ची वाट पाहील.", dq_waits_sk: "कोटेशन जतन झाले. तुमची किंमत पाठवण्याआधी SK च्या OK ची वाट पाहत आहे.", dq_existing: "या डीलवर आधीच कोटेशन आहे", dq_ex_sent: "ग्राहकाला आधीच पाठवले", dq_ex_draft: "अजून पाठवले नाही", dq_ex_waiting: "किंमत SK च्या OK ची वाट पाहत आहे", dq_keep: "हीच किंमत ठेवा", dq_new_price: "नवीन किंमतीने बनवा", qg_design: "डिझाईन", qg_drawing_ok: "ड्रॉइंगला ग्राहकाचा OK: Drawing approved दाबा", qg_size: "रिक्वायरमेंटमध्ये केबिनचा साइज (लांबी x रुंदी)", qg_mobile_no: "ग्राहकाचा मोबाईल नंबर", qg_customer: "ग्राहकाची कंपनी किंवा नाव", dq_title: "SK App बाहेर बनवलेली कोटेशन PDF (फक्त संदर्भ)", dq_how: "ही PDF ग्राहकाला पाठवली जात नाही. वर कोटेशन बनवा दाबा आणि स्कोप व स्पेसिफिकेशन ओळी लिहा: कोटेशन SK फॉरमॅटमध्ये छापले जाते.", dq_amount: "कोटेशन रक्कम ₹ (GST आधी)", dq_make: "ERPNext कोटेशन बनवा", dq_done: "कोटेशन ERPNext मध्ये जतन ✓", fl_quote_why: "या ग्राहकासाठी ERPNext मध्ये कोटेशन म्हणून जतन होते (ग्राहक आपोआप बनतो). पाठवण्यासाठी PDF उघडते.",
+		fl_new_quote: "कोटेशन बनवा", dq_price: "डिझाईनची किंमत", dq_one: "कोटेशन डील व डिझाईनच्या ड्रॉइंग माहितीवरून बनते: साइज, पर्याय व किंमत. पुन्हा काही टाइप करायचे नाही.", dq_other_price: "वेगळी किंमत?", dq_corr_how: "ग्राहकाशी वेगळी किंमत ठरली असेल तरच. खर्चापेक्षा कमी असल्यास SK च्या OK ची वाट पाहील.", dq_waits_sk: "कोटेशन जतन झाले. तुमची किंमत पाठवण्याआधी SK च्या OK ची वाट पाहत आहे.", dq_existing: "या डीलवर आधीच कोटेशन आहे", price_too_big: "ही किंमत चुकीची वाटते (खूप मोठी). कृपया नंबर तपासा", dq_ex_sent: "ग्राहकाला आधीच पाठवले", dq_ex_draft: "अजून पाठवले नाही", dq_ex_waiting: "किंमत SK च्या OK ची वाट पाहत आहे", dq_keep: "हीच किंमत ठेवा", dq_new_price: "नवीन किंमतीने बनवा", qg_design: "डिझाईन", qg_drawing_ok: "ड्रॉइंगला ग्राहकाचा OK: Drawing approved दाबा", qg_size: "रिक्वायरमेंटमध्ये केबिनचा साइज (लांबी x रुंदी)", qg_mobile_no: "ग्राहकाचा मोबाईल नंबर", qg_customer: "ग्राहकाची कंपनी किंवा नाव", dq_title: "SK App बाहेर बनवलेली कोटेशन PDF (फक्त संदर्भ)", dq_how: "ही PDF ग्राहकाला पाठवली जात नाही. वर कोटेशन बनवा दाबा आणि स्कोप व स्पेसिफिकेशन ओळी लिहा: कोटेशन SK फॉरमॅटमध्ये छापले जाते.", dq_amount: "कोटेशन रक्कम ₹ (GST आधी)", dq_make: "ERPNext कोटेशन बनवा", dq_done: "कोटेशन ERPNext मध्ये जतन ✓", fl_quote_why: "या ग्राहकासाठी ERPNext मध्ये कोटेशन म्हणून जतन होते (ग्राहक आपोआप बनतो). पाठवण्यासाठी PDF उघडते.",
 		fl_add_item: "आयटम जोडा", fl_rate_blank: "रिकामे = किंमत यादी", fl_valid: "किती दिवस वैध", fl_desc: "वर्णन (Enter = नवी ओळ)", fl_terms: "अटी / नोंद", fl_quote_saved: "कोटेशन जतन झाले",
 		fl_order_why: "ऑर्डर मिळाली = डील जिंकली. कोटेशनवरून सेल्स ऑर्डर बनून सबमिट होते.", fl_delivery: "दिलेली डिलिव्हरी तारीख", fl_po_no: "ग्राहकाचा PO नंबर",
 		g_fill: "आधी हे भरा", g_missing: "माहिती अपूर्ण: भरल्याशिवाय पुढे जाता येणार नाही", g_save: "माहिती सेव्ह करा", g_locked: "बंद: आधी माहिती भरा",
@@ -2390,7 +2390,7 @@
 		const p = j.points || {};
 		root.innerHTML = header(`${ICON.el_points} ${esc(j.item_name || j.name)}`) + `<main class="sk-form"><p class="sk-note">${esc(j.name)} · ${esc(j.work_order || "")}</p>
 			${elData.types.map((k) => `<div class="sk-elrow"><span>${t("el_" + k)}</span><button type="button" class="sk-btn" data-elstep="${k}" data-d="-1">−</button>
-				<input id="el-${k}" type="number" inputmode="numeric" min="0" value="${Number(p[k]) || 0}"><button type="button" class="sk-btn" data-elstep="${k}" data-d="1">＋</button></div>`).join("")}
+				<input id="el-${k}" type="number" autocomplete="off" inputmode="numeric" min="0" value="${Number(p[k]) || 0}"><button type="button" class="sk-btn" data-elstep="${k}" data-d="1">＋</button></div>`).join("")}
 			${photoField("el-photo")}${formField("el-note", t("note_q"))}
 			<button class="sk-btn ok wide" data-elsave="1">${t("save")}</button><button class="sk-btn wide" data-go="el_points">‹ ${t("back")}</button></main>`;
 	}
@@ -3000,7 +3000,7 @@
 			<p class="sk-note">${t("dsi_problem")} <button class="sk-link" data-go="problem">🚩 ${t("problem")}</button></p>
 			${formField("f-before", t("before"))}${formField("f-after", t("after"))}
 			<h3 class="sk-h">${t("dsi_saved_q")} *</h3><div class="sk-chips" id="dsi-type">${types.map((x) => `<button class="sk-chip" data-ptype="${x}">${t("sv_" + x)}</button>`).join("")}</div>
-			<label class="sk-field"><span>${t("dsi_value")}</span><input id="f-saving" type="number" inputmode="decimal" min="0"></label>${photoField()}
+			<label class="sk-field"><span>${t("dsi_value")}</span><input id="f-saving" type="number" autocomplete="off" inputmode="decimal" min="0"></label>${photoField()}
 			<button class="sk-btn ok wide" data-act="save-dsi">${t("save")}</button></main>`;
 	}
 
@@ -3159,6 +3159,9 @@
 				<div class="sk-item-meta">${t("qb_who")}: <b>${r.who === "design" ? t("qg_design") : t("qb_you")}</b></div></div>${go(r)}</li>`).join("")}</ul></div>`;
 	}
 	// one press: Design's price is shown; a different price only through the corrected amount (below cost waits for SK)
+	// SK 8-Dec (live: the cabin phone number landed in the price box): a typed price above 3x the suggested
+	// price or above Rs 5 crore is refused at once, never sent
+	function priceTooBig(amount, suggested) { return amount > 50000000 || (suggested > 0 && amount > 3 * suggested); }
 	function dealQuoteSheet(name) {
 		const g = (S.detailD && S.detailD.quote_gate) || {};
 		const ex = g.keep && g.existing; // SK 8-Dec: a quote already on the deal with its own (or SK-approved) price is kept, never replaced silently
@@ -3299,6 +3302,7 @@
 			const p = await call("cabin_quote_price", { req: JSON.stringify(req), [S.cq.doctype === "CRM Lead" ? "lead" : "deal"]: S.cq.name });
 			const disc = Number(val("cq-disc")) || 0;
 			const corr = req.corrected; // SK 27-Nov: suggested amount, learned amount beside it, corrected amount goes into the quote
+			S.cqTotal = p.total;
 			const below = corr && corr < p.total ? Math.round((p.total - corr) * 10000 / p.total) / 100 : 0;
 			const lr = p.learned;
 			box.innerHTML = `<div class="sk-card-label">${t("cq_suggested")}</div><div class="sk-card-text">${money(p.total)}</div>
@@ -3538,7 +3542,7 @@
 		const away = Math.max(0, Math.round(((p.back || Date.now()) - p.at) / 30000) / 2);
 		sheet(`<h3 class="sk-h">${t("what_happened")} (${t(p.channel.toLowerCase())})</h3>
 			<div class="sk-chips">${outs.map((x) => `<button class="sk-chip" data-ptype="${esc(x)}">${esc(x)}</button>`).join("")}</div>
-			${p.channel === "Call" ? `<label class="sk-field"><span>${t("talk_min")}</span><input id="f-outmin" type="number" inputmode="decimal" min="0" step="0.5" value="${away}"></label>` : ""}
+			${p.channel === "Call" ? `<label class="sk-field"><span>${t("talk_min")}</span><input id="f-outmin" type="number" autocomplete="off" inputmode="decimal" min="0" step="0.5" value="${away}"></label>` : ""}
 			${formField("f-out", t("note_q"), true)}${photoField("f-outphoto")}
 			<button class="sk-btn ok wide" data-act="save-contact">${t("save")}</button>
 			<button class="sk-btn wide" data-act="close-sheet">${t("skip")}</button>`);
@@ -4151,7 +4155,7 @@
 			<div class="sk-input-row"><input id="f-callq" type="search" placeholder="🔎 ${t("search")}" data-filter="f-callwho">${micBox("f-callq")}</div>${contactSelect("f-callwho")}
 			<div class="sk-contact sk-two"><button class="sk-chip on" data-dir="Outgoing">📤 ${t("outgoing")}</button><button class="sk-chip" data-dir="Incoming">📥 ${t("incoming")}</button></div>
 			<div class="sk-chips">${outs.map((x, i) => `<button class="sk-chip ${i === 0 ? "on" : ""}" data-ptype="${esc(x)}">${esc(x)}</button>`).join("")}</div>
-			<label class="sk-field"><span>${t("talk_min")}</span><input id="f-callmin" type="number" inputmode="decimal" min="0" step="0.5" value="1"></label>
+			<label class="sk-field"><span>${t("talk_min")}</span><input id="f-callmin" type="number" autocomplete="off" inputmode="decimal" min="0" step="0.5" value="1"></label>
 			${formField("f-callnote", t("note_q"), true)}
 			<button class="sk-btn ok wide" data-act="call-save">${t("save")}</button><button class="sk-btn wide" data-act="close-sheet">${t("back")}</button>`);
 	}
@@ -4613,7 +4617,7 @@
 					`${l.total_leave_days || ""} · ${esc(l.description || "")}`, chip(l.status))).join("") || `<li class="sk-empty">—</li>`}</ul>`;
 		} else if (lvTab === "expense") {
 			body = `<p class="sk-note">${t("ex_help")}</p><div class="sk-form">${photoField("ex-photo", "📷 " + t("ex_bill"))}${pick("ex-type", t("ex_type"), d.expense_types)}
-				<label class="sk-field"><span>${t("ex_amount")}</span><input id="ex-amt" type="number" inputmode="decimal" min="0"></label>
+				<label class="sk-field"><span>${t("ex_amount")}</span><input id="ex-amt" type="number" autocomplete="off" inputmode="decimal" min="0"></label>
 				<label class="sk-field"><span>${t("ex_date")}</span><input id="ex-date" type="date" value="${new Date().toISOString().slice(0, 10)}"></label>
 				${formField("ex-paid", t("ex_paid_to"))}
 				<label class="sk-field"><span>🏗️ ${t("ex_cabin")}</span><input id="ex-cabin" list="ex-cabin-dl" autocomplete="off">
@@ -5087,7 +5091,7 @@
 	const num = (x) => Number(x || 0).toLocaleString("en-IN", { maximumFractionDigits: 2 });
 	// point 8 (SK 26-Oct): no "Rs 0" anywhere; an amount that is zero or not known is simply not shown
 	const money = (x) => (Number(x || 0) ? "Rs " + Number(x).toLocaleString("en-IN", { maximumFractionDigits: 0 }) : "");
-	const qtyBox = (id, value, label) => `<input id="${id}" class="sk-qty" type="number" inputmode="decimal" step="any" value="${value == null ? "" : esc(value)}" aria-label="${esc(label || "")}">`;
+	const qtyBox = (id, value, label) => `<input id="${id}" name="sk-n-${id}" class="sk-qty" type="number" autocomplete="off" inputmode="decimal" step="any" value="${value == null ? "" : esc(value)}" aria-label="${esc(label || "")}">`;
 	const empty = () => `<li class="sk-empty">${t("nothing")}</li>`;
 	const li = (title, meta, right, extra) => `<li class="sk-item ${extra || ""}"><div><div class="sk-item-title">${title}</div><div class="sk-item-meta">${meta || ""}</div></div>${right || ""}</li>`;
 	function pick(id, label, list, attr) {
@@ -5629,6 +5633,7 @@
 			case "fl-cabinq-save": {
 				const req = cabinReq();
 				if (!req.type) return toast(t("cq_type"), true);
+				if (req.corrected > 0 && priceTooBig(req.corrected, S.cqTotal || 0)) { mustFill([["cq-corr", t("price_too_big"), false]]); return; }
 				el.disabled = true;
 				try {
 					const args = { req: JSON.stringify(req), discount_pct: val("cq-disc") || 0, revise: val("cq-rev") || "" };
@@ -6420,7 +6425,7 @@
 	function peForm() {
 		const kind = S.peKind || "supplier_bill";
 		const r = S.peR || {}, f = r.facts || {};
-		const num = (id, label) => `<label class="sk-field"><span>${label}</span><input id="${id}" type="number" step="0.01" inputmode="decimal"></label>`;
+		const num = (id, label) => `<label class="sk-field"><span>${label}</span><input id="${id}" type="number" autocomplete="off" step="0.01" inputmode="decimal"></label>`;
 		const date = `<label class="sk-field"><span>${t("pe_bill_date")}</span><input id="pe-date" type="date"></label>`;
 		const found = f.party ? `<p class="sk-note">✓ ${esc(f.party)} · ${t("pe_found_by")} ${esc(f.party_found_by)}</p>` : "";
 		const dup = r.duplicate ? `<p class="sk-due">⚠ ${t("pe_dup")}: <a href="/app/${kind === "supplier_bill" ? "purchase-invoice" : "payment-entry"}/${encodeURIComponent(r.duplicate)}" target="_blank">${esc(r.duplicate)}</a></p>` : "";
@@ -7705,6 +7710,7 @@
 				const corr = Number(val("dq-corr")) || 0;
 				if (val("dq-corr") && !(corr > 0)) { mustFill([["dq-corr", t("cq_corr"), false]]); return; }
 				const g = (S.detailD && S.detailD.quote_gate) || {};
+				if (corr > 0 && priceTooBig(corr, g.design_price)) { mustFill([["dq-corr", t("price_too_big"), false]]); return; }
 				if (g.keep && !(corr > 0)) { mustFill([["dq-corr", t("cq_corr"), false]]); return; } // a kept quote changes only by a typed price
 				el.disabled = true;
 				try {

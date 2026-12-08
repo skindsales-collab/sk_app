@@ -86,6 +86,8 @@ def design_value(deal: str | None) -> float:
 	return flt(frappe.db.get_value("CRM Deal", deal, "custom_design_quote_value")) if deal and frappe.get_meta("CRM Deal").has_field("custom_design_quote_value") else 0.0
 
 
+PRICE_TOO_BIG = ("The price {0} looks wrong (more than 3 times the suggested price, or above Rs 5 crore). Please check the number. / "
+	"किंमत {0} चुकीची वाटते (सुचवलेल्या किमतीच्या 3 पटीपेक्षा जास्त किंवा 5 कोटीपेक्षा जास्त). कृपया नंबर तपासा.")
 DESIGN_MARGIN = 1.20  # Design prices the cabin at BOM cost + 20% (SK cabin costing rule)
 
 
@@ -352,6 +354,10 @@ def make(user: str, req: dict, deal=None, lead=None, customer=None, discount_pct
 	corrected = flt(req.get("corrected"))
 	calc, why = None, None
 	if corrected > 0:
+		from sk_app.quote_learning_rules import price_too_big
+
+		if price_too_big(corrected, p["total"]):  # SK 8-Dec live: a 10-digit phone number came in as the price
+			frappe.throw(PRICE_TOO_BIG.format(inr(corrected)), title=_("Check the price"))
 		if disc:
 			frappe.throw(_("Give either a corrected amount or a discount %, not both"))
 		calc = QL.apply(p, corrected)
