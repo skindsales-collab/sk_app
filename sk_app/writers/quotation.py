@@ -56,6 +56,7 @@ def write(user: str, *, customer: str, items: list[dict], deal: str | None = Non
 	if how["mode"] == "in_place":
 		doc = old
 		doc.set("items", [])
+		doc.set("payment_schedule", [])  # SK 8-Dec: an old draft's due dates are made again from today (else "Due Date before Posting Date")
 	else:
 		doc = frappe.new_doc("Quotation")
 		doc.update({"quotation_to": "Customer", "party_name": customer})
