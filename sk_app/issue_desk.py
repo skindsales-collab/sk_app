@@ -28,6 +28,7 @@ SOLUTIONS = SMALL + MAJOR
 # admin) as a task. Only app development (and spending money) is shown to the CEO.
 CEO_ONLY = ("App change", "Needs money")
 CLAUDE_TAG, APP_TAG, TASK_TAG = "[Claude answer]", "[App change]", "[Task"
+PERSONAL_TAG = "[Personal]"
 NOT_YOUR_ROLE = "This question is outside of your role / profile. / हा प्रश्न तुमच्या रोल / प्रोफाइलच्या बाहेरचा आहे."
 REPLY_DAYS, FIX_DAYS, AUTO_CLOSE_DAYS = 1, 3, 3
 TAG = "[Desk]"
@@ -72,6 +73,8 @@ def ensure_setup():
 			"read_only": 1},
 		{"fieldname": "sk_user_ok", "label": "Person says solved", "fieldtype": "Select", "options": "\nYes\nNo", "insert_after": "sk_faq_item",
 			"read_only": 1},
+		{"fieldname": "sk_ready_hidden", "label": "Not a ready question", "fieldtype": "Check", "insert_after": "sk_user_ok",
+			"description": "Removed from the ready questions on the Problem desk"},
 	]}, update=True)
 
 
@@ -537,6 +540,10 @@ def on_comment(doc, method=None):
 	if not issue.get("sk_kind"):
 		return
 	answer, app = [], []
+	if text[len(CLAUDE_TAG):].strip().startswith(PERSONAL_TAG):
+		# an answer about the person's own record (their leave, their order ...) is never shown to others as a ready question
+		text = CLAUDE_TAG + text[len(CLAUDE_TAG):].strip()[len(PERSONAL_TAG):]
+		issue.sk_ready_hidden = 1
 	if text[len(CLAUDE_TAG):].strip().startswith("[Not your role]"):
 		# SK 3-Dec: a question outside the person's own role / profile gets only this reply
 		text = CLAUDE_TAG + "\n" + NOT_YOUR_ROLE
@@ -564,3 +571,69 @@ def on_comment(doc, method=None):
 	issue.status = "Resolved"
 	issue.flags.sk_by = doc.owner
 	issue.save(ignore_permissions=True)
+
+
+# ---------- ready questions (SK 3-Dec "approve"): a question asked twice or more from one role becomes a tap icon ----------
+
+READY_SOLUTIONS = ("Answer only", "Training needed")
+READY_NOT_AREAS = ("HR / Leave",)  # personal by nature: never a ready question
+
+
+def _ready_rows(roles: list) -> list:
+	if not frappe.db.has_column("Issue", "sk_ready_hidden"):
+		return []
+	rows = frappe.get_all("Issue", filters={"sk_kind": ["in", ["Question", "Problem"]], "status": ["in", ["Resolved", "Closed"]],
+		"sk_function": ["in", roles], "opening_date": [">=", add_days(getdate(), -365)]},
+		fields=["name", "description", "resolution_details", "sk_user_ok", "sk_solution", "sk_ready_hidden", "sk_area"],
+		order_by="opening_date desc, creation desc", limit=500)
+	out = []
+	for r in rows:
+		answer = strip_html(r.resolution_details or "").strip()
+		# only real answers: not "not your role", not a data fix for one record, not one the person said did not solve it
+		if not answer or r.sk_area in READY_NOT_AREAS or NOT_YOUR_ROLE.split(" / ")[0] in answer or r.sk_user_ok == "No" or (r.sk_solution or "Answer only") not in READY_SOLUTIONS:
+			continue
+		out.append({"name": r.name, "question": strip_html(r.description or "").strip()[:300], "answer": answer, "ok": r.sk_user_ok == "Yes",
+			"hidden": r.sk_ready_hidden, "area": r.sk_area})
+	return out
+
+
+def ready(user: str) -> dict:
+	"""The ready questions of this person's own role(s), at most 8, most asked first."""
+	from sk_app import ready_rules
+
+	roles = _functions(user) or ["All"]
+	rows = _ready_rows(roles)
+	items = ready_rules.ready(rows, hidden={r["name"] for r in rows if r["hidden"]})
+	return {"items": [{k: i[k] for k in ("key", "icon", "question", "answer", "asked")} for i in items], "can_remove": _can_remove(user)}
+
+
+def _can_remove(user: str) -> bool:
+	return is_ceo(user) or "System Manager" in frappe.get_roles(user)
+
+
+def _ready_item(user: str, key: str) -> dict:
+	from sk_app import ready_rules
+
+	rows = _ready_rows(_functions(user) or ["All"])
+	got = next((i for i in ready_rules.ready(rows, hidden={r["name"] for r in rows if r["hidden"]}) if i["key"] == key), None)
+	if not got:
+		frappe.throw(_("This ready question is not there any more"))
+	return got
+
+
+def ready_not_solved(user: str, key: str) -> dict:
+	"""The saved answer did not help: the question goes to Claude as a normal question."""
+	item = _ready_item(user, key)
+	out = submit(user, "Question", item.get("area") or "Other", item["question"])
+	_step(out["issue"], user, _("The ready answer (from {0}) did not solve it.").format(key))
+	return out
+
+
+def ready_remove(user: str, key: str) -> dict:
+	"""SK or Shraddha (admin) removes a ready question: none of its asks shows again."""
+	if not _can_remove(user):
+		frappe.throw(_("Only the CEO or the admin can remove a ready question"), frappe.PermissionError)
+	item = _ready_item(user, key)
+	for n in item["names"]:
+		frappe.db.set_value("Issue", n, "sk_ready_hidden", 1, update_modified=False)
+	return {"removed": len(item["names"])}

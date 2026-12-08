@@ -1106,7 +1106,7 @@
 		dk_text: "Tell us (speak or type, Marathi or English)", dk_send: "Send", dk_sent: "Sent", dk_reply_in: "Reply within 1 working day.",
 		dk_pick_kind: "Pick Problem, Question or Suggestion", dk_my: "My requests", dk_st_sent: "Sent", dk_st_solving: "Being solved",
 		dk_st_ceo: "Waiting CEO approval", dk_st_solved: "Solved: read the reply", dk_st_closed: "Closed", dk_from: "From", dk_with: "With",
-		dk_by: "Reply by", dk_reply: "Reply", dk_solved: "✅ Solved", dk_not_solved: "❌ Not solved", dk_type: "Solution type", msq_btn: "Machine shifting quote", msq_why: "Attach what the customer sent and type our price. Claude writes the full quote from it (scope, terms) and you get Check and send within about an hour.", msq_rfq: "Customer RFQ / mail / screenshot (a mail to sales@ is already on the deal)", msq_vendor: "Vendor quote (if any)", msq_price: "Our price, lump sum, before GST (₹)", msq_note: "Anything to add", msq_send: "Send for quote", msq_sent: "Sent: the quote comes as Check and send on My Day", mq_more_opts: "More extras", mq_more: "More (height, transport, discount, corrected amount)", mq_make: "Make quote", mq_done: "Quote ready",
+		dk_by: "Reply by", dk_reply: "Reply", dk_solved: "✅ Solved", dk_not_solved: "❌ Not solved", dk_type: "Solution type", msq_btn: "Machine shifting quote", msq_why: "Attach what the customer sent and type our price. Claude writes the full quote from it (scope, terms) and you get Check and send within about an hour.", msq_rfq: "Customer RFQ / mail / screenshot (a mail to sales@ is already on the deal)", msq_vendor: "Vendor quote (if any)", msq_price: "Our price, lump sum, before GST (₹)", msq_note: "Anything to add", msq_send: "Send for quote", msq_sent: "Sent: the quote comes as Check and send on My Day", mq_more_opts: "More extras", mq_more: "More (height, transport, discount, corrected amount)", mq_make: "Make quote", mq_done: "Quote ready", rdq_title: "Asked often – tap for the answer", rdq_asked: "times asked", rdq_remove: "Remove this ready question", rdq_removed: "Removed", rdq_sent: "Sent to Claude as a new question",
 		dk_major: "needs CEO approval", dk_note: "Note (optional)", dk_save_type: "Save type", dk_reply_q: "Reply to the person (speak or type)",
 		dk_faq: "Add to the FAQ of this role", dk_solve_btn: "✅ Send reply and close", dk_wait_ceo: "Waiting for CEO approval before it can be closed.",
 		dk_approve: "✅ Approve", dk_reject: "✖ Reject", dk_hold: "⏸ Hold", dk_open_erp: "Open in ERPNext", dk_steps: "Steps",
@@ -1116,7 +1116,7 @@
 		dk_text: "सांगा (बोला किंवा लिहा, मराठी किंवा इंग्रजी)", dk_send: "पाठवा", dk_sent: "पाठवले", dk_reply_in: "1 कामाच्या दिवसात उत्तर.",
 		dk_pick_kind: "अडचण, प्रश्न किंवा सूचना निवडा", dk_my: "माझ्या विनंत्या", dk_st_sent: "पाठवले", dk_st_solving: "सोडवत आहेत",
 		dk_st_ceo: "CEO मंजुरीची वाट", dk_st_solved: "सोडवले: उत्तर वाचा", dk_st_closed: "बंद", dk_from: "कडून", dk_with: "कडे",
-		dk_by: "उत्तर तारीख", dk_reply: "उत्तर", dk_solved: "✅ सुटले", dk_not_solved: "❌ सुटले नाही", dk_type: "उपायाचा प्रकार", msq_btn: "मशीन शिफ्टिंग कोटेशन", msq_why: "ग्राहकाने पाठवलेले जोडा आणि आपली किंमत लिहा. Claude त्यावरून पूर्ण कोटेशन (scope, अटी) बनवेल; सुमारे एका तासात Check and send येईल.", msq_rfq: "ग्राहकाचे RFQ / मेल / screenshot (sales@ वर आलेला मेल deal वर आधीच आहे)", msq_vendor: "Vendor चे कोटेशन (असल्यास)", msq_price: "आपली किंमत, lump sum, GST शिवाय (₹)", msq_note: "आणखी काही", msq_send: "कोटेशनसाठी पाठवा", msq_sent: "पाठवले: कोटेशन My Day वर Check and send म्हणून येईल", mq_more_opts: "इतर extras", mq_more: "अधिक (उंची, वाहतूक, सूट, बदललेली रक्कम)", mq_make: "कोटेशन बनवा", mq_done: "कोटेशन तयार",
+		dk_by: "उत्तर तारीख", dk_reply: "उत्तर", dk_solved: "✅ सुटले", dk_not_solved: "❌ सुटले नाही", dk_type: "उपायाचा प्रकार", msq_btn: "मशीन शिफ्टिंग कोटेशन", msq_why: "ग्राहकाने पाठवलेले जोडा आणि आपली किंमत लिहा. Claude त्यावरून पूर्ण कोटेशन (scope, अटी) बनवेल; सुमारे एका तासात Check and send येईल.", msq_rfq: "ग्राहकाचे RFQ / मेल / screenshot (sales@ वर आलेला मेल deal वर आधीच आहे)", msq_vendor: "Vendor चे कोटेशन (असल्यास)", msq_price: "आपली किंमत, lump sum, GST शिवाय (₹)", msq_note: "आणखी काही", msq_send: "कोटेशनसाठी पाठवा", msq_sent: "पाठवले: कोटेशन My Day वर Check and send म्हणून येईल", mq_more_opts: "इतर extras", mq_more: "अधिक (उंची, वाहतूक, सूट, बदललेली रक्कम)", mq_make: "कोटेशन बनवा", mq_done: "कोटेशन तयार", rdq_title: "नेहमी विचारले जाणारे – उत्तरासाठी टॅप करा", rdq_asked: "वेळा विचारले", rdq_remove: "हा तयार प्रश्न काढा", rdq_removed: "काढला", rdq_sent: "Claude कडे नवीन प्रश्न म्हणून पाठवला",
 		dk_major: "CEO मंजुरी लागेल", dk_note: "टीप (हवी तर)", dk_save_type: "प्रकार जतन करा", dk_reply_q: "त्या व्यक्तीला उत्तर (बोला किंवा लिहा)",
 		dk_faq: "या रोलच्या FAQ मध्ये जोडा", dk_solve_btn: "✅ उत्तर पाठवा आणि बंद करा", dk_wait_ceo: "बंद करण्याआधी CEO मंजुरीची वाट.",
 		dk_approve: "✅ मंजूर", dk_reject: "✖ नामंजूर", dk_hold: "⏸ थांबवा", dk_open_erp: "ERPNext मध्ये उघडा", dk_steps: "टप्पे",
@@ -4239,12 +4239,15 @@
 	const DK_ICON = { sent: "🔵", solving: "🟡", ceo: "🟣", solved: "🟢", closed: "⚪" };
 	async function renderDesk() {
 		const d = S.dk = await call("desk_list", { tab: dkTab });
+		const rq = S.rq = dkTab === "mine" ? await call("desk_ready", {}).catch(() => null) : null;
+		const ready = rq && rq.items.length ? `<h3 class="sk-h">${t("rdq_title")}</h3><div class="sk-chips">${rq.items.map((x, i) =>
+			`<button class="sk-chip" data-act="dk-rq" data-i="${i}">${x.icon} ${esc(x.question.length > 60 ? x.question.slice(0, 58) + "…" : x.question)}</button>`).join("")}</div>` : "";
 		const tab = (k, label, n) => `<button class="${dkTab === k ? "on" : ""}" data-dktab="${k}">${label}${n ? ` (${n})` : ""}</button>`;
 		const row = (r) => `<li class="sk-item ${r.late ? "k-red" : DK_COL[r.state] || ""}"><button class="sk-fu-main" data-dk="${esc(r.name)}">
 			<div class="sk-item-title">${DK_ICON[r.state] || ""} ${esc(r.subject)}</div>
 			<div class="sk-item-meta">${esc(r.name)} · ${t("dk_st_" + r.state)} · ${esc(r.sk_area || "")}${dkTab === "mine" ? ` · ${t("dk_with")} ${esc(r.owner_name)}` : ` · ${t("dk_from")} ${esc(r.by)}`} · ${t("dk_by")} ${esc(r.sk_fix_by)}</div></button></li>`;
 		const list = `<ul class="sk-list sk-gap">${d.rows.map(row).join("") || `<li class="sk-empty">${t("nothing")}</li>`}</ul>`;
-		const form = dkTab !== "mine" ? "" : `<section class="sk-form">
+		const form = dkTab !== "mine" ? "" : `${ready}<section class="sk-form">
 			<h3 class="sk-h">${t("dk_what")}</h3><div class="sk-chips" id="dk-kind">${d.kinds.map((k) => `<button class="sk-chip" data-ptype="${k}">${t("dk_" + k)}</button>`).join("")}</div>
 			<h3 class="sk-h">${t("dk_area")}</h3><div class="sk-chips" id="dk-area">${d.areas.map((a) => `<button class="sk-chip" data-ptype="${esc(a)}">${esc(a)}</button>`).join("")}</div>
 			${formField("dk-text", t("dk_text"), true)}<div id="dk-similar"></div>${photoField("dk-photo", "📸 " + t("hp_shot"))}
@@ -4288,6 +4291,15 @@
 	async function deskAct(act, el) {
 		const name = el.dataset.name;
 		const on = (id) => { const c = document.querySelector(`#${id} .sk-chip.on`); return c ? c.dataset.ptype : null; };
+		if (act === "dk-rq") {
+			const x = S.rq.items[+el.dataset.i];
+			return sheet(`<h3 class="sk-h">${x.icon} ${esc(x.question)}</h3><p class="sk-item-meta">${x.asked} ${t("rdq_asked")}</p>
+				<h3 class="sk-h">💬 ${t("dk_reply")}</h3><div class="sk-libtext">${esc(x.answer)}</div>
+				<div class="sk-contact sk-two"><button class="sk-btn ok" data-act="close-sheet">${t("dk_solved")}</button>
+				<button class="sk-btn bad" data-act="dk-rq-no" data-key="${esc(x.key)}">${t("dk_not_solved")}</button></div>
+				${S.rq.can_remove ? `<button class="sk-btn wide" data-act="dk-rq-rm" data-key="${esc(x.key)}">🗑 ${t("rdq_remove")}</button>` : ""}
+				<button class="sk-btn wide" data-act="close-sheet">${t("back")}</button>`);
+		}
 		if (act === "dk-ai") {
 			const box = document.getElementById("dk-reply");
 			if (box && S.dkAi) box.value = (state.lang === "Marathi" && S.dkAi.answer_marathi) || S.dkAi.answer;
@@ -4302,6 +4314,12 @@
 				const r = await call("desk_send", { kind, area: on("dk-area") || "Other", text: val("dk-text"), photo: await photoUrl("dk-photo") }, true);
 				clearDraft();
 				toast(`✓ ${t("dk_sent")}: ${r.issue}${r.owner ? ` → ${r.owner}` : ""}. ${t("dk_reply_in")}`);
+				return renderDesk();
+			}
+			if (act === "dk-rq-no" || act === "dk-rq-rm") {
+				const r = await call(act === "dk-rq-no" ? "desk_ready_not_solved" : "desk_ready_remove", { key: el.dataset.key }, true);
+				closeSheet();
+				toast(act === "dk-rq-no" ? `✓ ${t("rdq_sent")}: ${r.issue}` : t("rdq_removed"));
 				return renderDesk();
 			}
 			if (act === "dk-ok") await call("desk_feedback", { name, ok: el.dataset.ok }, true);

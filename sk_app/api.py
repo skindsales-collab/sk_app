@@ -2158,6 +2158,21 @@ def desk_feedback(name, ok):
 	return issue_desk.feedback(_me().user, name, ok)
 
 
+@frappe.whitelist()
+def desk_ready():
+	return issue_desk.ready(_me().user)
+
+
+@frappe.whitelist(methods=["POST"])
+def desk_ready_not_solved(key):
+	return issue_desk.ready_not_solved(_me().user, key)
+
+
+@frappe.whitelist(methods=["POST"])
+def desk_ready_remove(key):
+	return issue_desk.ready_remove(_me().user, key)
+
+
 @frappe.whitelist(methods=["POST"])
 def desk_move_old():
 	return issue_desk.move_old(_me().user)
