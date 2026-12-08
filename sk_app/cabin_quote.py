@@ -86,6 +86,22 @@ def design_value(deal: str | None) -> float:
 	return flt(frappe.db.get_value("CRM Deal", deal, "custom_design_quote_value")) if deal and frappe.get_meta("CRM Deal").has_field("custom_design_quote_value") else 0.0
 
 
+DESIGN_MARGIN = 1.20  # Design prices the cabin at BOM cost + 20% (SK cabin costing rule)
+
+
+def design_cost(deal: str | None) -> float:
+	"""The cabin's cost on a design-priced deal: its ERPNext BOM's total cost x cabins, else the design price less the 20% margin."""
+	if not deal or not frappe.db.exists("CRM Deal", deal):
+		return 0.0
+	d = frappe.db.get_value("CRM Deal", deal, ["custom_bom_no", "custom_cabin_qty"], as_dict=True) if frappe.get_meta("CRM Deal").has_field("custom_bom_no") else {}
+	bom = (d or {}).get("custom_bom_no")
+	if bom and frappe.db.exists("BOM", bom):
+		cost = flt(frappe.db.get_value("BOM", bom, "total_cost"))
+		if cost > 0:
+			return cost * (cint((d or {}).get("custom_cabin_qty")) or 1)
+	return round(design_value(deal) / DESIGN_MARGIN, 2)
+
+
 def design_spec(req: dict) -> list[str]:
 	return [x.strip(" -•\t") for x in str(req.get("spec") or "").splitlines() if x.strip(" -•\t")]
 
@@ -342,6 +358,10 @@ def make(user: str, req: dict, deal=None, lead=None, customer=None, discount_pct
 		below = below_pct(p["total"], corrected)
 		if below > allowed:  # waits for SK; the quote keeps the suggested amount until SK approves
 			why = f"Corrected amount {inr(corrected)} asked, {below:g}% below the suggested {inr(p['total'])} (your limit {allowed:g}%)"
+		if req.get("type") == DESIGN:  # SK 8-Dec: below the cost waits for SK whatever the person's limit
+			from sk_app.quote_learning_rules import below_cost_reason
+
+			why = below_cost_reason(corrected, design_cost(ref)) or why
 	old = frappe.get_doc("Quotation", revise) if revise else None
 	if old and old.party_name != customer:
 		frappe.throw(_("That quotation is for another customer"))

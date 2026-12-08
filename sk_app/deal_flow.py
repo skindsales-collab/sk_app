@@ -48,18 +48,30 @@ def drawing_needed(deal: dict) -> bool:
 
 
 def quote_gate(deal_name: str) -> dict:
-	"""What still stops the quote on this deal (empty = Make quote may be pressed), and whether 'Drawing approved' fits."""
+	"""What still stops the quote on this deal (empty = Make quote may be pressed), and whether 'Drawing approved' fits.
+	SK 8-Dec (one entry): a cabin deal with Design's price is quoted from the deal in one press (mode "design"); every
+	missing line says who fills it (rows: key, text, who = you / design) so SK App shows it in red, never a silent stop."""
 	fields = ["name", "status", "sk_segment", "deal_owner"] + ([_status_field()] if _status_field() else [])
 	d = frappe.db.get_value("CRM Deal", deal_name, fields, as_dict=True) or {}
-	missing = []
+	rows = []
 	if drawing_needed(d):
-		missing.append(_("Drawing approved by the customer (tap Drawing approved once the customer OKs the drawing)")
-			if d.get("custom_design_status") == SENT else _("Customer drawing from design (Design status now: {0})").format(d.get("custom_design_status") or "-"))
+		if d.get("custom_design_status") in (SENT, "Revision Requested"):
+			rows.append({"key": "drawing_ok", "who": "you", "text": _("Drawing approved by the customer (tap Drawing approved once the customer OKs the drawing)")})
+		else:
+			rows.append({"key": "drawing", "who": "design", "text": _("Customer drawing from design (Design status now: {0})").format(d.get("custom_design_status") or "-")})
 	from sk_app import gates
 	from sk_app.erp_flow import customer_of
 
-	missing += [w for _k, w in gates.quote_customer_missing(customer_of(deal_name), deal_name)]  # SK 3-Dec: name + mobile only
-	return {"missing": missing, "can_approve_drawing": d.get("custom_design_status") in (SENT, "Revision Requested")}
+	# SK 3-Dec: name + mobile only
+	rows += [{"key": k, "who": "you", "text": w} for k, w in gates.quote_customer_missing(customer_of(deal_name), deal_name)]
+	from sk_app.cabin_quote import design_value
+
+	value = design_value(deal_name) if d and _is_cabin(d) else 0.0
+	mode = "design" if value > 0 else "rate_card"
+	if mode == "design" and not all(_size(frappe.get_doc("CRM Deal", deal_name))):
+		rows.append({"key": "size", "who": "you", "text": _("Cabin size (length x width) in the customer's requirement, e.g. 20 x 10")})
+	return {"missing": [r["text"] for r in rows], "rows": rows, "can_approve_drawing": d.get("custom_design_status") in (SENT, "Revision Requested"),
+		"mode": mode, "design_price": value}
 
 
 def approve_drawing(user: str, deal: str) -> dict:
@@ -145,8 +157,11 @@ def submit_after_make(user: str, result: dict) -> dict:
 	return {**result, "submitted": bool(got.get("submitted")), "submit_missing": got.get("missing") or []}
 
 
-def quote_from_deal(user: str, deal: str) -> dict:
-	"""CRM 'Make quote': the SK quote from the design price on the deal (the cabin type / options screen is in SK App)."""
+def quote_from_deal(user: str, deal: str, corrected=0) -> dict:
+	"""Make quotation (SK App deal screen and CRM): the ERPNext Quotation from the deal and Design's data in one press:
+	Design's price, size, quantity and the specification on the deal; nobody types the cabin again (SK 8-Dec, one entry).
+	corrected = the salesperson's own amount (before GST), checked like a discount; below cost it waits for SK.
+	One quote per deal: a draft is replaced, a sent quote gets its next revision."""
 	from sk_app import cabin_quote
 
 	gate = quote_gate(deal)
@@ -156,6 +171,23 @@ def quote_from_deal(user: str, deal: str) -> dict:
 	value = flt(d.get("custom_design_quote_value"))
 	if value <= 0:
 		frappe.throw(_("No design price on this deal yet. Make the quote in SK App (pick the cabin type and size), or ask design for the price."))
+	req = design_request(d)
+	if not (req["length"] and req["width"]):
+		frappe.throw(_("Size missing on the deal (length x width). Write it in the requirement, e.g. 20 x 10, or make the quote in SK App."))
+	if flt(corrected) > 0:
+		req["corrected"] = flt(corrected)
+	has_link = frappe.get_meta("Quotation").has_field("crm_deal")
+	draft = has_link and frappe.db.exists("Quotation", {"crm_deal": deal, "docstatus": 0})  # the writer replaces a draft itself
+	sent = None if draft or not has_link else frappe.db.get_value("Quotation", {"crm_deal": deal, "docstatus": 1,
+		"status": ["not in", ["Lost", "Cancelled", "Expired"]]}, "name", order_by="creation desc")
+	out = cabin_quote.make(user, req, deal=deal, revise=sent)
+	return submit_after_make(user, out)
+
+
+def design_request(d) -> dict:
+	"""The cabin request built from the deal and Design's fields (no typing in SK App)."""
+	from sk_app import cabin_quote
+
 	title = (d.get("sk_product") or d.get("custom_cabin_use") or "Cabin").strip()
 	spec = [f"{lbl}: {d.get(f)}" for f, lbl in (("custom_construction", "Construction"), ("custom_doors", "Doors"), ("custom_windows", "Windows"),
 		("custom_special_requirements", "Requirement"), ("custom_drawing_rev", "As per drawing")) if d.meta.has_field(f) and d.get(f)]
@@ -164,12 +196,8 @@ def quote_from_deal(user: str, deal: str) -> dict:
 	if cint(d.get("custom_ac_required")):
 		spec.append("AC: provision included")
 	L, W = _size(d)
-	if not (L and W):
-		frappe.throw(_("Size missing on the deal (length x width). Write it in the requirement, e.g. 20 x 10, or make the quote in SK App."))
-	req = {"type": cabin_quote.DESIGN, "title": title, "length": L, "width": W,
+	return {"type": cabin_quote.DESIGN, "title": title, "length": L, "width": W,
 		"height": flt(d.get("custom_height_ft")), "qty": cint(d.get("custom_cabin_qty")) or 1, "spec": "\n".join(spec) or title}
-	out = cabin_quote.make(user, req, deal=deal)
-	return submit_after_make(user, out)
 
 
 def _size(d) -> tuple[float, float]:

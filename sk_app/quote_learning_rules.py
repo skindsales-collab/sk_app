@@ -68,3 +68,11 @@ def learned(rate_card_rate: float, factors: list[float], qty: int, round_to: flo
 	step = round_to or 1
 	rate = math.ceil(rate_card_rate * f / step) * step
 	return {"rate": rate, "factor": round(f, 4), "pct": round((f - 1) * 100, 1), "n": len(good), "cabins": rate * qty}
+
+
+def below_cost_reason(corrected: float, cost: float) -> str | None:
+	"""SK 8-Dec: a corrected amount under the cabin's cost always waits for SK's tap (whatever the person's limit)."""
+	corrected, cost = float(corrected or 0), float(cost or 0)
+	if corrected > 0 and cost > 0 and corrected < cost:
+		return f"Corrected amount Rs {corrected:,.0f} is below the cost Rs {cost:,.0f}: waits for SK"
+	return None

@@ -834,7 +834,7 @@
 		np_vendor: "Vendor (in ERPNext)", np_new_vendor: "or new vendor name", np_sub: "Subcontracted: the vendor makes it", np_add: "Add in ERPNext",
 		np_will: "Will add", np_have: "Already in ERPNext", np_added: "Added",
 		cq_other: "Other quotation (non-cabin)", cq_rc: "Rate card", cq_disc_list: "Quotation discounts", cq_ok: "Approve", cq_no: "Reject",
-		fl_new_quote: "Make quotation", dq_title: "Quote PDF made outside SK App (reference only)", dq_how: "This PDF is not sent to the customer. Tap Make quotation above and write the scope and specification lines: the quote prints in the SK format.", dq_amount: "Quote amount ₹ (before GST)", dq_make: "Make ERPNext quotation", dq_done: "Quotation saved in ERPNext ✓", fl_quote_why: "Saved in ERPNext as a Quotation for this customer (the customer is made by itself). The PDF opens to send.",
+		fl_new_quote: "Make quotation", dq_price: "Design price", dq_one: "The quotation is made from the deal and Design's drawing data: size, options and price. Nothing to type again.", dq_other_price: "Different price?", dq_corr_how: "Only if you agreed another price with the customer. Below the cost it waits for SK's OK.", dq_waits_sk: "Quotation saved. Your price waits for SK's OK before it goes out.", qg_design: "Design", qg_drawing_ok: "Customer's OK on the drawing: tap Drawing approved", qg_size: "Cabin size (length x width) in the requirement", qg_mobile_no: "Customer's mobile number", qg_customer: "Customer's company or name", dq_title: "Quote PDF made outside SK App (reference only)", dq_how: "This PDF is not sent to the customer. Tap Make quotation above and write the scope and specification lines: the quote prints in the SK format.", dq_amount: "Quote amount ₹ (before GST)", dq_make: "Make ERPNext quotation", dq_done: "Quotation saved in ERPNext ✓", fl_quote_why: "Saved in ERPNext as a Quotation for this customer (the customer is made by itself). The PDF opens to send.",
 		fl_add_item: "Add item", fl_rate_blank: "blank = price list", fl_valid: "Valid for days", fl_desc: "Description (Enter = new line)", fl_terms: "Terms / note", fl_quote_saved: "Quotation saved",
 		fl_order_why: "Order received = Deal Won. The Sales Order is made from the quotation and submitted.", fl_delivery: "Promised delivery date", fl_po_no: "Customer PO no",
 		g_fill: "Please fill first", g_missing: "Data missing: this cannot move on until it is filled", g_save: "Save details", g_locked: "Locked: fill first",
@@ -884,7 +884,7 @@
 		np_vendor: "व्हेंडर (ERPNext मध्ये)", np_new_vendor: "किंवा नवीन व्हेंडर नाव", np_sub: "सबकॉन्ट्रॅक्ट: व्हेंडर बनवतो", np_add: "ERPNext मध्ये जोडा",
 		np_will: "जोडले जाईल", np_have: "आधीच ERPNext मध्ये", np_added: "जोडले",
 		cq_other: "इतर कोटेशन (नॉन-केबिन)", cq_rc: "रेट कार्ड", cq_disc_list: "कोटेशन सूट", cq_ok: "मंजूर", cq_no: "नाकारा",
-		fl_new_quote: "कोटेशन बनवा", dq_title: "SK App बाहेर बनवलेली कोटेशन PDF (फक्त संदर्भ)", dq_how: "ही PDF ग्राहकाला पाठवली जात नाही. वर कोटेशन बनवा दाबा आणि स्कोप व स्पेसिफिकेशन ओळी लिहा: कोटेशन SK फॉरमॅटमध्ये छापले जाते.", dq_amount: "कोटेशन रक्कम ₹ (GST आधी)", dq_make: "ERPNext कोटेशन बनवा", dq_done: "कोटेशन ERPNext मध्ये जतन ✓", fl_quote_why: "या ग्राहकासाठी ERPNext मध्ये कोटेशन म्हणून जतन होते (ग्राहक आपोआप बनतो). पाठवण्यासाठी PDF उघडते.",
+		fl_new_quote: "कोटेशन बनवा", dq_price: "डिझाईनची किंमत", dq_one: "कोटेशन डील व डिझाईनच्या ड्रॉइंग माहितीवरून बनते: साइज, पर्याय व किंमत. पुन्हा काही टाइप करायचे नाही.", dq_other_price: "वेगळी किंमत?", dq_corr_how: "ग्राहकाशी वेगळी किंमत ठरली असेल तरच. खर्चापेक्षा कमी असल्यास SK च्या OK ची वाट पाहील.", dq_waits_sk: "कोटेशन जतन झाले. तुमची किंमत पाठवण्याआधी SK च्या OK ची वाट पाहत आहे.", qg_design: "डिझाईन", qg_drawing_ok: "ड्रॉइंगला ग्राहकाचा OK: Drawing approved दाबा", qg_size: "रिक्वायरमेंटमध्ये केबिनचा साइज (लांबी x रुंदी)", qg_mobile_no: "ग्राहकाचा मोबाईल नंबर", qg_customer: "ग्राहकाची कंपनी किंवा नाव", dq_title: "SK App बाहेर बनवलेली कोटेशन PDF (फक्त संदर्भ)", dq_how: "ही PDF ग्राहकाला पाठवली जात नाही. वर कोटेशन बनवा दाबा आणि स्कोप व स्पेसिफिकेशन ओळी लिहा: कोटेशन SK फॉरमॅटमध्ये छापले जाते.", dq_amount: "कोटेशन रक्कम ₹ (GST आधी)", dq_make: "ERPNext कोटेशन बनवा", dq_done: "कोटेशन ERPNext मध्ये जतन ✓", fl_quote_why: "या ग्राहकासाठी ERPNext मध्ये कोटेशन म्हणून जतन होते (ग्राहक आपोआप बनतो). पाठवण्यासाठी PDF उघडते.",
 		fl_add_item: "आयटम जोडा", fl_rate_blank: "रिकामे = किंमत यादी", fl_valid: "किती दिवस वैध", fl_desc: "वर्णन (Enter = नवी ओळ)", fl_terms: "अटी / नोंद", fl_quote_saved: "कोटेशन जतन झाले",
 		fl_order_why: "ऑर्डर मिळाली = डील जिंकली. कोटेशनवरून सेल्स ऑर्डर बनून सबमिट होते.", fl_delivery: "दिलेली डिलिव्हरी तारीख", fl_po_no: "ग्राहकाचा PO नंबर",
 		g_fill: "आधी हे भरा", g_missing: "माहिती अपूर्ण: भरल्याशिवाय पुढे जाता येणार नाही", g_save: "माहिती सेव्ह करा", g_locked: "बंद: आधी माहिती भरा",
@@ -3137,6 +3137,34 @@
 	function custReady(d) { return !!(d.customer && !(d.customer.missing || []).length); }
 	// SK 27-Nov (Swati, deal 00190): design's quote PDF is not the quote; say plainly that the quote is not in ERPNext,
 	// what is missing, who must fill it, and give the button to the exact place. Shown first on the deal.
+	// SK 8-Dec (one entry): a cabin deal with Design's price is quoted from the deal in one press: no cabin type / size /
+	// options again, one price. Other deals keep the rate-card quote screen.
+	function oneEntry(d) { return !!(d.quote_gate && d.quote_gate.mode === "design" && d.quote_gate.design_price > 0); }
+	function makeQuoteBtn(d, doctype, name, label) {
+		return oneEntry(d) ? `<button class="sk-btn go wide" data-act="dq-make" data-name="${esc(name)}">📝 ${esc(label)}</button>`
+			: `<button class="sk-btn go wide" data-act="fl-cabinq" data-dt="${esc(doctype)}" data-name="${esc(name)}">📝 ${esc(label)}</button>`;
+	}
+	// SK 8-Dec: the red line is always on the deal: what is missing, who fills it, and the button to the place to fill it
+	function missingCard(d) {
+		const rows = (d.quote_gate && d.quote_gate.rows) || quoteMissing(d).map((m) => ({ key: "", who: "you", text: m }));
+		const go = (r) => r.key === "drawing_ok" && d.quote_gate.can_approve_drawing ? `<button class="sk-chip" data-act="drawing-ok" data-name="${esc(d.deal || current.name)}">✅ ${t("df_approve")}</button>`
+			: r.key === "size" ? `<button class="sk-chip" data-act="req-edit">✏️ ${t("rq_update")}</button>`
+			: ["customer", "customer_name", "mobile_no", "segment"].includes(r.key) ? `<button class="sk-chip" data-act="go-custcard">🧾 ${t("qb_fill")}</button>` : "";
+		return `<div class="sk-card sk-gap sk-block sk-redline"><div class="sk-item-title sk-due">⛔ ${t("df_quote_wait")}</div>
+			<ul class="sk-list">${rows.map((r) => `<li class="sk-item"><div><div class="sk-item-title sk-due">• ${esc(t("qg_" + r.key) !== "qg_" + r.key ? t("qg_" + r.key) : r.text)}</div>
+				<div class="sk-item-meta">${t("qb_who")}: <b>${r.who === "design" ? t("qg_design") : t("qb_you")}</b></div></div>${go(r)}</li>`).join("")}</ul></div>`;
+	}
+	// one press: Design's price is shown; a different price only through the corrected amount (below cost waits for SK)
+	function dealQuoteSheet(name) {
+		const g = (S.detailD && S.detailD.quote_gate) || {};
+		sheet(`<h3 class="sk-h">📝 ${t("fl_new_quote")}</h3>
+			<div class="sk-card"><div class="sk-card-label">${t("dq_price")}</div><div class="sk-card-text">₹${Number(g.design_price || 0).toLocaleString("en-IN")} + GST</div></div>
+			<p class="sk-note">${t("dq_one")}</p>
+			<details class="sk-cq-more"><summary>✏️ ${t("dq_other_price")}</summary>
+			<label class="sk-field"><span>${t("cq_corr")}</span>${qtyBox("dq-corr", "")}</label><p class="sk-note">${t("dq_corr_how")}</p></details>
+			<button class="sk-btn ok wide" data-act="dq-make-go" data-name="${esc(name)}">📝 ${t("mq_make")}</button>
+			<button class="sk-btn wide" data-act="close-sheet">${t("back")}</button>`);
+	}
 	function quoteBlockCard(d, doctype, name) {
 		const q = d.quote_pending;
 		const so = (d.sales_orders || []).some((o) => o.docstatus === 1);
@@ -3150,7 +3178,7 @@
 			${miss.length ? `<p class="sk-note"><b>${t("qb_missing")}:</b><br>${miss.map((m) => "• " + esc(m)).join("<br>")}</p>
 				<p class="sk-note"><b>${t("qb_who")}:</b> ${who}</p>
 				<button class="sk-btn go wide" type="button" onclick="(document.getElementById('sk-custcard')||{}).scrollIntoView&&document.getElementById('sk-custcard').scrollIntoView({behavior:'smooth'})">🧾 ${t("qb_fill")}</button>`
-			: `<p class="sk-note">${t("qb_ready")}</p><button class="sk-btn go wide" data-act="fl-cabinq" data-dt="CRM Deal" data-name="${esc(name)}">📝 ${t("fl_new_quote")}</button>`}
+			: `<p class="sk-note">${t("qb_ready")}</p>${makeQuoteBtn(d, "CRM Deal", name, t("fl_new_quote"))}`}
 			<p class="sk-note">${t("qb_why")}</p></div>`;
 	}
 	function customerCard(d) {
@@ -3431,6 +3459,7 @@
 				<div class="sk-item-meta">${[doc.status, doc.source, doc.sk_segment, doc.deal_value ? "₹" + Number(doc.deal_value).toLocaleString("en-IN") : ""].filter(Boolean).map(esc).join(" · ")}</div>
 				${doc.next_step ? `<div class="sk-item-meta">${t("next")}: ${esc(doc.next_step)}</div>` : ""}
 				${doc.design_status ? `<div class="sk-item-meta">📐 ${t("design_status")}: <b>${esc(doc.design_status)}</b></div>` : ""}
+				${oneEntry(d) ? `<div class="sk-item-meta">💰 ${t("dq_price")}: <b>₹${Number(d.quote_gate.design_price).toLocaleString("en-IN")} + GST</b></div>` : ""}
 				${RO() ? "" : contactButtons({ doctype, name, mobile, email: doc.email })}</div>
 			<div class="sk-card sk-gap sk-reqcard"><div class="sk-row"><b class="sk-grow">🧾 ${t("rq_customer")}</b>
 				<button class="sk-chip" data-act="req-edit">✏️ ${t("rq_update")}</button></div>
@@ -3446,10 +3475,10 @@
 			${doctype === "CRM Lead" && doc.status && doc.status !== "New" ? `<button class="sk-btn go wide" data-act="lead-send" data-name="${esc(name)}">📐 ${t("lead_send")}</button>` : ""}
 			${doctype === "CRM Lead" && (!doc.status || doc.status === "New") ? `<p class="sk-note">${t("lead_next_call")}</p>` : ""}
 			${doctype === "CRM Deal" && d.quote_gate && d.quote_gate.can_approve_drawing ? `<button class="sk-btn go wide" data-act="drawing-ok" data-name="${esc(name)}">✅ ${t("df_approve")}</button>` : ""}
-			${doctype === "CRM Deal" && !quoteOk(d) ? `<div class="sk-card sk-gap sk-block"><div class="sk-item-title sk-due">⛔ ${t("df_quote_wait")}</div><p class="sk-note"><b>${t("qb_missing")}:</b><br>${quoteMissing(d).map((m) => "• " + esc(m)).join("<br>")}</p></div>` : ""}
-			${doctype === "CRM Deal" && quoteOk(d) ? `<button class="sk-btn go wide" data-act="fl-cabinq" data-dt="${esc(doctype)}" data-name="${esc(name)}">📝 ${t("fl_new_quote")}: ${t("cq_title")}</button>` : ""}
+			${doctype === "CRM Deal" && !quoteOk(d) ? missingCard(d) : ""}
+			${doctype === "CRM Deal" && quoteOk(d) ? makeQuoteBtn(d, doctype, name, t("fl_new_quote") + (oneEntry(d) ? "" : ": " + t("cq_title"))) : ""}
 			${doctype === "CRM Deal" && !/cabin/i.test(doc.sk_segment || "") ? `<button class="sk-btn go wide" data-act="fl-msq" data-name="${esc(name)}">🚚 ${t("msq_btn")}</button>` : ""}
-			${doctype === "CRM Deal" && quoteOk(d) ? `<button class="sk-btn wide" data-act="fl-quote" data-dt="${esc(doctype)}" data-name="${esc(name)}">📝 ${t("cq_other")}</button>` : ""}
+			${doctype === "CRM Deal" && quoteOk(d) && !oneEntry(d) ? `<button class="sk-btn wide" data-act="fl-quote" data-dt="${esc(doctype)}" data-name="${esc(name)}">📝 ${t("cq_other")}</button>` : ""}
 			${d.quote_pending && d.quote_pending.file ? `<div class="sk-card sk-gap"><div class="sk-item-title">📄 ${t("dq_title")}</div><div class="sk-item-meta">${esc(d.quote_pending.file)}</div>
 				<p class="sk-note">${t("dq_how")}</p></div>` : ""}
 			${sec(t("quotations"), d.quotations.map((q) => erpDocRow("Quotation", q, mobile)).join(""))}
@@ -3457,7 +3486,7 @@
 			${sec("🗣 " + t("cust_interaction"), talk) || `<h3 class="sk-h">🗣 ${t("cust_interaction")}</h3><p class="sk-note">${t("nothing")}</p>`}
 			${sec(t("files"), files)}${sec(t("tasks"), tasks)}
 			${other.length ? `<details class="sk-gap"><summary class="sk-h">⚙️ ${t("system_notes")} (${other.length})</summary><ul class="sk-list">${other.map((x) => x.html).join("")}</ul></details>` : ""}
-			${RO() ? "" : `<a class="sk-btn wide" href="${esc(d.crm_url)}">${t("open_crm")}</a>`}</main>`;
+			${RO() || !d.crm_url ? "" : `<a class="sk-btn wide" href="${esc(d.crm_url)}">${t("open_crm")}</a>`}</main>`;
 	}
 
 	function sheet(html) {
@@ -7652,6 +7681,19 @@
 					<button class="sk-btn wide" data-act="close-sheet">${t("back")}</button>`);
 				return;
 			}
+			if (act === "dq-make") return dealQuoteSheet(el.dataset.name);
+			if (act === "dq-make-go") {
+				const corr = Number(val("dq-corr")) || 0;
+				if (val("dq-corr") && !(corr > 0)) { mustFill([["dq-corr", t("cq_corr"), false]]); return; }
+				el.disabled = true;
+				try {
+					const r = await call("deal_make_quote", { deal: el.dataset.name, corrected: corr }, true);
+					if (!r || !r.name || !r.pdf) { toast(t("cq_not_saved"), true); return; }
+					if (r.discount_waiting) toast(t("dq_waits_sk"));
+					quoteDoneSheet(r);
+				} finally { el.disabled = false; }
+				return;
+			}
 			if (act === "drawing-ok") {
 				el.disabled = true;
 				try { await call("deal_drawing_approved", { deal: el.dataset.name }, true); toast(`✓ ${t("df_approved")}`); }
@@ -8334,6 +8376,15 @@
 		return false;
 	}
 
+	// SK 8-Dec: a mail / desk link /sk?open=CRM%20Deal&name=... opens that lead or deal inside SK App (never /crm or /app)
+	function openFromLink() {
+		try {
+			const q = new URLSearchParams(location.search);
+			const dt = q.get("open"), nm = q.get("name");
+			history.replaceState({ sk: "home", idx: 0 }, "", location.pathname);
+			if ((dt === "CRM Lead" || dt === "CRM Deal") && nm) { current = { doctype: dt, name: nm }; go("detail"); }
+		} catch (e) { /* old browser */ }
+	}
 	async function start() {
 		try {
 			const config = loadConfig();
@@ -8343,6 +8394,7 @@
 			state.lang = state.home.language || "English";
 			state.card = state.home.card;
 			renderHome();
+			openFromLink();
 			inAppBrowserBanner();
 			helpButton();
 			restoreDraft().catch(() => {});
