@@ -11,7 +11,7 @@ import frappe
 from frappe import _
 from frappe.utils import add_days, getdate, now_datetime, nowdate, strip_html
 
-from sk_app.store import _todo, _users_with_function, attach
+from sk_app.store import _todo, attach
 
 PROJECT = "SK App – Issues & Suggestions"
 KINDS = {"Problem": "Internal Problem", "Question": "Internal Question", "Suggestion": "Suggestion"}
@@ -100,21 +100,26 @@ def is_ceo(user: str) -> bool:
 	return shared(user)
 
 
+CLAUDE_FUNCTION = "Claude"
+CLAUDE_ACCOUNTS = ("claude-api@skind.tech",)  # the "Claude ERP" user; SK Hub itself signs in as Administrator
+
+
+def claude_user() -> str:
+	"""SK 8-Dec (ISS-2026-00045 went to Samir): the desk talks to Claude directly. This user marks "Claude" on the Issue."""
+	for u in CLAUDE_ACCOUNTS:
+		if frappe.db.get_value("User", u, "enabled"):
+			return u
+	return "Administrator"
+
+
 def _desk_staff(user: str) -> bool:
-	"""AI & ERP (Samir) sees and solves everything on the desk, like the CEO."""
-	return is_ceo(user) or bool({"AI", "IT / ERP"} & set(_functions(user)))
+	"""Sees and solves every desk request: the CEO and the Claude account. Not AI & ERP (Samir) any more (SK 8-Dec)."""
+	return is_ceo(user) or user == claude_user() or _claude_author(user)
 
 
 def owner_of(user: str, kind: str, area: str) -> tuple[str, str | None]:
-	"""(function, person) the request goes to: the head of the area's function, else anyone in it, else AI & ERP."""
-	function = "AI" if kind == "Suggestion" else AREAS.get(area, "AI")
-	for fn in (function, "AI"):
-		people = [p for p in _users_with_function(fn) if p != user]
-		heads = [p for p in people if frappe.db.exists("SK App User", {"manager": p, "enabled": 1})]
-		if heads or people:
-			return fn, (heads or people)[0]
-	ceos = [c for c in _ceos() if c != user]
-	return "Management", ceos[0] if ceos else None
+	"""SK 3-Dec / 8-Dec: every Problem / Question / Suggestion goes to Claude, never to an area owner or Samir."""
+	return CLAUDE_FUNCTION, claude_user()
 
 
 def _tell(to: str, by: str, text: str, issue: str):
@@ -162,9 +167,42 @@ def submit(user: str, kind: str, area: str, text: str, photo: str | None = None,
 		"sk_registered_by": user, "sk_concerned_function": function, "sk_concerned_user": owner,
 		"sk_fix_by": add_days(getdate(), REPLY_DAYS)}).insert(ignore_permissions=True)
 	attach(photo, "Issue", issue.name, user)
-	# SK 3-Dec: no task to an owner / Samir; Claude (ERP project) reads the open Issues and answers them in the Issue
-	frappe.enqueue("sk_app.issue_desk.ai_draft", queue="short", issue=issue.name, enqueue_after_commit=True)
-	return {"issue": issue.name, "owner": frappe.utils.get_fullname(owner) if owner else ""}
+	answer = _instant(user, issue, kind, text, mine)
+	if answer["state"] == "pending":
+		# SK 3-Dec: no task to an owner / Samir; Claude (ERP project) reads the open Issues and answers them in the Issue
+		frappe.enqueue("sk_app.issue_desk.ai_draft", queue="short", issue=issue.name, enqueue_after_commit=True)
+	return {"issue": issue.name, "owner": "Claude", "answer": answer}
+
+
+def _instant(user: str, issue, kind: str, text: str, functions: list) -> dict:
+	"""SK 8-Dec "instant only": answer at once from saved answers / the person's own live records (desk_answer)."""
+	from sk_app.desk_answer import instant
+
+	try:
+		got = instant(user, kind, strip_html(text), functions, boss=is_ceo(user))
+	except Exception:
+		frappe.log_error("SK desk instant answer")
+		got = {"state": "pending"}
+	from sk_app.desk_answer_rules import PENDING
+
+	if got["state"] == "pending":
+		_step(issue.name, claude_user(), f"{PENDING[0]} / {PENDING[1]}")
+		return {"state": "pending", "answer_en": PENDING[0], "answer_mr": PENDING[1]}
+	reply = (got.get("answer_en") or "").strip() + (f"\n\n{got['answer_mr'].strip()}" if (got.get("answer_mr") or "").strip() else "")
+	issue.reload()
+	issue.sk_solution = "Answer only"
+	issue.resolution_details = reply
+	issue.status = "Resolved"
+	issue.first_responded_on = now_datetime()
+	if got["state"] in ("personal", "outside"):
+		issue.sk_ready_hidden = 1  # an answer about one person's records, or "not your role", is never a ready question
+	issue.flags.sk_by = claude_user()
+	issue.flags.sk_instant = True  # the person reads it on screen now: no ToDo / mail for it, and no FAQ copy of a saved answer
+	issue.flags.sk_add_to_faq = False
+	issue.save(ignore_permissions=True)
+	if got.get("source"):
+		_step(issue.name, claude_user(), f"Instant answer from {got['source']}")
+	return got
 
 
 def _priority(level: str) -> str | None:
@@ -186,7 +224,7 @@ def _row(r, names: dict) -> dict:
 	late = r.status in ("Open", "Replied") and r.sk_fix_by and getdate(r.sk_fix_by) < getdate()
 	return {**{k: r.get(k) for k in FIELDS}, "state": state_of(r), "late": bool(late),
 		"description": strip_html(r.description or "")[:600], "resolution_details": strip_html(r.resolution_details or ""),
-		"by": names.get(r.sk_registered_by, r.sk_registered_by), "owner_name": names.get(r.sk_concerned_user, r.sk_concerned_user or ""),
+		"by": names.get(r.sk_registered_by, r.sk_registered_by), "owner_name": "Claude" if r.sk_concerned_function == CLAUDE_FUNCTION else names.get(r.sk_concerned_user, r.sk_concerned_user or ""),
 		"opening_date": str(r.opening_date or ""), "sk_fix_by": str(r.sk_fix_by or "")}
 
 
@@ -353,7 +391,7 @@ def decide(user: str, name: str, decision: str, note: str | None = None) -> dict
 	issue.sk_ceo_note = (note or "").strip() or None
 	task = None
 	if decision == "Approved" and frappe.db.exists("DocType", "Task"):
-		doer = (_users_with_function("AI") or [issue.sk_concerned_user])[0]
+		doer = claude_user()  # SK 8-Dec: the build goes to Claude, not to AI & ERP (Samir)
 		due = add_days(getdate(), 14)
 		task = frappe.get_doc({"doctype": "Task", "subject": f"{issue.sk_solution}: {strip_html(issue.subject)}"[:140],
 			"project": _project(), "issue": issue.name, "status": "Open", "priority": "Medium", "exp_end_date": due,
@@ -388,8 +426,9 @@ def on_issue_update(doc, method=None):
 		_close_todos(doc.name)
 		_step(doc.name, by, f"Solved: {reply[:300]}")
 		if doc.sk_registered_by:
-			_tell(doc.sk_registered_by, by, f"Reply to your request {doc.name} (\"{strip_html(doc.subject)[:100]}\"): {reply}\n"
-				"Open Problem / Suggestion → My requests and tap Solved or Not solved.", doc.name)
+			if not doc.flags.sk_instant:
+				_tell(doc.sk_registered_by, by, f"Reply to your request {doc.name} (\"{strip_html(doc.subject)[:100]}\"): {reply}\n"
+					"Open Problem / Suggestion → My requests and tap Solved or Not solved.", doc.name)
 		add = doc.flags.sk_add_to_faq if doc.flags.sk_add_to_faq is not None else doc.sk_solution not in ("Not needed", "Data correction")
 		if add and faq_worthy(reply) and doc.sk_kind != "Suggestion" and not doc.sk_faq_item and doc.sk_ceo_approval != "Rejected":
 			doc.sk_faq_item = _faq(doc, reply)
@@ -467,7 +506,7 @@ def send_ai_answer(doc, draft: dict):
 	doc.sk_solution = "Answer only"
 	doc.resolution_details = answer + (f"\n\n{marathi}" if marathi else "")
 	doc.status = "Resolved"
-	doc.flags.sk_by = (_users_with_function("AI") or [doc.sk_concerned_user or "Administrator"])[0]
+	doc.flags.sk_by = claude_user()
 	doc.save(ignore_permissions=True)
 
 

@@ -22,7 +22,13 @@
 			primary_action(v) {
 				d.disable_primary_action();
 				frappe.call({ method: "sk_app.api.desk_send", type: "POST", args: { kind: "Question", area: "App / ERPNext", text: v.question, photo: v.shot || null, screen: where } })
-					.then((r) => { d.hide(); frappe.show_alert({ message: T("Sent", "पाठवले") + ` ${(r.message || {}).issue || ""}. ` + T("The answer comes to your ToDo and the SK App.", "उत्तर ToDo आणि SK App मध्ये मिळेल."), indicator: "green" }); })
+					.then((r) => {
+						d.hide();
+						const m = r.message || {}, a = m.answer || {};
+						// SK 8-Dec "instant only": the saved answer shows at once; else Claude replies in the SK App
+						const text = [a.answer_en, a.answer_mr].filter((x) => x && x.trim()).map((x) => `<p style="font-size:1.15em;white-space:pre-wrap">${frappe.utils.escape_html(x)}</p>`).join("");
+						frappe.msgprint({ title: `${m.issue || ""} · Claude`, message: text || T("Sent", "पाठवले"), indicator: a.state === "pending" ? "orange" : "green" });
+					})
 					.always(() => d.enable_primary_action());
 			},
 		});

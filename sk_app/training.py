@@ -300,21 +300,11 @@ def ask(user: str, question: str, function: str | None = None, photo: str | None
 	Claude drafts the answer and the action in the background for the CEO to check."""
 	if not (question or "").strip():
 		frappe.throw(frappe._("Please speak or type the question"))
-	function = function or (_functions(user) or ["All"])[0]
-	if (screen or "").strip():
-		question = f"{question.strip()[:440]}{SCREEN_TAG}{str(screen).strip()[:50]}⟧"
-	ceos = [c for c in _ceos() if c != user]
-	owner = ceos[0] if ceos else _owner_of(user, function)
-	if not owner:
-		frappe.throw(frappe._("Nobody to answer yet. Please ask your manager."))
-	todo = frappe.get_doc({"doctype": "ToDo", "allocated_to": owner, "assigned_by": user, "status": "Open", "priority": "Medium",
-		"description": f"{FAQ_TAG} {function}: {question.strip()[:500]}", "date": frappe.utils.add_days(frappe.utils.nowdate(), 2)}
-		).insert(ignore_permissions=True)
-	from sk_app.store import attach
+	# SK 8-Dec ("this is applicable to all"): the Training question box is the same direct desk to Claude, with the
+	# instant answer; no ToDo to the CEO for it any more
+	from sk_app.issue_desk import submit
 
-	attach(photo, "ToDo", todo.name, user)
-	frappe.enqueue("sk_app.training.ai_draft", queue="short", todo=todo.name, enqueue_after_commit=True)
-	return {"owner": frappe.utils.get_fullname(owner), "todo": todo.name}
+	return submit(user, "Question", "App / ERPNext" if (screen or "").strip() else "Other", question.strip(), photo, screen)
 
 
 # ---------- Claude's draft answer for the CEO (SK 28-Oct) ----------

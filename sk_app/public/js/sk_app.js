@@ -1118,7 +1118,8 @@
 		dk_major: "needs CEO approval", dk_note: "Note (optional)", dk_save_type: "Save type", dk_reply_q: "Reply to the person (speak or type)",
 		dk_faq: "Add to the FAQ of this role", dk_solve_btn: "✅ Send reply and close", dk_wait_ceo: "Waiting for CEO approval before it can be closed.",
 		dk_approve: "✅ Approve", dk_reject: "✖ Reject", dk_hold: "⏸ Hold", dk_open_erp: "Open in ERPNext", dk_steps: "Steps",
-		dk_move_old: "Move old open problems and questions here", dk_moved: "Moved", dk_ai_use: "Use AI draft" });
+		dk_move_old: "Move old open problems and questions here", dk_moved: "Moved", dk_ai_use: "Use AI draft",
+		dk_ans_title: "Claude's answer", dk_ans_wait: "Sent to Claude", dk_ans_outside: "Not your role", dk_ans_ok: "OK" });
 	Object.assign(T.Marathi, { dk_mine: "पाठवा / माझ्या विनंत्या", dk_solve: "सोडवायचे", dk_ceo: "CEO मंजुरी", dk_what: "हे काय आहे?",
 		dk_Problem: "🚩 माझ्या कामातील अडचण", dk_Question: "❓ हे कसे करायचे?", dk_Suggestion: "💡 सूचना", dk_area: "विभाग",
 		dk_text: "सांगा (बोला किंवा लिहा, मराठी किंवा इंग्रजी)", dk_send: "पाठवा", dk_sent: "पाठवले", dk_reply_in: "1 कामाच्या दिवसात उत्तर.",
@@ -1128,7 +1129,7 @@
 		dk_major: "CEO मंजुरी लागेल", dk_note: "टीप (हवी तर)", dk_save_type: "प्रकार जतन करा", dk_reply_q: "त्या व्यक्तीला उत्तर (बोला किंवा लिहा)",
 		dk_faq: "या रोलच्या FAQ मध्ये जोडा", dk_solve_btn: "✅ उत्तर पाठवा आणि बंद करा", dk_wait_ceo: "बंद करण्याआधी CEO मंजुरीची वाट.",
 		dk_approve: "✅ मंजूर", dk_reject: "✖ नामंजूर", dk_hold: "⏸ थांबवा", dk_open_erp: "ERPNext मध्ये उघडा", dk_steps: "टप्पे",
-		dk_move_old: "जुन्या उघड्या अडचणी व प्रश्न इथे आणा", dk_moved: "आणले", dk_ai_use: "AI मसुदा वापरा" });
+		dk_move_old: "जुन्या उघड्या अडचणी व प्रश्न इथे आणा", dk_moved: "आणले", dk_ai_use: "AI मसुदा वापरा" , dk_ans_title: "Claude चे उत्तर", dk_ans_wait: "Claude कडे पाठवले", dk_ans_outside: "तुमचा रोल नाही", dk_ans_ok: "ठीक आहे" });
 	Object.assign(T.English, { to_submit: "Check & Submit", ds_why: "Drafts waiting for you. Tap Check, look at the numbers, then Submit.", ds_check: "Check",
 		ds_none: "Nothing waiting to submit ✓", ds_item: "Item", ds_old: "Old qty", ds_new: "Counted", ds_diff: "Difference", ds_qty: "Qty", ds_total: "Total",
 		ds_submit: "Submit in ERPNext", ds_sure: "Submit now? It cannot be changed after this.", ds_done: "submitted" });
@@ -4405,6 +4406,19 @@
 			<button class="sk-btn wide" data-act="close-sheet">${t("back")}</button>`);
 		S.dkAi = ai;
 	}
+	// SK 8-Dec "instant only": the answer shows big the moment the request is saved, with Solved / Not solved
+	function deskAnswer(r) {
+		const a = (r && r.answer) || {};
+		const done = ["answered", "personal", "outside"].includes(a.state);
+		const head = a.state === "outside" ? `⛔ ${t("dk_ans_outside")}` : done ? `💬 ${t("dk_ans_title")}` : `⏳ ${t("dk_ans_wait")}`;
+		const both = [a.answer_en, a.answer_mr].filter((x) => x && x.trim());
+		if (state.lang === "Marathi") both.reverse();
+		sheet(`<h3 class="sk-h">${head}</h3><p class="sk-item-meta">${esc(r.issue || "")} · Claude</p>
+			${both.map((x) => `<div class="sk-libtext" style="font-size:1.25em;line-height:1.5;white-space:pre-wrap">${esc(x)}</div>`).join("")}
+			${done && a.state !== "outside" ? `<div class="sk-contact sk-two"><button class="sk-btn ok" data-act="dk-ok" data-ok="1" data-name="${esc(r.issue)}">${t("dk_solved")}</button>
+				<button class="sk-btn bad" data-act="dk-ok" data-ok="0" data-name="${esc(r.issue)}">${t("dk_not_solved")}</button></div>`
+				: `<button class="sk-btn ok wide" data-act="close-sheet">${t("dk_ans_ok")}</button>`}`);
+	}
 	async function deskAct(act, el) {
 		const name = el.dataset.name;
 		const on = (id) => { const c = document.querySelector(`#${id} .sk-chip.on`); return c ? c.dataset.ptype : null; };
@@ -4430,8 +4444,8 @@
 				if (!val("dk-text").trim()) { toast(t("dk_text"), true); return; }
 				const r = await call("desk_send", { kind, area: on("dk-area") || "Other", text: val("dk-text"), photo: await photoUrl("dk-photo") }, true);
 				clearDraft();
-				toast(`✓ ${t("dk_sent")}: ${r.issue}${r.owner ? ` → ${r.owner}` : ""}. ${t("dk_reply_in")}`);
-				return renderDesk();
+				await renderDesk();
+				return deskAnswer(r);
 			}
 			if (act === "dk-rq-no" || act === "dk-rq-rm") {
 				const r = await call(act === "dk-rq-no" ? "desk_ready_not_solved" : "desk_ready_remove", { key: el.dataset.key }, true);
@@ -4439,7 +4453,10 @@
 				toast(act === "dk-rq-no" ? `✓ ${t("rdq_sent")}: ${r.issue}` : t("rdq_removed"));
 				return renderDesk();
 			}
-			if (act === "dk-ok") await call("desk_feedback", { name, ok: el.dataset.ok }, true);
+			if (act === "dk-ok") {
+				await call("desk_feedback", { name, ok: el.dataset.ok }, true);
+				if (state.view !== "problem") { closeSheet(); toast(t("saved")); return; }  // asked from ❓ / Training: stay on that screen
+			}
 			if (act === "dk-decide") await call("desk_decide", { name, decision: el.dataset.dec, note: val("dk-cnote") }, true);
 			if (act === "dk-sort") {
 				const solution = on("dk-sol");
@@ -7448,7 +7465,7 @@
 				el.disabled = true;
 				try {
 					const r = await call("desk_send", { kind: "Question", area: "App / ERPNext", text: val("hp-q"), photo: await photoUrl("hp-shot"), screen: el.dataset.screen || screenName() }, true);
-					closeSheet(); toast(`${t("hp_sent")} ${r.issue}`);
+					closeSheet(); deskAnswer(r);
 				} finally { el.disabled = false; }
 				return;
 			}
@@ -7456,7 +7473,7 @@
 				el.disabled = true;
 				try {
 					const r = await call("training_ask", { question: val("faq-text"), photo: await photoUrl("faq-photo") }, true);
-					closeSheet(); toast(`${t("faq_sent")} ${r.owner}`);
+					closeSheet(); deskAnswer(r);
 				} finally { el.disabled = false; }
 				return;
 			}
