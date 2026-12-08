@@ -8,7 +8,7 @@ Nothing salary-related is read. Mails go only to enabled app logins with a real 
 
 import frappe
 from frappe import _
-from frappe.utils import date_diff, get_url_to_form, getdate, nowdate
+from frappe.utils import date_diff, getdate, nowdate
 
 from sk_app.core import night_rules as R
 
@@ -309,7 +309,9 @@ def open_items(user: str | None = None) -> list[dict]:
 		if user and r["user"] != user:
 			continue
 		r["new"] = R.key(r) in new
-		r["link"] = get_url_to_form(r["doctype"], r["name"]) if r["doctype"] and r["name"] else "/app/sk-rule-log?module=Night%20check"
+		from sk_app.sales_screens import app_link
+
+		r["link"] = app_link(r["doctype"], r["name"])  # SK 8-Dec: staff mails open SK App, never /crm or /app
 		out.append(r)
 	return sorted(out, key=lambda i: (R.ORDER.index(i["kind"]) if i["kind"] in R.ORDER else 99, -i["days"]))
 

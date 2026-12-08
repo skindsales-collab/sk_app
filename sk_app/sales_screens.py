@@ -148,8 +148,15 @@ def detail(doctype: str, name: str) -> dict:
 		**erp,
 		"quote_pending": _quote_pending(deal),
 		"quote_gate": _deal_gate(deal),
-		"crm_url": f"/crm/{'leads' if doctype == 'CRM Lead' else 'deals'}/{name}",
+		# SK 8-Dec: everything happens in SK App; the CRM link is shown only to admins (SK / Samir)
+		"crm_url": f"/crm/{'leads' if doctype == 'CRM Lead' else 'deals'}/{name}" if staff_needs_no_desk() is False else None,
 	}
+
+
+def staff_needs_no_desk(user: str | None = None) -> bool:
+	"""False only for admins (Administrator / System Manager): staff never get a /crm or /app link (SK 8-Dec)."""
+	user = user or frappe.session.user
+	return not (user == "Administrator" or "System Manager" in frappe.get_roles(user))
 
 def new_files(user: str, hours: int = 48) -> list[dict]:
 	"""Files (drawings, photos, PDFs) others attached to the user's open leads and deals recently."""
@@ -369,3 +376,14 @@ def _deal_gate(deal) -> dict | None:
 	except Exception:
 		frappe.log_error("SK App deal quote gate")
 		return None
+
+
+def app_link(doctype: str | None, name: str | None) -> str:
+	"""SK 8-Dec: the link staff get in mails and notes: a lead or deal opens inside SK App; anything else opens SK App's
+	Home, where the item waits in its group. Never /crm or /app."""
+	from urllib.parse import urlencode
+
+	if doctype in ("CRM Lead", "CRM Deal") and name:
+		return frappe.utils.get_url("/sk?" + urlencode({"open": doctype, "name": name}))
+	return frappe.utils.get_url("/sk")
+
