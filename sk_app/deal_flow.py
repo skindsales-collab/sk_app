@@ -70,8 +70,35 @@ def quote_gate(deal_name: str) -> dict:
 	mode = "design" if value > 0 else "rate_card"
 	if mode == "design" and not all(_size(frappe.get_doc("CRM Deal", deal_name))):
 		rows.append({"key": "size", "who": "you", "text": _("Cabin size (length x width) in the customer's requirement, e.g. 20 x 10")})
+	existing = existing_quote(deal_name) if mode == "design" else None
 	return {"missing": [r["text"] for r in rows], "rows": rows, "can_approve_drawing": d.get("custom_design_status") in (SENT, "Revision Requested"),
-		"mode": mode, "design_price": value}
+		"mode": mode, "design_price": value, "existing": existing, "keep": must_keep(existing, value)}
+
+
+def existing_quote(deal: str) -> dict | None:
+	"""The deal's open quotation (newest draft or sent quote, not lost / cancelled / expired)."""
+	if not frappe.get_meta("Quotation").has_field("crm_deal"):
+		return None
+	fields = ["name", "docstatus", "net_total", "status"] + [f for f in ("sk_corrected_amount", "sk_discount_status", "sk_rev", "sk_quote_ref")
+		if frappe.get_meta("Quotation").has_field(f)]
+	rows = frappe.get_all("Quotation", filters={"crm_deal": deal, "docstatus": ["<", 2], "status": ["not in", ["Lost", "Cancelled", "Expired"]]},
+		fields=fields, order_by="creation desc", limit=1)
+	if not rows:
+		return None
+	q = rows[0]
+	from sk_app.cabin_quote import _pdf
+
+	return {**q, "pdf": _pdf(q.name), "waiting": q.get("sk_discount_status") == "Requested"}
+
+
+def must_keep(existing: dict | None, design_price: float) -> bool:
+	"""SK 8-Dec (live: deal 00203, an SK-approved Rs 1,10,000 draft was replaced by the design price Rs 1,56,500): a quote
+	already on the deal with its own price (other than Design's, a corrected amount, or approved / waiting for SK) is kept;
+	it is never replaced by the design price without the salesperson seeing it."""
+	if not existing:
+		return False
+	return (abs(flt(existing.get("net_total")) - flt(design_price)) > 1 or flt(existing.get("sk_corrected_amount")) > 0
+		or existing.get("sk_discount_status") in ("Approved", "Requested"))
 
 
 def approve_drawing(user: str, deal: str) -> dict:
@@ -157,7 +184,21 @@ def submit_after_make(user: str, result: dict) -> dict:
 	return {**result, "submitted": bool(got.get("submitted")), "submit_missing": got.get("missing") or []}
 
 
-def quote_from_deal(user: str, deal: str, corrected=0) -> dict:
+def keep_quote(user: str, existing: dict) -> dict:
+	"""Keep the quote already on the deal: a draft is submitted as it is (its price, items and terms), a sent one just opens."""
+	if existing.get("waiting"):
+		frappe.throw(_("Quotation {0} waits for SK's OK on its price. It goes out after SK approves.").format(existing["name"]))
+	out = {"name": existing["name"], "net_total": existing.get("net_total"), "pdf": existing["pdf"], "kept": True,
+		"ref": existing.get("sk_quote_ref"), "rev": existing.get("sk_rev")}
+	if cint(existing.get("docstatus")) == 1:
+		return {**out, "submitted": True}
+	from sk_app.writers.quotation import submit_quotation
+
+	got = submit_quotation(user, existing["name"])  # not quiet: a refusal says why (red line), nothing is changed
+	return {**out, "submitted": bool(got.get("submitted")), "submit_missing": got.get("missing") or []}
+
+
+def quote_from_deal(user: str, deal: str, corrected=0, keep=0) -> dict:
 	"""Make quotation (SK App deal screen and CRM): the ERPNext Quotation from the deal and Design's data in one press:
 	Design's price, size, quantity and the specification on the deal; nobody types the cabin again (SK 8-Dec, one entry).
 	corrected = the salesperson's own amount (before GST), checked like a discount; below cost it waits for SK.
@@ -171,6 +212,12 @@ def quote_from_deal(user: str, deal: str, corrected=0) -> dict:
 	value = flt(d.get("custom_design_quote_value"))
 	if value <= 0:
 		frappe.throw(_("No design price on this deal yet. Make the quote in SK App (pick the cabin type and size), or ask design for the price."))
+	if cint(keep) and gate.get("existing"):
+		return keep_quote(user, gate["existing"])
+	if gate.get("keep") and flt(corrected) <= 0:
+		ex = gate["existing"]
+		frappe.throw(_("This deal already has quotation {0} at Rs {1:,.0f}. Keep it, or type the new price under 'Different price?'.").format(
+			ex["name"], flt(ex.get("net_total"))), title=_("Quote already there"))
 	req = design_request(d)
 	if not (req["length"] and req["width"]):
 		frappe.throw(_("Size missing on the deal (length x width). Write it in the requirement, e.g. 20 x 10, or make the quote in SK App."))

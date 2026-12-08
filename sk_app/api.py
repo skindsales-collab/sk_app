@@ -2540,7 +2540,7 @@ def deal_drawing_approved(deal):
 
 
 @frappe.whitelist(methods=["POST"])
-def deal_make_quote(deal, corrected=0):
+def deal_make_quote(deal, corrected=0, keep=0):
 	"""Make quotation (SK App deal screen and CRM): the SK quote from the deal's design price, saved and submitted in one
 	press; corrected = the salesperson's own amount before GST (SK 8-Dec: below cost waits for SK)."""
 	from sk_app import crm, deal_flow
@@ -2548,7 +2548,7 @@ def deal_make_quote(deal, corrected=0):
 	user = _me().user
 	crm._check("CRM Deal", deal, "write")
 	with _quote_log("cabin quotation (deal)", deal):
-		return deal_flow.quote_from_deal(user, deal, corrected=corrected)
+		return deal_flow.quote_from_deal(user, deal, corrected=corrected, keep=keep)
 
 
 @frappe.whitelist(methods=["POST"])

@@ -834,7 +834,7 @@
 		np_vendor: "Vendor (in ERPNext)", np_new_vendor: "or new vendor name", np_sub: "Subcontracted: the vendor makes it", np_add: "Add in ERPNext",
 		np_will: "Will add", np_have: "Already in ERPNext", np_added: "Added",
 		cq_other: "Other quotation (non-cabin)", cq_rc: "Rate card", cq_disc_list: "Quotation discounts", cq_ok: "Approve", cq_no: "Reject",
-		fl_new_quote: "Make quotation", dq_price: "Design price", dq_one: "The quotation is made from the deal and Design's drawing data: size, options and price. Nothing to type again.", dq_other_price: "Different price?", dq_corr_how: "Only if you agreed another price with the customer. Below the cost it waits for SK's OK.", dq_waits_sk: "Quotation saved. Your price waits for SK's OK before it goes out.", qg_design: "Design", qg_drawing_ok: "Customer's OK on the drawing: tap Drawing approved", qg_size: "Cabin size (length x width) in the requirement", qg_mobile_no: "Customer's mobile number", qg_customer: "Customer's company or name", dq_title: "Quote PDF made outside SK App (reference only)", dq_how: "This PDF is not sent to the customer. Tap Make quotation above and write the scope and specification lines: the quote prints in the SK format.", dq_amount: "Quote amount ₹ (before GST)", dq_make: "Make ERPNext quotation", dq_done: "Quotation saved in ERPNext ✓", fl_quote_why: "Saved in ERPNext as a Quotation for this customer (the customer is made by itself). The PDF opens to send.",
+		fl_new_quote: "Make quotation", dq_price: "Design price", dq_one: "The quotation is made from the deal and Design's drawing data: size, options and price. Nothing to type again.", dq_other_price: "Different price?", dq_corr_how: "Only if you agreed another price with the customer. Below the cost it waits for SK's OK.", dq_waits_sk: "Quotation saved. Your price waits for SK's OK before it goes out.", dq_existing: "Quote already on this deal", dq_ex_sent: "Already sent to the customer", dq_ex_draft: "Not sent yet", dq_ex_waiting: "Price waits for SK's OK", dq_keep: "Keep this price", dq_new_price: "Make it with the new price", qg_design: "Design", qg_drawing_ok: "Customer's OK on the drawing: tap Drawing approved", qg_size: "Cabin size (length x width) in the requirement", qg_mobile_no: "Customer's mobile number", qg_customer: "Customer's company or name", dq_title: "Quote PDF made outside SK App (reference only)", dq_how: "This PDF is not sent to the customer. Tap Make quotation above and write the scope and specification lines: the quote prints in the SK format.", dq_amount: "Quote amount ₹ (before GST)", dq_make: "Make ERPNext quotation", dq_done: "Quotation saved in ERPNext ✓", fl_quote_why: "Saved in ERPNext as a Quotation for this customer (the customer is made by itself). The PDF opens to send.",
 		fl_add_item: "Add item", fl_rate_blank: "blank = price list", fl_valid: "Valid for days", fl_desc: "Description (Enter = new line)", fl_terms: "Terms / note", fl_quote_saved: "Quotation saved",
 		fl_order_why: "Order received = Deal Won. The Sales Order is made from the quotation and submitted.", fl_delivery: "Promised delivery date", fl_po_no: "Customer PO no",
 		g_fill: "Please fill first", g_missing: "Data missing: this cannot move on until it is filled", g_save: "Save details", g_locked: "Locked: fill first",
@@ -884,7 +884,7 @@
 		np_vendor: "व्हेंडर (ERPNext मध्ये)", np_new_vendor: "किंवा नवीन व्हेंडर नाव", np_sub: "सबकॉन्ट्रॅक्ट: व्हेंडर बनवतो", np_add: "ERPNext मध्ये जोडा",
 		np_will: "जोडले जाईल", np_have: "आधीच ERPNext मध्ये", np_added: "जोडले",
 		cq_other: "इतर कोटेशन (नॉन-केबिन)", cq_rc: "रेट कार्ड", cq_disc_list: "कोटेशन सूट", cq_ok: "मंजूर", cq_no: "नाकारा",
-		fl_new_quote: "कोटेशन बनवा", dq_price: "डिझाईनची किंमत", dq_one: "कोटेशन डील व डिझाईनच्या ड्रॉइंग माहितीवरून बनते: साइज, पर्याय व किंमत. पुन्हा काही टाइप करायचे नाही.", dq_other_price: "वेगळी किंमत?", dq_corr_how: "ग्राहकाशी वेगळी किंमत ठरली असेल तरच. खर्चापेक्षा कमी असल्यास SK च्या OK ची वाट पाहील.", dq_waits_sk: "कोटेशन जतन झाले. तुमची किंमत पाठवण्याआधी SK च्या OK ची वाट पाहत आहे.", qg_design: "डिझाईन", qg_drawing_ok: "ड्रॉइंगला ग्राहकाचा OK: Drawing approved दाबा", qg_size: "रिक्वायरमेंटमध्ये केबिनचा साइज (लांबी x रुंदी)", qg_mobile_no: "ग्राहकाचा मोबाईल नंबर", qg_customer: "ग्राहकाची कंपनी किंवा नाव", dq_title: "SK App बाहेर बनवलेली कोटेशन PDF (फक्त संदर्भ)", dq_how: "ही PDF ग्राहकाला पाठवली जात नाही. वर कोटेशन बनवा दाबा आणि स्कोप व स्पेसिफिकेशन ओळी लिहा: कोटेशन SK फॉरमॅटमध्ये छापले जाते.", dq_amount: "कोटेशन रक्कम ₹ (GST आधी)", dq_make: "ERPNext कोटेशन बनवा", dq_done: "कोटेशन ERPNext मध्ये जतन ✓", fl_quote_why: "या ग्राहकासाठी ERPNext मध्ये कोटेशन म्हणून जतन होते (ग्राहक आपोआप बनतो). पाठवण्यासाठी PDF उघडते.",
+		fl_new_quote: "कोटेशन बनवा", dq_price: "डिझाईनची किंमत", dq_one: "कोटेशन डील व डिझाईनच्या ड्रॉइंग माहितीवरून बनते: साइज, पर्याय व किंमत. पुन्हा काही टाइप करायचे नाही.", dq_other_price: "वेगळी किंमत?", dq_corr_how: "ग्राहकाशी वेगळी किंमत ठरली असेल तरच. खर्चापेक्षा कमी असल्यास SK च्या OK ची वाट पाहील.", dq_waits_sk: "कोटेशन जतन झाले. तुमची किंमत पाठवण्याआधी SK च्या OK ची वाट पाहत आहे.", dq_existing: "या डीलवर आधीच कोटेशन आहे", dq_ex_sent: "ग्राहकाला आधीच पाठवले", dq_ex_draft: "अजून पाठवले नाही", dq_ex_waiting: "किंमत SK च्या OK ची वाट पाहत आहे", dq_keep: "हीच किंमत ठेवा", dq_new_price: "नवीन किंमतीने बनवा", qg_design: "डिझाईन", qg_drawing_ok: "ड्रॉइंगला ग्राहकाचा OK: Drawing approved दाबा", qg_size: "रिक्वायरमेंटमध्ये केबिनचा साइज (लांबी x रुंदी)", qg_mobile_no: "ग्राहकाचा मोबाईल नंबर", qg_customer: "ग्राहकाची कंपनी किंवा नाव", dq_title: "SK App बाहेर बनवलेली कोटेशन PDF (फक्त संदर्भ)", dq_how: "ही PDF ग्राहकाला पाठवली जात नाही. वर कोटेशन बनवा दाबा आणि स्कोप व स्पेसिफिकेशन ओळी लिहा: कोटेशन SK फॉरमॅटमध्ये छापले जाते.", dq_amount: "कोटेशन रक्कम ₹ (GST आधी)", dq_make: "ERPNext कोटेशन बनवा", dq_done: "कोटेशन ERPNext मध्ये जतन ✓", fl_quote_why: "या ग्राहकासाठी ERPNext मध्ये कोटेशन म्हणून जतन होते (ग्राहक आपोआप बनतो). पाठवण्यासाठी PDF उघडते.",
 		fl_add_item: "आयटम जोडा", fl_rate_blank: "रिकामे = किंमत यादी", fl_valid: "किती दिवस वैध", fl_desc: "वर्णन (Enter = नवी ओळ)", fl_terms: "अटी / नोंद", fl_quote_saved: "कोटेशन जतन झाले",
 		fl_order_why: "ऑर्डर मिळाली = डील जिंकली. कोटेशनवरून सेल्स ऑर्डर बनून सबमिट होते.", fl_delivery: "दिलेली डिलिव्हरी तारीख", fl_po_no: "ग्राहकाचा PO नंबर",
 		g_fill: "आधी हे भरा", g_missing: "माहिती अपूर्ण: भरल्याशिवाय पुढे जाता येणार नाही", g_save: "माहिती सेव्ह करा", g_locked: "बंद: आधी माहिती भरा",
@@ -1276,7 +1276,8 @@
 		return leadSaved({ name, title: a.organization || a.first_name, person: a.first_name, mobile: a.mobile_no, segment: a.segment, source: a.source,
 			route: { route: "none", reason: t("lead_next_call") } });
 	}
-	async function send(method, args, post, background) {
+	async function send(method, args, post, background, retried) {
+		const orig = [method, args, post, background];
 		if (post && RO() && !RO_SELF.has(method)) throw new Error(t("view_only_login"));
 		if (state.viewAs && !VIEW_OWN.has(method)) {
 			// SK 14-Nov "Work as": the CEO's saves run as the member (record stays theirs, marked CEO); otherwise view only
@@ -1315,6 +1316,9 @@
 		data = data || {};
 		if (!res.ok) {
 			let msg = serverError(data, "Error");
+			// SK 8-Dec (live: "Locked" on Make quote, the quote lost): a save that meets the lock opens the PIN screen, waits
+			// for the unlock and is sent once more by itself; what was typed stays on the screen
+			if (String(msg).includes("SK_LOCKED") && post && !background && !retried) { showLock(); await waitUnlock(); return send(...orig, true); }
 			if (String(msg).includes("SK_LOCKED")) { if (!post && !background) lockHit = true; showLock(); const le = new Error(t("lk_locked")); le.locked = true; throw le; }
 			if (post && /<a href=/.test(String(msg)) && /double entry|already has a deal|same customer/i.test(String(msg))) {
 				try { doubleSheet(msg); } catch (e) { /* the toast below still shows it */ }
@@ -3157,12 +3161,18 @@
 	// one press: Design's price is shown; a different price only through the corrected amount (below cost waits for SK)
 	function dealQuoteSheet(name) {
 		const g = (S.detailD && S.detailD.quote_gate) || {};
+		const ex = g.keep && g.existing; // SK 8-Dec: a quote already on the deal with its own (or SK-approved) price is kept, never replaced silently
+		const inr = (x) => "₹" + Number(x || 0).toLocaleString("en-IN");
 		sheet(`<h3 class="sk-h">📝 ${t("fl_new_quote")}</h3>
-			<div class="sk-card"><div class="sk-card-label">${t("dq_price")}</div><div class="sk-card-text">₹${Number(g.design_price || 0).toLocaleString("en-IN")} + GST</div></div>
-			<p class="sk-note">${t("dq_one")}</p>
-			<details class="sk-cq-more"><summary>✏️ ${t("dq_other_price")}</summary>
+			${ex ? `<div class="sk-card"><div class="sk-card-label">${t("dq_existing")} · ${esc(ex.name)}</div><div class="sk-card-text">${inr(ex.net_total)} + GST</div>
+				<div class="sk-card-meta">${ex.waiting ? "⏳ " + t("dq_ex_waiting") : ex.docstatus === 1 ? t("dq_ex_sent") : t("dq_ex_draft")}</div></div>
+				<p class="sk-note">${t("dq_price")}: ${inr(g.design_price)} + GST</p>
+				${ex.waiting ? "" : `<button class="sk-btn ok wide" data-act="dq-keep" data-name="${esc(name)}">✅ ${t("dq_keep")} ${inr(ex.net_total)}</button>`}`
+			: `<div class="sk-card"><div class="sk-card-label">${t("dq_price")}</div><div class="sk-card-text">${inr(g.design_price)} + GST</div></div>
+			<p class="sk-note">${t("dq_one")}</p>`}
+			<details class="sk-cq-more" ${ex ? "open" : ""}><summary>✏️ ${t("dq_other_price")}</summary>
 			<label class="sk-field"><span>${t("cq_corr")}</span>${qtyBox("dq-corr", "")}</label><p class="sk-note">${t("dq_corr_how")}</p></details>
-			<button class="sk-btn ok wide" data-act="dq-make-go" data-name="${esc(name)}">📝 ${t("mq_make")}</button>
+			<button class="sk-btn ${ex ? "" : "ok"} wide" data-act="dq-make-go" data-name="${esc(name)}">📝 ${ex ? t("dq_new_price") : t("mq_make")}</button>
 			<button class="sk-btn wide" data-act="close-sheet">${t("back")}</button>`);
 	}
 	function quoteBlockCard(d, doctype, name) {
@@ -7682,9 +7692,20 @@
 				return;
 			}
 			if (act === "dq-make") return dealQuoteSheet(el.dataset.name);
+			if (act === "dq-keep") {
+				el.disabled = true;
+				try {
+					const r = await call("deal_make_quote", { deal: el.dataset.name, keep: 1 }, true);
+					if (!r || !r.name || !r.pdf) { toast(t("cq_not_saved"), true); return; }
+					quoteDoneSheet(r);
+				} finally { el.disabled = false; }
+				return;
+			}
 			if (act === "dq-make-go") {
 				const corr = Number(val("dq-corr")) || 0;
 				if (val("dq-corr") && !(corr > 0)) { mustFill([["dq-corr", t("cq_corr"), false]]); return; }
+				const g = (S.detailD && S.detailD.quote_gate) || {};
+				if (g.keep && !(corr > 0)) { mustFill([["dq-corr", t("cq_corr"), false]]); return; } // a kept quote changes only by a typed price
 				el.disabled = true;
 				try {
 					const r = await call("deal_make_quote", { deal: el.dataset.name, corrected: corr }, true);
@@ -8283,9 +8304,12 @@
 			<details class="sk-forgot sk-face-help"><summary class="sk-link-btn">❓ ${t("lk_help")}</summary><p class="sk-note">${t(pc ? "lk_help_pc" : "lk_help_phone")}</p></details></div>`;
 		if (face && !lockInfo.usePin) setTimeout(() => el.querySelector("[data-lock=face]") && el.querySelector("[data-lock=face]").click(), 300);
 	}
+	const unlockWaiters = [];
+	function waitUnlock() { return new Promise((ok) => unlockWaiters.push(ok)); }
 	async function afterUnlock(st) {
 		lockInfo = { ...st, usePin: false };
 		hideLock();
+		unlockWaiters.splice(0).forEach((ok) => ok());
 		if (!state.home) await start();
 		else if (lockHit) go(state.view); // a screen that could not load while locked opens now (typed forms are left as they are)
 		lockHit = false;
