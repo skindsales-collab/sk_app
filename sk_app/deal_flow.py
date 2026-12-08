@@ -66,7 +66,7 @@ def quote_gate(deal_name: str) -> dict:
 	rows += [{"key": k, "who": "you", "text": w} for k, w in gates.quote_customer_missing(customer_of(deal_name), deal_name)]
 	from sk_app.cabin_quote import design_value
 
-	value = design_value(deal_name) if d and _is_cabin(d) else 0.0
+	value = design_value(deal_name) if d else 0.0  # SK 8-Dec live (deal 00194, segment 'Other'): any deal with Design's price, whatever its segment
 	mode = "design" if value > 0 else "rate_card"
 	if mode == "design" and not all(_size(frappe.get_doc("CRM Deal", deal_name))):
 		rows.append({"key": "size", "who": "you", "text": _("Cabin size (length x width) in the customer's requirement, e.g. 20 x 10")})
