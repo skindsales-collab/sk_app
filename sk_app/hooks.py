@@ -16,7 +16,7 @@ website_route_rules = [
 ]
 
 # SK 27-Oct: Tally keys in ERPNext for the accounts team (F4-F9, Ctrl+A, Alt+D Day Book ...)
-app_include_js = ["/assets/sk_app/js/sk_tally_keys.js", "/assets/sk_app/js/sk_help_desk.js", "/assets/sk_app/js/sk_safe_cancel.js", "/assets/sk_app/js/sk_bank_return.js"]  # SK 28-Oct: ❓ help on every ERPNext page
+app_include_js = ["/assets/sk_app/js/sk_tally_keys.js", "/assets/sk_app/js/sk_help_desk.js", "/assets/sk_app/js/sk_safe_cancel.js", "/assets/sk_app/js/sk_bank_return.js", "/assets/sk_app/js/sk_payment_zero.js"]  # SK 28-Oct: ❓ help on every ERPNext page
 
 # SK 27-Oct: standard cabin quotation print (SK's quote template), {{ sk_cabin_quote_html(doc) }}
 # SK 28-Oct: "Post Tally invoices" button for Accounts (sk_app.tally_invoices)
@@ -122,7 +122,8 @@ doc_events = {
 	"Item Price": {"validate": "sk_app.sub_bills.check_rate_edit"},
 	# SK 4-Nov (Shraddha): a Net Banking / IMPS payment booked from Cash never shows in Bank Reconciliation: stopped
 	"Payment Entry": {"validate": ["sk_app.doubles.check", "sk_app.writers.payment.on_validate", "sk_app.bank_return.warn_date_gap"],
-		"before_submit": "sk_app.step_gates.check_payment", "on_submit": "sk_app.writers.bank_match.on_submit"},  # rebuild Flow 6: matched with its bank line at once (New path)
+		"before_submit": "sk_app.step_gates.check_payment", "on_submit": "sk_app.writers.bank_match.on_submit",  # rebuild Flow 6: matched with its bank line at once (New path)
+		"before_print": "sk_app.payment_print.before_print"},  # SK 8-Dec: no Rs 0 tax / deduction rows on paper
 	"Journal Entry": {"validate": ["sk_app.doubles.check", "sk_app.writers.journal.on_validate", "sk_app.bank_return.warn_date_gap"]},
 	# rebuild Flow 6 HR (New path): the HR rules on every record, from the app, ERPNext or SK Hub
 	"Attendance": {"validate": "sk_app.writers.attendance.on_validate"},
