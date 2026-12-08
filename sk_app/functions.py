@@ -18,7 +18,7 @@ FUNCTIONS = {
 		"label": {"English": "Sales", "Marathi": "विक्री"},
 		# point 17 (SK's mock-up 26-Oct): own icons in work order New Lead → My Leads → My Deals → Customers → Follow-up → Complaints
 		# SK 28-Oct (Rev 1 point 7): no Cold Calling icon; cold-calling data lives on the Marketing list
-		"tiles": ["my_day", "to_submit", "new_lead", "my_leads", "marketing_list", "my_deals", "my_quotes", "customers", "follow_up", "complaints", *CONTACT_TILES, "activities", "reminders", "library",
+		"tiles": ["my_day", "to_submit", "new_lead", "my_leads", "marketing_list", "my_deals", "my_quotes", "sales_review", "customers", "follow_up", "complaints", *CONTACT_TILES, "activities", "reminders", "library",
 			"day_report", "my_kpi", "dsi", "problem", "training"],
 		"live": True,
 		# not Sales Manager: in Frappe CRM that role shows every lead of the company (SK 26-Oct: each salesperson sees
@@ -96,7 +96,7 @@ FUNCTIONS = {
 	"Machine Shifting": {
 		"label": {"English": "Machine Shifting", "Marathi": "मशीन शिफ्टिंग"},
 		# SK 28-Oct: Aditya sees the Non-Cabin P&L month by month (Month Wise Report, Non-Cabin only)
-		"tiles": COMMON_TILES + ["to_submit", "my_deals", "my_quotes", "service_jobs", "customers", "complaints", "site_checklist", "mail", "month_close"],
+		"tiles": COMMON_TILES + ["to_submit", "my_deals", "my_quotes", "sales_review", "service_jobs", "customers", "complaints", "site_checklist", "mail", "month_close"],
 		"live": False,
 		"erpnext_roles": ["Projects User", "Sales User"],
 		"desk": "/crm",
@@ -138,7 +138,7 @@ FUNCTIONS = {
 		"label": {"English": "View only (Director review)", "Marathi": "फक्त पाहणे (डायरेक्टर आढावा)"},  # SK sees this on Logins
 		# SK 8-Dec: the words "View only" never show on his own screens; his header shows his role
 		"screen_label": {"English": "Director · Sales & Marketing", "Marathi": "डायरेक्टर · विक्री व मार्केटिंग"},
-		"tiles": ["dash_sales", "dash_marketing", "dash_machine_shifting", "dash_job_work", "team_leads", "library", "problem"],
+		"tiles": ["sales_review", "dash_sales", "dash_marketing", "dash_machine_shifting", "dash_job_work", "team_leads", "library", "problem"],
 		"live": True,
 		"erpnext_roles": ["SK Sales Reviewer"],
 		"desk": "/crm",
@@ -146,7 +146,7 @@ FUNCTIONS = {
 	},
 	"Management": {
 		"label": {"English": "Management (CEO)", "Marathi": "व्यवस्थापन (CEO)"},
-		"tiles": [*DASH_TILES, "leadership", "questions", "round2", "view_member", "attendance", "lead_sources", "customers", "sales_owner", "complaints", "to_submit", "po_approvals", "sub_bills", "pay_approvals", "cabin_discounts", "cash_today", "segment_pnl", "advances", "team_reports", "logins", "calls", "mail", "my_day", "reminders", "day_report", "my_kpi", "dsi", "problem",
+		"tiles": [*DASH_TILES, "sales_review", "leadership", "questions", "round2", "view_member", "attendance", "lead_sources", "customers", "sales_owner", "complaints", "to_submit", "po_approvals", "sub_bills", "pay_approvals", "cabin_discounts", "cash_today", "segment_pnl", "advances", "team_reports", "logins", "calls", "mail", "my_day", "reminders", "day_report", "my_kpi", "dsi", "problem",
 			"library", "training"],
 		"live": False,
 		"erpnext_roles": ["System Manager", "Purchase Manager", "Purchase User"],  # SK approves big POs
@@ -212,7 +212,7 @@ def function_list(profile) -> list[str]:
 # icons), level 2 = the function page, level 3 = "More" with the rest in groups. Order = the order the work goes.
 MAIN_TILES = {
 	# main screen Rev 2 (SK 26-Oct): four own icons; a sales manager gets Team Leads in place of My Deals
-	"Sales": ["new_lead", "my_leads", "follow_up", "team_leads", "my_deals"],
+	"Sales": ["new_lead", "my_leads", "follow_up", "team_leads", "my_deals", "sales_review"],
 	"Marketing": ["new_lead", "my_leads", "follow_up", "my_deals"],
 	"Machine Shifting": ["my_deals", "service_jobs", "customers", "site_checklist"],
 	"Production": ["to_plan", "job_cards", "need_material", "order_board", "lead_time"],
@@ -226,7 +226,7 @@ MAIN_TILES = {
 	"AI": ["improvement_inbox", "erp_gaps", "app_users", "dept_visits"],
 	# the CEO's first screen = overview, approvals, team; the other dashboards and Leadership are in More (SK 26-Oct)
 	"Management": ["dash_overview", "po_approvals", "pay_approvals", "view_member"],
-	"Sales Review": ["dash_sales", "dash_marketing", "dash_machine_shifting", "team_leads"],
+	"Sales Review": ["sales_review", "dash_sales", "dash_marketing", "team_leads"],
 }
 MAIN_COUNT = 4
 # main screen Rev 2 (SK 26-Oct): every main screen has the same common row, the Call / WhatsApp / Mail row and

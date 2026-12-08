@@ -48,4 +48,4 @@ def test_view_only_home_has_no_work_or_money_tiles():
 	assert not money_or_work & set(home_for("Sales Review")["tiles"])
 	s = sections_for(["Sales Review"])
 	assert s["view_only"] and not s["main_contact"] and not s["main_shared"] and not s["main_common"]
-	assert s["sections"][0]["main"] == ["dash_sales", "dash_marketing", "dash_machine_shifting", "team_leads"]
+	assert s["sections"][0]["main"] == ["sales_review", "dash_sales", "dash_marketing", "team_leads"]  # SK 8-Dec: funnel first

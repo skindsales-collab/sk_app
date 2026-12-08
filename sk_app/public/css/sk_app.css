@@ -941,3 +941,31 @@ body.sk-readonly [data-kaprio], body.sk-readonly [data-elsave], body.sk-readonly
 .sk-owner { color: var(--navy); font-weight: 700; }
 .sk-t480-mv { max-width: 46%; font-size: 14px; }
 .sk-t480-more:empty { display: none; }
+/* SK 8-Dec Sales review: funnel (phone), pies, tiles */
+.sk-sr-grid { display: grid; grid-template-columns: 1fr; gap: 10px; }
+body.sk-pc .sk-sr-grid { grid-template-columns: repeat(3, 1fr); }
+body.sk-pc .sk-srt.wide { grid-column: 1 / -1; }
+.sk-srt { background: var(--card, #fff); border-radius: 12px; padding: 10px 12px; box-shadow: 0 1px 4px rgba(0,0,0,.08); cursor: pointer; min-width: 0; }
+.sk-srt .sk-h { margin-top: 0; }
+.sk-funnel { display: flex; flex-direction: column; align-items: center; gap: 4px; }
+.sk-fun { border: 0; color: #fff; border-radius: 6px; padding: 8px 6px; font-size: 13.5px; text-align: center; min-width: 150px; clip-path: polygon(0 0, 100% 0, 96% 100%, 4% 100%); }
+.sk-fun b { font-size: 17px; }
+.sk-fun small { display: block; font-size: 11px; opacity: .9; }
+.sk-pie { display: flex; gap: 10px; align-items: center; }
+.sk-pie svg { width: 120px; height: 120px; flex: 0 0 120px; }
+.sk-pie-leg { display: flex; flex-direction: column; gap: 2px; font-size: 12px; min-width: 0; }
+.sk-pie-leg span { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.sk-pie-leg i { display: inline-block; width: 10px; height: 10px; border-radius: 2px; margin-right: 4px; vertical-align: middle; }
+.sk-sr-sug li { margin: 4px 0; }
+.sk-srt svg.sk-chart { width: 100%; max-height: 200px; }
+.sk-srline { width: 100%; height: auto; max-height: 220px; display: block; }
+.sk-srboxes { display: flex; gap: 8px; }
+.sk-srbox { flex: 1; border-radius: 10px; background: #f3f6fa; padding: 6px 8px; display: flex; flex-direction: column; align-items: center; text-align: center; min-width: 0; }
+.sk-srbox b { font-size: 18px; }
+.sk-srbox span, .sk-srbox small { font-size: 11px; color: var(--muted, #667); }
+.sk-srbox.bad { background: #fdecec; } .sk-srbox.bad b, .sk-srbox.bad small { color: #c62828; }
+.sk-srbox.ok b { color: #2e7d32; }
+.sk-srp { padding: 5px 0; border-bottom: 1px solid #eef1f5; font-size: 13px; }
+.sk-srp.bad b { color: #c62828; } .sk-srp.mid b { color: #e07b00; } .sk-srp.ok b { color: #2e7d32; }
+.sk-srp small { display: block; }
+.sk-srp small { color: var(--muted, #667); }

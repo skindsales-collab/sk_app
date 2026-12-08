@@ -2133,6 +2133,14 @@ def dash_page(key="overview", month=None, segment=None, company=None):
 	return dashboards.page(_me().user, key, month, segment, company)
 
 
+@frappe.whitelist()
+def sales_review(segment=None):
+	# SK 8-Dec: funnel, expected orders and 12 review tiles; the scope (company / team / own) comes from the login
+	from sk_app import sales_review as sr
+
+	return sr.review(_me().user, segment)
+
+
 # point 5: customer complaints
 @frappe.whitelist()
 def complaints_list(tab="mine"):

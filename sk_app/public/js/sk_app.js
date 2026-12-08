@@ -1069,7 +1069,7 @@
 		job_cards: "🛠️", inspections: "✅", stock_alerts: "📦", material_requests: "🧾", invoice_photo: "📷",
 		collections: "💰", team_scorecards: "👥", site_checklist: "📋", ceo_view: "📊",
 		calendar: "📅", follow_up: "🔔", new_lead: "➕", training: "🎓", day_report: "📝", team_reports: "🗂️",
-		calls: "📞", whatsapp: "💬", mail: "✉️", reminders: "⏰", library: "🏢", logins: "🔑", team_leads: "👥",
+		calls: "📞", whatsapp: "💬", mail: "✉️", reminders: "⏰", library: "🏢", logins: "🔑", team_leads: "👥", sales_review: "📊",
 		stock_check: "📦", receive: "🚚", issue: "📤", store_requests: "📋", dispatch: "🚛", low_stock: "⚠️", stock_count: "🔢", new_item: "🆕", to_submit: "✅",
 		requisition: "📝", buy_requests: "📋", get_rates: "💬", compare: "⚖️", po_follow_up: "📞", suppliers: "🏭", bills: "📷", last_rates: "💹", po_approvals: "✅", questions: "❓", sub_bills: "🧾", my_bills: "🧾", service_jobs: "🏗️",
 		order_board: "🏗️", job_cards: "🛠️", my_jobs: "🛠️", need_material: "📦", progress_photos: "📸", ready_dispatch: "🚛", lead_time: "⏱️", non_conformance: "❗",
@@ -1118,6 +1118,14 @@
 		dk_major: "needs CEO approval", dk_note: "Note (optional)", dk_save_type: "Save type", dk_reply_q: "Reply to the person (speak or type)",
 		dk_faq: "Add to the FAQ of this role", dk_solve_btn: "✅ Send reply and close", dk_wait_ceo: "Waiting for CEO approval before it can be closed.",
 		dk_approve: "✅ Approve", dk_reject: "✖ Reject", dk_hold: "⏸ Hold", dk_open_erp: "Open in ERPNext", dk_steps: "Steps",
+		sales_review: "Sales review", sr_other: "Other", sr_f_leads: "Leads received", sr_f_genuine: "Genuine (not junk)", sr_f_deals: "Deals opened", sr_f_quotes: "Quotations made", sr_f_orders: "Sales orders received",
+		sr_draft: "quotations still draft", sr_l2o: "Genuine lead → order", sr_since_oct: "since 1-Oct", sr_fy: "this FY", sr_avg: "Average order", sr_thin: "Pipeline too thin", sr_expected: "Expected orders",
+		sr_normal: "Normal month (last 3 months average)", sr_normal_s: "normal month", sr_win: "Win", sr_reach: "reach a quote", sr_no_value: "open deals with no value", sr_so_value: "Order value",
+		sr_t_funnel: "Sales funnel (since 1-Oct, before GST)", sr_t_expected: "Expected orders, next 3 months", sr_t_per_day: "Leads per day (30 days) + 7-day average", sr_t_sources_month: "Leads this month by source",
+		sr_t_by_owner: "Leads by salesperson and status", sr_t_sources_all: "Where leads come from (all time)", sr_t_status: "Lead status split", sr_t_loss: "Deals lost (reason / person / segment)",
+		sr_t_team: "Team scorecard (this month vs target)", sr_t_waiting: "Open quotes waiting", sr_t_customers: "Top customers (this FY)", sr_t_suggest: "Today's suggestions",
+		sr_lost: "lost", sr_won: "won", sr_lost_n: "lost", sr_days: "days", sr_silent: "A-customers silent 90 days", sr_all: "Whole company", sr_team: "My team", sr_own: "My own",
+		sr_rules: "Live CRM + ERPNext · amounts before GST · Won = Sales Order date · call-list and marketing data are not leads · tap a box to see its list",
 		dk_move_old: "Move old open problems and questions here", dk_moved: "Moved", dk_ai_use: "Use AI draft",
 		dk_ans_title: "Claude's answer", dk_ans_wait: "Sent to Claude", dk_ans_outside: "Not your role", dk_ans_ok: "OK" });
 	Object.assign(T.Marathi, { dk_mine: "पाठवा / माझ्या विनंत्या", dk_solve: "सोडवायचे", dk_ceo: "CEO मंजुरी", dk_what: "हे काय आहे?",
@@ -1128,6 +1136,14 @@
 		dk_by: "उत्तर तारीख", dk_reply: "उत्तर", dk_solved: "✅ सुटले", dk_not_solved: "❌ सुटले नाही", dk_type: "उपायाचा प्रकार", msq_btn: "मशीन शिफ्टिंग कोटेशन", msq_why: "ग्राहकाने पाठवलेले जोडा आणि आपली किंमत लिहा. Claude त्यावरून पूर्ण कोटेशन (scope, अटी) बनवेल; सुमारे एका तासात Check and send येईल.", msq_rfq: "ग्राहकाचे RFQ / मेल / screenshot (sales@ वर आलेला मेल deal वर आधीच आहे)", msq_vendor: "Vendor चे कोटेशन (असल्यास)", msq_price: "आपली किंमत, lump sum, GST शिवाय (₹)", msq_note: "आणखी काही", msq_send: "कोटेशनसाठी पाठवा", msq_sent: "पाठवले: कोटेशन My Day वर Check and send म्हणून येईल", mq_more_opts: "इतर extras", mq_more: "अधिक (उंची, वाहतूक, सूट, बदललेली रक्कम)", mq_make: "कोटेशन बनवा", mq_done: "कोटेशन तयार", rdq_title: "नेहमी विचारले जाणारे – उत्तरासाठी टॅप करा", rdq_asked: "वेळा विचारले", rdq_remove: "हा तयार प्रश्न काढा", rdq_removed: "काढला", rdq_sent: "Claude कडे नवीन प्रश्न म्हणून पाठवला",
 		dk_major: "CEO मंजुरी लागेल", dk_note: "टीप (हवी तर)", dk_save_type: "प्रकार जतन करा", dk_reply_q: "त्या व्यक्तीला उत्तर (बोला किंवा लिहा)",
 		dk_faq: "या रोलच्या FAQ मध्ये जोडा", dk_solve_btn: "✅ उत्तर पाठवा आणि बंद करा", dk_wait_ceo: "बंद करण्याआधी CEO मंजुरीची वाट.",
+		sales_review: "विक्री आढावा", sr_other: "इतर", sr_f_leads: "आलेले लीड", sr_f_genuine: "खरे लीड (जंक नाही)", sr_f_deals: "उघडलेल्या डील", sr_f_quotes: "केलेली कोटेशन", sr_f_orders: "मिळालेल्या सेल्स ऑर्डर",
+		sr_draft: "कोटेशन अजून ड्राफ्ट", sr_l2o: "खरा लीड → ऑर्डर", sr_since_oct: "1-ऑक्टोबरपासून", sr_fy: "या आर्थिक वर्षात", sr_avg: "सरासरी ऑर्डर", sr_thin: "पाइपलाइन कमी", sr_expected: "अपेक्षित ऑर्डर",
+		sr_normal: "सामान्य महिना (मागील 3 महिन्यांची सरासरी)", sr_normal_s: "सामान्य महिना", sr_win: "जिंकणे", sr_reach: "कोटेशनपर्यंत", sr_no_value: "किंमत नसलेल्या उघड्या डील", sr_so_value: "ऑर्डर रक्कम",
+		sr_t_funnel: "विक्री फनेल (1-ऑक्टोबरपासून, GST आधी)", sr_t_expected: "पुढील 3 महिन्यांच्या अपेक्षित ऑर्डर", sr_t_per_day: "रोजचे लीड (30 दिवस) + 7 दिवस सरासरी", sr_t_sources_month: "या महिन्याचे लीड स्रोतानुसार",
+		sr_t_by_owner: "विक्रेता व स्थितीनुसार लीड", sr_t_sources_all: "लीड कुठून येतात (सर्व काळ)", sr_t_status: "लीड स्थिती", sr_t_loss: "गमावलेल्या डील (कारण / व्यक्ती / विभाग)",
+		sr_t_team: "टीम स्कोअरकार्ड (या महिन्याचे टार्गेट)", sr_t_waiting: "थांबलेली उघडी कोटेशन", sr_t_customers: "मोठे ग्राहक (या आर्थिक वर्षात)", sr_t_suggest: "आजच्या सूचना",
+		sr_lost: "गमावले", sr_won: "जिंकले", sr_lost_n: "गमावले", sr_days: "दिवस", sr_silent: "90 दिवस ऑर्डर नसलेले A-ग्राहक", sr_all: "संपूर्ण कंपनी", sr_team: "माझी टीम", sr_own: "माझे",
+		sr_rules: "थेट CRM + ERPNext · GST आधीची रक्कम · जिंकले = सेल्स ऑर्डर तारीख · कॉल-लिस्ट व मार्केटिंग डेटा लीड नाही · यादी पाहण्यासाठी बॉक्स दाबा",
 		dk_approve: "✅ मंजूर", dk_reject: "✖ नामंजूर", dk_hold: "⏸ थांबवा", dk_open_erp: "ERPNext मध्ये उघडा", dk_steps: "टप्पे",
 		dk_move_old: "जुन्या उघड्या अडचणी व प्रश्न इथे आणा", dk_moved: "आणले", dk_ai_use: "AI मसुदा वापरा" , dk_ans_title: "Claude चे उत्तर", dk_ans_wait: "Claude कडे पाठवले", dk_ans_outside: "तुमचा रोल नाही", dk_ans_ok: "ठीक आहे" });
 	Object.assign(T.English, { to_submit: "Check & Submit", ds_why: "Drafts waiting for you. Tap Check, look at the numbers, then Submit.", ds_check: "Check",
@@ -4332,9 +4348,126 @@
 	function openDashRow(i, j) {
 		const r = dashData.cards[i].rows[j];
 		if (!r.doctype || !r.name) return;
+		return openSkRow(r);  // SK 8-Dec: inside SK App (lead / deal screen or the PDF), never /app
+	}
+	// ---------- SK 8-Dec Sales review: funnel, expected orders and 12 tiles (Rakesh, SK, Rushi's team, each salesperson, Aditya) ----------
+	// phone = funnel + pies, PC = 3D arrows + trend lines; never bars. Owner name first in blue. Tap a tile → its list here.
+	let srSeg = null, srData = null, srKey = null;
+	const SR_COL = ["#1565c0", "#f07f22", "#2a9d8f", "#8e5bd6", "#c62828", "#2e7d32", "#d4a017", "#5a6472", "#e91e63", "#00838f"];
+	const srMoney = (v) => (v ? shortMoneyF(v) : "₹0");
+	const srOwner = (o) => (o ? `<b style="color:#1565c0">${esc(o)}</b> · ` : "");
+	function pieSvg(slices) {
+		const tot = slices.reduce((a, s) => a + s[1], 0);
+		if (!tot) return `<p class="sk-note">${t("nothing")}</p>`;
+		let a0 = -Math.PI / 2, g = "";
+		const top = slices.slice(0, 7), rest = slices.slice(7).reduce((a, s) => a + s[1], 0);
+		const parts = rest ? [...top, [t("sr_other"), rest]] : top;
+		parts.forEach((s, i) => {
+			const a1 = a0 + (s[1] / tot) * Math.PI * 2, big = a1 - a0 > Math.PI ? 1 : 0;
+			const p = (a) => `${60 + 52 * Math.cos(a)},${60 + 52 * Math.sin(a)}`;
+			g += parts.length === 1 ? `<circle cx="60" cy="60" r="52" fill="${SR_COL[0]}"/>` : `<path d="M60,60 L${p(a0)} A52,52 0 ${big} 1 ${p(a1)} Z" fill="${SR_COL[i % SR_COL.length]}" stroke="#fff" stroke-width="1.5"/>`;
+			a0 = a1;
+		});
+		const leg = parts.map((s, i) => `<span><i style="background:${SR_COL[i % SR_COL.length]}"></i>${esc(s[0])} <b>${s[1]}</b> (${Math.round(s[1] * 100 / tot)}%)</span>`).join("");
+		return `<div class="sk-pie"><svg viewBox="0 0 120 120" role="img">${g}<circle cx="60" cy="60" r="24" fill="#fff"/><text x="60" y="65" text-anchor="middle" font-size="15" font-weight="700" fill="#223">${tot}</text></svg><div class="sk-pie-leg">${leg}</div></div>`;
+	}
+	// line chart for the review: thin lines, only the last value written, a dotted trend line on the first series (no bars)
+	function srLine(labels, series, target) {
+		const W = isPc() ? 640 : 340, H = isPc() ? 170 : 190, L = 30, B = 18, T = 14, n = labels.length;  // phone: narrower drawing, so the text stays readable
+		const all = series.flatMap((s) => s.values).concat(target ? [target] : []);
+		const mx = Math.max(1, ...all) * 1.15, X = (i) => L + i * (W - L - 40) / Math.max(1, n - 1), Y = (v) => H - B - (v / mx) * (H - B - T);
+		let g = "";
+		for (let k = 0; k <= 3; k++) { const v = mx * k / 3; g += `<line x1="${L}" x2="${W - 30}" y1="${Y(v)}" y2="${Y(v)}" stroke="#e3e7ee"/><text x="2" y="${Y(v) + 4}" font-size="10" fill="#889">${Math.round(v * 10) / 10}</text>`; }
+		const step = Math.ceil(n / (isPc() ? 10 : 6));
+		labels.forEach((l, i) => { if (i % step === 0 || i === n - 1) g += `<text x="${X(i)}" y="${H - 3}" font-size="10" text-anchor="middle" fill="#667">${esc(l)}</text>`; });
+		if (target) g += `<line x1="${L}" x2="${W - 30}" y1="${Y(target)}" y2="${Y(target)}" stroke="#4a90d9" stroke-width="1.5" stroke-dasharray="6 4"/><text x="${W - 32}" y="${Y(target) - 4}" font-size="10" text-anchor="end" fill="#4a90d9">${t("sr_normal_s")} ${target}</text>`;
+		series.forEach((s, si) => {
+			const col = CH_COL[s.c] || s.c, pts = s.values.map((v, i) => [X(i), Y(v), v]);
+			g += `<polyline points="${pts.map((p) => p[0] + "," + p[1]).join(" ")}" fill="none" stroke="${col}" stroke-width="2.4" stroke-linejoin="round"/>`;
+			const lp = pts[pts.length - 1];
+			if (lp) g += `<circle cx="${lp[0]}" cy="${lp[1]}" r="4" fill="${col}"/><text x="${lp[0] + 6}" y="${lp[1] + (si ? 12 : -4)}" font-size="11" font-weight="700" fill="${col}">${lp[2]}</text>`;
+			if (si === 0 && pts.length > 2) {
+				const m = pts.length, sx = pts.reduce((a, _, i) => a + i, 0), sy = s.values.reduce((a, v) => a + v, 0), sxx = pts.reduce((a, _, i) => a + i * i, 0), sxy = s.values.reduce((a, v, i) => a + i * v, 0);
+				const k = (m * sxy - sx * sy) / ((m * sxx - sx * sx) || 1), b0 = (sy - k * sx) / m;
+				g += `<line x1="${X(0)}" y1="${Y(Math.max(0, b0))}" x2="${X(m - 1)}" y2="${Y(Math.max(0, b0 + k * (m - 1)))}" stroke="#8e5bd6" stroke-width="1.6" stroke-dasharray="3 3"/>`;
+			}
+		});
+		const leg = series.map((s) => `<span style="color:${CH_COL[s.c] || s.c}">●</span> ${esc(s.name)}`).join(" &nbsp;") + ` &nbsp;<span style="color:#8e5bd6">┅</span> ${t("k_trend")}`;
+		return `<svg viewBox="0 0 ${W} ${H}" class="sk-srline" role="img">${g}</svg><small class="sk-chart-leg">${leg}</small>`;
+	}
+	function srFunnel(f) {
+		const st = f.stages, pc = isPc();
+		const cell = (s, i) => {
+			const val = s.value != null ? srMoney(s.value) : "";
+			const keep = s.keep == null || s.keep > 100 ? "" : `▼ ${s.drop}%`;  // more orders than quotes (repeat orders without a new quote): no drop shown
+			return [s, i, val, keep];
+		};
+		const cells = st.map(cell);
+		const body = pc
+			? `<div class="sk-flow3d" style="--n:${st.length}">${cells.map(([s, i, val, keep]) => `<button class="sk-ar3 ${["b", "b", "a", "a", "g"][i]}" data-srlist="funnel:${s.key}">${ar3Svg(["b", "b", "a", "a", "g"][i], i === 0)}<b>${s.count}</b><span>${t("sr_f_" + s.key)}</span><em>${val}${val && keep ? " · " : ""}${keep}</em></button>`).join("")}</div>`
+			: `<div class="sk-funnel">${cells.map(([s, i, val, keep]) => `<button class="sk-fun" style="width:${100 - i * 13}%;background:${SR_COL[i]}" data-srlist="funnel:${s.key}"><b>${s.count}</b> ${t("sr_f_" + s.key)}${val ? ` · ${val}` : ""}${keep ? `<small>${keep}</small>` : ""}</button>`).join("")}</div>`;
+		return body + `<p class="sk-note">📝 ${f.draft.count} ${t("sr_draft")} (${srMoney(f.draft.value)}) · ${t("sr_l2o")}: <b>${f.lead_to_order ?? "–"}%</b> ${t("sr_since_oct")}, <b>${f.lead_to_order_fy ?? "–"}%</b> ${t("sr_fy")} · ${t("sr_avg")}: <b>${srMoney(f.avg_order)}</b></p>`;
+	}
+	function srExpected(e) {
+		const months = e.months.map((v, i) => `<div class="sk-srbox ${e.thin[i] ? "bad" : "ok"}"><span>${esc(e.month_names[i])}</span><b>${srMoney(v)}</b>${e.thin[i] ? `<small>⚠️ ${t("sr_thin")}</small>` : ""}</div>`).join("");
+		const line = isPc() ? srLine(e.month_names, [{ name: `${t("sr_expected")} (₹ L)`, values: e.months.map((v) => Math.round(v / 1e5 * 10) / 10), c: "blue" }],
+			Math.round(e.normal / 1e5 * 10) / 10) : pieSvg(Object.entries(e.by_segment).map(([k, v]) => [k, Math.round(v / 1e5 * 10) / 10]));
+		return `<div class="sk-srboxes">${months}</div>${line}
+			<p class="sk-note">${t("sr_normal")}: <b>${srMoney(e.normal)}</b> · ${t("sr_win")} ${e.win}% · ${t("sr_reach")} ${e.reach}% · <span style="color:#c62828">${e.no_value} ${t("sr_no_value")}</span>
+			· ${Object.entries(e.by_segment).map(([k, v]) => `${esc(k)} ${srMoney(v)}`).join(" · ")}</p>`;
+	}
+	function srTile(x) {
+		const head = (k, n) => `<h3 class="sk-h">${t("sr_t_" + k)}${n != null ? ` <small>(${n})</small>` : ""}</h3>`;
+		const open = (k) => `data-srlist="${k}"`;
+		if (x.kind === "funnel") return `<section class="sk-srt wide">${head("funnel")}${srFunnel(x)}</section>`;
+		if (x.kind === "expected") return `<section class="sk-srt wide" ${open("expected")}>${head("expected")}${srExpected(x)}</section>`;
+		if (x.kind === "trend") return `<section class="sk-srt wide" ${open(x.key)}>${head(x.key, x.value)}${srLine(x.labels, x.series)}</section>`;
+		if (x.kind === "pie") return `<section class="sk-srt" ${open(x.key)}>${head(x.key, x.value)}${pieSvg(x.slices)}${x.money && x.money.length ? `<p class="sk-note">${t("sr_so_value")}: ${x.money.slice(0, 4).map(([k, v]) => `${esc(k)} <b>${srMoney(v)}</b>`).join(" · ")}</p>` : ""}</section>`;
+		if (x.kind === "loss") return `<section class="sk-srt" ${open("loss")}>${head("loss", x.value)}<p><b style="color:#c62828">${srMoney(x.lost_value)}</b> ${t("sr_lost")}</p>${pieSvg(x.slices)}
+			<p class="sk-note">${x.by.owner.slice(0, 5).map(([n, c, v]) => `${srOwner(n)}${c} (${srMoney(v)})`).join("<br>")}</p><p class="sk-note">${x.by.segment.map(([n, c, v]) => `${esc(n)} ${c} (${srMoney(v)})`).join(" · ")}</p></section>`;
+		if (x.kind === "scorecard") return `<section class="sk-srt" ${open("team")}>${head("team")}${x.people.map((p) => `<div class="sk-srp ${p.pct >= 100 ? "ok" : p.pct >= 60 ? "mid" : "bad"}"><div>${srOwner(p.owner)}<b>${p.pct}%</b> · ${srMoney(p.month)} / ${srMoney(p.target)}</div>
+			<small>${t("sr_win")} ${p.win ?? "–"}% (${p.won} ${t("sr_won")} · ${p.lost} ${t("sr_lost_n")})</small></div>`).join("")}</section>`;
+		if (x.kind === "waiting") return `<section class="sk-srt" ${open("waiting")}>${head("waiting", x.value)}<div class="sk-srboxes">${x.buckets.map(([n, c, v]) => `<div class="sk-srbox ${n === 30 && c ? "bad" : ""}"><span>&gt; ${n} ${t("sr_days")}</span><b>${c}</b><small>${srMoney(v)}</small></div>`).join("")}</div>
+			<p class="sk-note">${x.people.map(([o, a, b, c]) => `${srOwner(o)}&gt;30: ${a} · &gt;15: ${b} · &gt;7: ${c}`).join("<br>") || t("nothing")}</p></section>`;
+		if (x.kind === "customers") return `<section class="sk-srt" ${open("customers")}>${head("customers")}<p class="sk-note">${x.top.slice(0, 5).map((r) => `${srOwner(r.owner)}${esc(r.title)} <b>${srMoney(r.value)}</b>`).join("<br>")}</p>
+			<h4 style="color:#c62828">🔕 ${t("sr_silent")} (${x.silent.length})</h4><p class="sk-note">${x.silent.slice(0, 5).map((r) => `${srOwner(r.owner)}${esc(r.title)} · ${esc(r.meta)}`).join("<br>") || t("nothing")}</p></section>`;
+		if (x.kind === "suggest") return `<section class="sk-srt wide">${head("suggest")}<ol class="sk-sr-sug">${x.items.map((s) => `<li>${srOwner(s.owner)}${esc(state.lang === "Marathi" ? s.mr : s.text)}</li>`).join("") || `<li>${t("nothing")}</li>`}</ol></section>`;
+		return "";
+	}
+	async function renderSalesReview() {
+		const d = srData = await call("sales_review", srSeg == null ? {} : { segment: srSeg });
+		if (state.view !== "sales_review") return;
+		if (srSeg == null) srSeg = d.segment || "";
+		const chips = [["", t("seg_all")], ["Cabin", t("seg_cabin")], ["Non-Cabin", t("seg_noncabin")]]
+			.map(([k, label]) => `<button class="sk-chip ${srSeg === k ? "on" : ""}" data-srseg="${k}">${label}</button>`).join("");
+		const who = { all: t("sr_all"), team: t("sr_team"), own: t("sr_own") }[d.scope] || "";
+		root.innerHTML = header(t("sales_review")) + `<main class="sk-sr">
+			<div class="sk-row sk-wrap">${chips}</div>
+			<p class="sk-note">${esc(who)} · ${t("sr_rules")}</p>
+			<div class="sk-sr-grid">${[...d.tiles.filter((x) => x.kind === "suggest"), ...d.tiles.filter((x) => x.kind !== "suggest")].map(srTile).join("")}</div></main>`;  // decision first
+	}
+	function srRows(key) {
+		const d = srData, [k, sub] = key.split(":");
+		const tile = d.tiles.find((x) => x.key === k);
+		if (!tile) return [];
+		if (k === "funnel") return tile.rows[sub] || [];
+		return tile.rows || [];
+	}
+	function renderSrList() {
+		const rows = srRows(srKey);
+		const [k, sub] = srKey.split(":");
+		const title = k === "funnel" ? t("sr_f_" + sub) : t("sr_t_" + k);
+		root.innerHTML = header(title) + `<main><button class="sk-btn wide" data-go="sales_review">‹ ${t("sales_review")}</button>
+			<ul class="sk-list">${rows.map((r, j) => `<li class="sk-item ${r.c ? "k-" + r.c : ""}"><button class="sk-fu-main" data-srrow="${j}">
+				<div class="sk-item-title">${srOwner(r.owner)}${esc(r.title)}</div><div class="sk-item-meta">${esc(r.meta || "")}</div></button>
+				${r.value ? `<b>${typeof r.value === "number" && r.doctype !== "User" ? srMoney(r.value) : esc(r.value)}</b>` : ""}</li>`).join("") || `<li class="sk-empty">${t("nothing")}</li>`}</ul></main>`;
+	}
+	// a row opens inside SK App: lead / deal screen, or the PDF of a quote / order (SK 8-Dec: never /crm or /app)
+	function openSkRow(r) {
+		if (!r || !r.doctype || !r.name) return;
 		if (r.doctype === "CRM Lead" || r.doctype === "CRM Deal") { current = { doctype: r.doctype, name: r.name }; return go("detail"); }
-		if (r.doctype === "User") return;
-		window.open(`/app/${r.doctype.toLowerCase().replace(/ /g, "-")}/${encodeURIComponent(r.name)}`, "_blank");
+		if (["Quotation", "Sales Order", "Sales Invoice", "Delivery Note"].includes(r.doctype))
+			window.open(`/api/method/frappe.utils.print_format.download_pdf?doctype=${encodeURIComponent(r.doctype)}&name=${encodeURIComponent(r.name)}`, "_blank");
 	}
 	// swipe left / right on a dashboard page: the next / previous function
 	let touchX = null;
@@ -6992,7 +7125,7 @@
 		follow_up: renderFollowUp, new_lead: renderNewLead, training: renderTraining, day_report: renderDayReport,
 		team_reports: renderTeamReports, calendar: renderCalendar, detail: () => renderDetail(current.doctype, current.name),
 		reminders: renderReminders, calls: renderCalls, whatsapp: renderWhatsApp, mail: renderMail, library: renderLibrary,
-		logins: renderLogins, team_leads: renderTeamLeads, stock_check: renderStockCheck, receive: renderReceive, issue: renderIssue, store_requests: renderStoreRequests,
+		logins: renderLogins, team_leads: renderTeamLeads, sales_review: renderSalesReview, sales_review_list: renderSrList, stock_check: renderStockCheck, receive: renderReceive, issue: renderIssue, store_requests: renderStoreRequests,
 		dispatch: renderDispatch, low_stock: renderLowStock, stock_count: renderStockCount, to_submit: renderToSubmit, new_item: renderNewItem,
 		buy_requests: renderBuyRequests, get_rates: renderGetRates, compare: renderCompare, po_follow_up: renderFollowUpPo,
 		suppliers: renderSuppliers, bills: renderBills, last_rates: renderLastRates, po_approvals: renderApprovals, questions: renderQuestions, sub_bills: () => renderSubBills("sub_bills"), my_bills: () => renderSubBills("my_bills"), service_jobs: renderServiceJobs, requisition: () => renderRequisition(),
@@ -7183,6 +7316,9 @@
 			if (el.dataset.pcount) return photoCount(el.dataset.pcount, el.dataset.pcitem, el.dataset.pcscreen);
 			if (el.dataset.pick) return pickFile(el.dataset.pick, el.dataset.how);
 			if (el.dataset.mailtab) { mailTab = el.dataset.mailtab; return go("mail"); }
+			if (el.dataset.srseg !== undefined) { srSeg = el.dataset.srseg; return renderSalesReview(); }
+			if (el.dataset.srlist !== undefined) { srKey = el.dataset.srlist; return go("sales_review_list"); }
+			if (el.dataset.srrow !== undefined) return openSkRow(srRows(srKey)[Number(el.dataset.srrow)]);
 			if (el.dataset.dcard !== undefined) return renderDashList(Number(el.dataset.dcard));
 			if (el.dataset.drow !== undefined) return openDashRow(Number(el.dataset.dcardi), Number(el.dataset.drow));
 			if (el.dataset.dashseg !== undefined) { dashSeg = el.dataset.dashseg; return go(state.view); }
