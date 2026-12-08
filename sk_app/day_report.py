@@ -136,6 +136,11 @@ def _team(manager: str) -> list[dict]:
 	# everyone's reports)
 	if manager == "Administrator" or "Management" in profile_functions(manager):
 		return [p for p in people if p.user != manager]
+	from sk_app.core.view_only import is_view_only
+
+	if is_view_only(manager):  # SK 8-Dec: the Director review login sees every sales / marketing / Non-Cabin person
+		sales = {"Sales", "Marketing", "Machine Shifting"}
+		return [p for p in people if p.user not in (manager, "Administrator") and sales & set(profile_functions(p.user))]
 	under, todo = set(), [manager]
 	while todo:
 		boss = todo.pop()

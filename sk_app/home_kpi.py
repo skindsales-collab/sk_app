@@ -500,7 +500,8 @@ def subcontractor(user: str) -> dict:
 
 BUILDERS = {"Sales": sales, "Marketing": sales, "Machine Shifting": lambda u: sales(u, segments.NON_CABIN, "Machine Shifting"),
 	"Management": company, "Production": production, "Accounts": accounts, "HR": hr, "Stores": stores, "Quality": quality,
-	"Purchase": purchase, "AI": ai, "Subcontractor": subcontractor}
+	"Purchase": purchase, "AI": ai, "Subcontractor": subcontractor,
+	"Sales Review": sales}  # SK 8-Dec: Director review = the whole company's PO booking (no invoice line)
 
 def chart_for(user: str, functions: list[str]) -> dict | None:
 	"""The person's one KPI chart. SK 27-Oct: people kept getting the Sales graph; a person with Sales plus their own

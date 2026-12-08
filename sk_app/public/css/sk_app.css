@@ -916,3 +916,11 @@ body.sk-kiosk .sk-head, body.sk-kiosk .sk-viewbar, body.sk-kiosk .sk-bottom { di
 /* SK 3-Dec minimum-input quote: rarely used fields folded under More */
 .sk-cq-more { margin: 8px 0; border: 1px solid #d0d7de; border-radius: 10px; padding: 6px 10px; }
 .sk-cq-more > summary { cursor: pointer; font-weight: 600; padding: 4px 0; }
+/* SK 8-Dec: view-only login (Director review): every action button, upload, mic, call / WhatsApp / mail link is hidden;
+   only the buttons that move between screens stay (same list as RO_ACTS in sk_app.js) */
+.sk-robar { background: #dbeafe; color: #1e3a8a; }
+body.sk-readonly [data-act]:not([data-act="nav-back"]):not([data-act="nav-fwd"]):not([data-act="pcmode"]):not([data-act="lang"]):not([data-act="close-sheet"]):not([data-act="cold-more"]):not([data-act="mb-more"]):not([data-act="mk-more"]):not([data-act="dk-send"]):not([data-act="dk-rq"]):not([data-act="dk-rq-no"]):not([data-act="dk-ok"]):not([data-act="lesson-done"]):not([data-act="lib-copy"]):not([data-act="pin-save"]):not([data-act="face-setup"]):not([data-act="face-skip"]),
+body.sk-readonly main .sk-micbox, body.sk-readonly main .sk-photo, body.sk-readonly main input[type="file"],
+body.sk-readonly a[href^="tel:"], body.sk-readonly a[href^="mailto:"], body.sk-readonly a[href*="wa.me"], body.sk-readonly a[href^="whatsapp:"],
+body.sk-readonly [data-contact], body.sk-readonly .sk-contact, body.sk-readonly [data-kaadd], body.sk-readonly [data-kadone], body.sk-readonly [data-kafinish],
+body.sk-readonly [data-kaprio], body.sk-readonly [data-elsave], body.sk-readonly [data-ptype] { display: none !important; }

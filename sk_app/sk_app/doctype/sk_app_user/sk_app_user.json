@@ -5,7 +5,7 @@
  "custom": 0,
  "engine": "InnoDB",
  "creation": "2026-10-25 08:30:00.000000",
- "modified": "2026-10-28 12:00:00.000000",
+ "modified": "2026-12-08 13:00:00.000000",
  "owner": "Administrator",
  "modified_by": "Administrator",
  "naming_rule": "By fieldname",
@@ -66,7 +66,7 @@
    "fieldname": "home",
    "fieldtype": "Select",
    "label": "Main Function",
-   "options": "Sales\nMarketing\nProduction\nSubcontractor\nQuality\nStores\nPurchase\nAccounts\nHR\nMachine Shifting\nDesign\nAI\nIT / ERP\nManagement",
+   "options": "Sales\nMarketing\nProduction\nSubcontractor\nQuality\nStores\nPurchase\nAccounts\nHR\nMachine Shifting\nDesign\nAI\nIT / ERP\nManagement\nSales Review",
    "default": "Sales",
    "in_list_view": 1,
    "description": "First function on Home. Add more functions below: a person in several functions sees all of them on one Home."

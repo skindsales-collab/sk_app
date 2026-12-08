@@ -112,9 +112,15 @@ def _owners(user: str) -> list[str] | None:
 	"""None = everyone (CEO / Management); otherwise the person plus their team (Rushi sees his salespeople)."""
 	from sk_app.day_report import _team
 
-	if _shared_is_ceo(user):
+	if _shared_is_ceo(user) or _view_only(user):  # SK 8-Dec: the Director review login sees every salesperson's work
 		return None
 	return [user] + [p.user for p in _team(user)]
+
+
+def _view_only(user: str) -> bool:
+	from sk_app.core.view_only import is_view_only
+
+	return is_view_only(user)
 
 
 def _in(field: str, owners) -> dict:
@@ -529,6 +535,7 @@ def ai(user: str) -> list[dict]:
 
 BUILDERS = {"Sales": sales, "Marketing": sales, "Machine Shifting": lambda u: sales(u, segments.NON_CABIN), "Production": factory,
 	"Subcontractor": subcontractor, "Stores": stores, "Purchase": purchase, "Quality": quality, "Accounts": accounts, "HR": hr, "AI": ai}
+REVIEW_ORDER = [("Sales", "Sales · Cabin + Non-Cabin"), ("Machine Shifting", "Non-Cabin")]
 CEO_ORDER = [("Sales", "Sales"), ("Machine Shifting", "Non-Cabin (Aditya)"), ("Production", "Factory"), ("Stores", "Stores"),
 	("Purchase", "Purchase"), ("Quality", "Quality"), ("Accounts", "Accounts"), ("HR", "HR"), ("AI", "AI & ERP")]
 
@@ -556,6 +563,11 @@ def for_user(user: str, functions: list[str], period_choice: str | None = None) 
 		out = [f for f in (_flow(fn, user, label) for fn, label in CEO_ORDER) if f]
 		for f in out:
 			f["function"] = "Management"
+	if "Sales Review" in functions and _view_only(user):
+		# SK 8-Dec: Director review = the whole sales flow (Cabin + Non-Cabin), then the Non-Cabin flow on its own
+		out += [f for f in (_flow(fn, user, label) for fn, label in REVIEW_ORDER) if f]
+		for f in out:
+			f["function"] = "Sales Review"
 	seen = set()
 	for fn in functions:
 		if fn == "Management" or fn in seen or fn not in BUILDERS:
@@ -572,7 +584,8 @@ def for_user(user: str, functions: list[str], period_choice: str | None = None) 
 def stage_rows(user: str, functions: list[str], src: str, key: str, period_choice: str | None = None) -> dict:
 	"""Every record of one box (Home sends only the first ROWS; SK 27-Oct: "total leads 260 but showing 60 only")."""
 	frappe.flags.sk_flow_period = period_choice or CUMULATIVE
-	if src not in BUILDERS or not ("Management" in functions or src in functions or (src == "Marketing" and "Sales" in functions)):
+	review = "Sales Review" in functions and src in ("Sales", "Machine Shifting") and _view_only(user)
+	if src not in BUILDERS or not (review or "Management" in functions or src in functions or (src == "Marketing" and "Sales" in functions)):
 		frappe.throw("Not your flow", frappe.PermissionError)
 	frappe.flags.sk_flow_all = True
 	try:

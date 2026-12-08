@@ -27,10 +27,23 @@ GOAL_CR, GOAL_FY = 100, 2030  # SK: Rs 100 Cr sales in FY 2030-31
 CRORE, LAKH = 1e7, 1e5
 
 
-def check(user: str):
+# SK 8-Dec: the view-only Director review login opens the sales / marketing pages, without invoice or money cards
+REVIEW_PAGES = {"sales", "marketing", "machine_shifting", "job_work"}
+REVIEW_HIDDEN_CARDS = {"inv_chart", "seg_chart", "sales", "receivables", "cash", "ageing", "pnl", "profit_chart", "fy", "goal", "mix"}
+
+
+def _reviewer(user: str) -> bool:
+	from sk_app.core.view_only import is_view_only
+
+	return is_view_only(user)
+
+
+def check(user: str, key: str | None = None):
 	from sk_app.logins import profile_functions
 
 	if user != "Administrator" and "Management" not in profile_functions(user):
+		if _reviewer(user) and (key is None or key in REVIEW_PAGES):
+			return
 		frappe.throw(_("Only the CEO can open the live dashboards"), frappe.PermissionError)
 
 
@@ -871,7 +884,7 @@ WITH_USER = {"finance", "store", "ai"}
 
 
 def page(user: str, key: str, month=None, segment=None, company=None) -> dict:
-	check(user)
+	check(user, key)
 	if key not in PAGE_KEYS:
 		frappe.throw(_("Unknown dashboard"))
 	all_cos = frappe.get_all("Company", pluck="name", order_by="creation asc")
@@ -895,8 +908,12 @@ def _page(user: str, key: str, month=None, segment=None) -> dict:
 	else:
 		cards = BUILDERS[key](start, end, ps, pe, segment)
 	label = next(p for p in PAGES if p[0] == key)
+	pages = [p[0] for p in PAGES]
+	if _reviewer(user):  # SK 8-Dec: no invoices / payments / money cards, and only the sales pages to swipe to
+		cards = [c for c in cards if c and c.get("key") not in REVIEW_HIDDEN_CARDS]
+		pages = [p for p in pages if p in REVIEW_PAGES]
 	return {"key": key, "title": {"English": label[1], "Marathi": label[2]}, "month": str(start), "segment": segment,
-		"cards": [c for c in cards if c], "pages": [p[0] for p in PAGES], "refreshed_at": str(now_datetime())[:16]}
+		"cards": [c for c in cards if c], "pages": pages, "refreshed_at": str(now_datetime())[:16]}
 
 
 def badges(user: str) -> dict:

@@ -32,5 +32,20 @@ def test_kpi_codes_known_and_dsi_for_everyone():
 
 def test_every_function_has_common_screens():
 	for name, spec in FUNCTIONS.items():
+		if spec.get("view_only"):  # SK 8-Dec: the Director review login only reads; it has no My Day / KPI / DSI work
+			continue
 		assert {"my_day", "my_kpi", "dsi", "problem"} <= set(spec["tiles"]), name
 	assert home_for("Unknown")["tiles"]
+
+
+def test_view_only_home_has_no_work_or_money_tiles():
+	from sk_app.functions import sections_for
+
+	spec = FUNCTIONS["Sales Review"]
+	assert spec["view_only"] and spec["erpnext_roles"] == ["SK Sales Reviewer"]
+	money_or_work = {"new_lead", "my_day", "dsi", "day_report", "calls", "whatsapp", "mail", "to_collect", "to_pay", "invoices",
+		"dash_finance", "dash_overview", "dash_hr", "dash_purchase", "dash_store", "leave_expense", "requisition"}
+	assert not money_or_work & set(home_for("Sales Review")["tiles"])
+	s = sections_for(["Sales Review"])
+	assert s["view_only"] and not s["main_contact"] and not s["main_shared"] and not s["main_common"]
+	assert s["sections"][0]["main"] == ["dash_sales", "dash_marketing", "dash_machine_shifting", "team_leads"]

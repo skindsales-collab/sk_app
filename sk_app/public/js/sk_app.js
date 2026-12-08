@@ -791,12 +791,12 @@
 	});
 	// change list point 3: CEO "View Member App"
 	Object.assign(T.English, {
-		view_member: "View Member App", viewing: "Viewing", viewing_app: "app", exit_view: "Exit", work_as: "Work as", working_as: "Working as", work_mark: "entries get the 👑 CEO mark", view_only_short: "View only", by_ceo: "Entered by the CEO on behalf of the member", view_only: "View only: nothing is saved, sent or called in the member's name",
+		view_member: "View Member App", viewing: "Viewing", viewing_app: "app", exit_view: "Exit", work_as: "Work as", working_as: "Working as", work_mark: "entries get the 👑 CEO mark", view_only_short: "View only", by_ceo: "Entered by the CEO on behalf of the member", view_only: "View only: nothing is saved, sent or called in the member's name", view_only_login: "View only login. You cannot change data.", ro_badge: "View only",
 		idea_q: "💡 Your idea for this page (speak or type)", idea_sent: "Idea sent to the AI & ERP desk", last_active: "last active",
 		view_hint: "Tap a member: the app opens exactly as they see it, with their data. View only.",
 	});
 	Object.assign(T.Marathi, {
-		view_member: "सदस्याचे ॲप पहा", viewing: "पाहत आहे:", viewing_app: "यांचे ॲप", exit_view: "बाहेर", work_as: "यांच्या वतीने काम", working_as: "वतीने काम:", work_mark: "नोंदींना 👑 CEO खूण", view_only_short: "फक्त पाहणे", by_ceo: "CEO ने सदस्याच्या वतीने नोंदवले", view_only: "फक्त पाहणे: सदस्याच्या नावाने काहीही सेव्ह, पाठवले किंवा कॉल होत नाही",
+		view_member: "सदस्याचे ॲप पहा", viewing: "पाहत आहे:", viewing_app: "यांचे ॲप", exit_view: "बाहेर", work_as: "यांच्या वतीने काम", working_as: "वतीने काम:", work_mark: "नोंदींना 👑 CEO खूण", view_only_short: "फक्त पाहणे", by_ceo: "CEO ने सदस्याच्या वतीने नोंदवले", view_only: "फक्त पाहणे: सदस्याच्या नावाने काहीही सेव्ह, पाठवले किंवा कॉल होत नाही", view_only_login: "फक्त पाहण्यासाठी लॉगिन. तुम्ही माहिती बदलू शकत नाही.", ro_badge: "फक्त पाहणे",
 		idea_q: "💡 या पानासाठी तुमची कल्पना (बोला किंवा लिहा)", idea_sent: "कल्पना AI & ERP डेस्ककडे पाठवली", last_active: "शेवटचे सक्रिय",
 		view_hint: "सदस्यावर टॅप करा: ॲप त्यांना दिसते तसेच, त्यांच्या माहितीसह उघडते. फक्त पाहणे.",
 	});
@@ -1166,6 +1166,14 @@
 
 	// while the CEO views a member's app every reading screen runs as the member (their own permissions); saving is blocked
 	const VIEW_OWN = new Set(["view_members", "view_suggest", "report_screen_error", "perf_log"]);
+	// SK 8-Dec: view-only login (Director review): reading screens only; these few own calls still go (same list as the
+	// server's sk_app.core.view_only.SELF_METHODS, which refuses everything else anyway)
+	const RO_SELF = new Set(["perf_log", "report_screen_error", "set_language", "set_pin", "lock_now", "unlock_pin", "face_options", "face_setup",
+		"face_unlock", "reset_face", "training_done", "training_ask", "desk_send", "desk_feedback", "desk_ready_not_solved", "add_work"]);
+	const RO = () => !!(state.home && state.home.view_only && !state.viewAs);
+	// buttons that only move around the screens (everything else is hidden / refused for a view-only login)
+	const RO_ACTS = new Set(["nav-back", "nav-fwd", "pcmode", "lang", "close-sheet", "cold-more", "mb-more", "mk-more",
+		"dk-send", "dk-rq", "dk-rq-no", "dk-ok", "lesson-done", "lib-copy", "pin-save", "face-setup", "face-skip"]);
 
 	// SK 4-Nov layer 3 (Catalyst: two deals 17 s apart): a save is sent once. The button tapped for it is locked until
 	// ERPNext answers, a second tap on a locked button does nothing, and the same save already on its way is not sent again.
@@ -1261,6 +1269,7 @@
 			route: { route: "none", reason: t("lead_next_call") } });
 	}
 	async function send(method, args, post, background) {
+		if (post && RO() && !RO_SELF.has(method)) throw new Error(t("view_only_login"));
 		if (state.viewAs && !VIEW_OWN.has(method)) {
 			// SK 14-Nov "Work as": the CEO's saves run as the member (record stays theirs, marked CEO); otherwise view only
 			if (post && !state.viewAs.work) throw new Error(t("view_only"));
@@ -1798,7 +1807,9 @@
 		const ceo = state.own && state.own.home && (state.own.home.functions || []).includes("Management");
 		const bar = state.viewAs ? `<div class="sk-viewbar ${state.viewAs.work ? "work" : ""}"><span>${state.viewAs.work ? `✍️ ${t("working_as")} ${esc(state.viewAs.name)} · ${t("work_mark")}` : `👀 ${t("viewing")} ${esc(state.viewAs.name)} ${t("viewing_app")}`}</span>
 			${ceo ? `<button data-act="view-work">${state.viewAs.work ? "👀 " + t("view_only_short") : "✍️ " + t("work_as")}</button>` : ""}<button data-act="view-idea">💡</button><button data-act="view-exit">✕ ${t("exit_view")}</button></div>` : "";
-		return bar + `<header class="sk-head">
+		document.body.classList.toggle("sk-readonly", RO());
+		const roBar = RO() ? `<div class="sk-viewbar sk-robar"><span>👁️ ${t("view_only_login")}</span></div>` : "";
+		return bar + roBar + `<header class="sk-head">
 			${state.view !== "home" || nav.idx > 0 ? `<button class="sk-back" data-act="nav-back" title="${t("nav_back")}">‹</button>` : `<img src="/assets/sk_app/icons/icon-192.png" class="sk-logo" alt="SK">`}
 			<button class="sk-back sk-fwd" data-act="nav-fwd" title="${t("nav_fwd")}" ${nav.idx < nav.max ? "" : "disabled"}>›</button>
 			<div class="sk-title">${esc(title)}<small>${esc(whoAmI())}</small></div>
@@ -1951,7 +1962,7 @@
 	window.addEventListener("resize", fitHome);
 	const fnLabel = (l) => (l && (l[state.lang] || l.English)) || "";
 	const FN_ICON = { Sales: "💼", Marketing: "📣", Production: "🏭", Quality: "✅", Stores: "📦", Purchase: "🛒", Accounts: "💰", HR: "👥",
-		Subcontractor: "🔧", AI: "🤖", Management: "🏁", "Machine Shifting": "🏗️", Design: "📐", "IT / ERP": "💻" };
+		Subcontractor: "🔧", AI: "🤖", Management: "🏁", "Machine Shifting": "🏗️", Design: "📐", "IT / ERP": "💻", "Sales Review": "👁️" };
 	const redCount = (m) => (m && typeof m === "object" ? (m.c === "red" ? Number(m.n) || 0 : 0) : Number(m) || 0);
 	// red count on More = red items on the icons that live inside it
 	function moreBadge(badge) {
@@ -3388,17 +3399,17 @@
 				<div class="sk-item-meta">${[doc.status, doc.source, doc.sk_segment, doc.deal_value ? "₹" + Number(doc.deal_value).toLocaleString("en-IN") : ""].filter(Boolean).map(esc).join(" · ")}</div>
 				${doc.next_step ? `<div class="sk-item-meta">${t("next")}: ${esc(doc.next_step)}</div>` : ""}
 				${doc.design_status ? `<div class="sk-item-meta">📐 ${t("design_status")}: <b>${esc(doc.design_status)}</b></div>` : ""}
-				${contactButtons({ doctype, name, mobile, email: doc.email })}</div>
+				${RO() ? "" : contactButtons({ doctype, name, mobile, email: doc.email })}</div>
 			<div class="sk-card sk-gap sk-reqcard"><div class="sk-row"><b class="sk-grow">🧾 ${t("rq_customer")}</b>
 				<button class="sk-chip" data-act="req-edit">✏️ ${t("rq_update")}</button></div>
 				<div class="sk-card-text">${doc.sk_product ? esc(doc.sk_product) : `<span class="sk-due">${t("rq_none")}</span>`}</div></div>
 			${quoteBlockCard(d, doctype, name)}${gateCard(d, o)}${customerCard(d)}
-			<h3 class="sk-h">${t("status")}</h3><div class="sk-chips">${chips}</div>
+			${RO() ? "" : `<h3 class="sk-h">${t("status")}</h3><div class="sk-chips">${chips}</div>`}
 			${doctype === "CRM Lead" && !doc.converted && doc.status && doc.status !== "New" ? `<button class="sk-btn go wide sk-gap" data-act="convert-deal">🤝 ${t("convert_deal")}</button>` : ""}
 			${doctype === "CRM Lead" && !doc.converted && doc.sk_cold !== undefined ? `<button class="sk-btn wide sk-gap" data-act="cold-set" data-lead="${esc(name)}" data-cold="${doc.sk_cold ? 0 : 1}">${doc.sk_cold ? "🔥 " + t("cold_interested") : "🧊 " + t("cold_move")}</button>` : ""}
-			<div class="sk-form">${formField("f-note", t("note_q"), true)}${photoField("f-photo", t("attach"), true)}
+			${RO() ? "" : `<div class="sk-form">${formField("f-note", t("note_q"), true)}${photoField("f-photo", t("attach"), true)}
 				<button class="sk-btn ok wide" data-act="save-note">${t("add_note")}</button>
-				<button class="sk-btn wide sk-gap" data-act="reminder-new" data-doctype="${esc(doctype)}" data-name="${esc(name)}">⏰ + ${t("reminder")}</button></div>
+				<button class="sk-btn wide sk-gap" data-act="reminder-new" data-doctype="${esc(doctype)}" data-name="${esc(name)}">⏰ + ${t("reminder")}</button></div>`}
 			${(d.products || []).length ? `<h3 class="sk-h">${t("products_for")}</h3>${productStrip(d.products)}` : ""}
 			${doctype === "CRM Lead" && doc.status && doc.status !== "New" ? `<button class="sk-btn go wide" data-act="lead-send" data-name="${esc(name)}">📐 ${t("lead_send")}</button>` : ""}
 			${doctype === "CRM Lead" && (!doc.status || doc.status === "New") ? `<p class="sk-note">${t("lead_next_call")}</p>` : ""}
@@ -3414,7 +3425,7 @@
 			${sec("🗣 " + t("cust_interaction"), talk) || `<h3 class="sk-h">🗣 ${t("cust_interaction")}</h3><p class="sk-note">${t("nothing")}</p>`}
 			${sec(t("files"), files)}${sec(t("tasks"), tasks)}
 			${other.length ? `<details class="sk-gap"><summary class="sk-h">⚙️ ${t("system_notes")} (${other.length})</summary><ul class="sk-list">${other.map((x) => x.html).join("")}</ul></details>` : ""}
-			<a class="sk-btn wide" href="${esc(d.crm_url)}">${t("open_crm")}</a></main>`;
+			${RO() ? "" : `<a class="sk-btn wide" href="${esc(d.crm_url)}">${t("open_crm")}</a>`}</main>`;
 	}
 
 	function sheet(html) {
@@ -6921,6 +6932,12 @@
 		}
 	}
 
+	// SK 8-Dec view-only login: an action button that is still on a screen does nothing (it is also hidden by sk-readonly)
+	document.addEventListener("click", (ev) => {
+		if (!RO()) return;
+		const a = ev.target.closest('a[href^="tel:"], a[href^="mailto:"], a[href*="wa.me"], a[href^="whatsapp:"], a[href^="sms:"], [data-contact], [data-kaadd], [data-kadone], [data-kafinish], [data-kaprio], [data-elsave], [data-ptype], [data-act]');
+		if (a && !(a.dataset.act && RO_ACTS.has(a.dataset.act))) { ev.preventDefault(); ev.stopPropagation(); toast(t("view_only_login")); }
+	}, true);
 	// view only: no call, WhatsApp or mail goes out in the member's name
 	document.addEventListener("click", (ev) => {
 		if (!state.viewAs) return;
@@ -8223,7 +8240,7 @@
 			helpButton();
 			restoreDraft().catch(() => {});
 			setTimeout(askPending, 800);
-			if (!state.card || Date.now() - new Date(state.card.slot_start.replace(" ", "T")).getTime() > 60 * 60 * 1000) {
+			if (!RO() && (!state.card || Date.now() - new Date(state.card.slot_start.replace(" ", "T")).getTime() > 60 * 60 * 1000)) {  // SK 8-Dec: no guide cards for a view-only login
 				state.card = await call("next_card", {}, true);
 				if (state.view === "home") renderHome();
 			}

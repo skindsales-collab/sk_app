@@ -35,8 +35,15 @@ def installed() -> bool:
 def _check(doctype: str, name: str, ptype: str = "read"):
 	if doctype not in CRM_DOCTYPES:
 		frappe.throw(_("Not a CRM record"))
-	if not frappe.has_permission(doctype, ptype, name) and not _in_my_team(doctype, name):
+	if not frappe.has_permission(doctype, ptype, name) and not _in_my_team(doctype, name) and not _review_read(ptype):
 		frappe.throw(_("No access to {0}").format(name), frappe.PermissionError)
+
+def _review_read(ptype: str) -> bool:
+	"""SK 8-Dec: the view-only Director review login reads every lead / deal (Frappe CRM shows a non-manager only his own)."""
+	from sk_app.core.view_only import is_view_only
+
+	return ptype == "read" and is_view_only()
+
 
 def _in_my_team(doctype: str, name: str) -> bool:
 	"""A sales manager opens his own people's leads / deals from Team Leads without the ERPNext Sales Manager role

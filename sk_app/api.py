@@ -33,6 +33,7 @@ from sk_app import activities, ai_desk, applock, calendar_view, flows, claude, c
 from sk_app import library as lib
 from sk_app.writers import work_order as wo_writer  # Plan A step 1: the Production save actions live in the writer
 from sk_app.functions import home_for, sections_for
+from sk_app.core import view_only  # SK 8-Dec: Director review login (view only)
 from sk_app.logic import rank_items
 
 CARD_REUSE_MINUTES = 10
@@ -162,6 +163,12 @@ def home():
 				x[k] = [t for t in x.get(k) or [] if t != "el_points"]
 	from sk_app.www.sk.index import asset_version
 
+	if view_only.is_view_only(profile.user):
+		# SK 8-Dec: Director review = reading tiles only; no to-do cards, data-missing box or work badges (nothing is his to do)
+		return {"user": profile.user, "full_name": profile.full_name, "language": profile.language, "v": asset_version(),
+			"mobile": None, "own_gstins": [], "home": main, "functions": functions, "sections": sections, "view_only": True,
+			"must_set_pin": bool(frappe.db.get_value("SK App User", profile.name, "must_set_pin")), "pin_free": otp.pin_free(profile.user),
+			"card": None, "new_files": [], "day_report_sent": True, "due_reminders": [], "badges": {}, "gate_pending": None}
 	return {"user": profile.user, "full_name": profile.full_name, "language": profile.language, "v": asset_version(),
 		"mobile": me.get("mobile_no") or me.get("phone"),
 		# photo reading skips our own GSTIN on a supplier's bill (SK 27-Oct test)
@@ -1641,6 +1648,8 @@ def team_follow_up(person=None, period=None):
 	frappe.flags.sk_flow_period = period or flows.CUMULATIVE  # SK 2-Dec: the person cards follow Present month / Cumulative
 	people = [{"user": profile.user, "full_name": profile.full_name or profile.user}] + [
 		{"user": p.user, "full_name": p.full_name or p.user} for p in day_report._team(profile.user)]
+	if view_only.is_view_only(profile.user):  # SK 8-Dec: the Director review login has no leads of his own
+		people = people[1:]
 	allowed = {p["user"] for p in people}
 	if person and person not in allowed:
 		frappe.throw(_("{0} is not in your team").format(person), frappe.PermissionError)

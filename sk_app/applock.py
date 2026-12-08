@@ -94,7 +94,8 @@ def _app_first(user: str | None) -> bool:
 		return False
 	# a login with a limited desk (module profile), or a sales login: SK App is their place (live 26-Nov: the sales
 	# logins have no module profile any more)
-	return bool(frappe.db.get_value("User", user, "module_profile")) or frappe.db.get_value("SK App User", {"user": user}, "home") == "Sales"
+	# SK 8-Dec: the view-only Director review login also lands in SK App
+	return bool(frappe.db.get_value("User", user, "module_profile")) or frappe.db.get_value("SK App User", {"user": user}, "home") in ("Sales", "Sales Review")
 
 
 def check():

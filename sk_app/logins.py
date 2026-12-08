@@ -134,6 +134,13 @@ def make_login(by: str, mobile, functions, employee=None, full_name=None, manage
 		functions = [f for f in functions_from_role(e.get("designation"), e.get("department"), set(FUNCTIONS)) if f not in ADMIN_FUNCTIONS]
 	if not functions:
 		frappe.throw(_("Please pick at least one function"))
+	# SK 8-Dec: "View only (Director review)" is a login of its own: no other function and no write role with it
+	from sk_app.functions import VIEW_ONLY_FUNCTIONS
+
+	view_only = bool(VIEW_ONLY_FUNCTIONS & set(functions))
+	if view_only:
+		functions = [f for f in functions if f in VIEW_ONLY_FUNCTIONS][:1]
+		workstation = None
 	if ADMIN_FUNCTIONS & set(functions) and "System Manager" not in frappe.get_roles(by):
 		frappe.throw(_("Only the ERPNext admin can give the {0} function").format(", ".join(ADMIN_FUNCTIONS & set(functions))),
 			frappe.PermissionError)
@@ -191,6 +198,13 @@ def make_login(by: str, mobile, functions, employee=None, full_name=None, manage
 	extra = old_function_roles(user.name, roles) if user.name != by and "Management" not in functions else set()
 	if "System Manager" in extra and "System Manager" not in frappe.get_roles(by):
 		extra.discard("System Manager")  # only the admin takes admin rights off
+	if view_only:
+		# every role that can change data goes; only the read-only reviewer role (and Frappe's automatic ones) stays
+		if user.name == by or "System Manager" in {r.role for r in user.get("roles")}:
+			frappe.throw(_("An admin login cannot be made view only"))
+		from frappe.permissions import AUTOMATIC_ROLES
+
+		extra = {r.role for r in user.get("roles")} - roles - set(AUTOMATIC_ROLES) - {"Desk User"}
 	if extra:
 		user.remove_roles(*sorted(extra))
 	keep = not was_new and (editing or "System Manager" in {r.role for r in user.get("roles")})
@@ -205,7 +219,7 @@ def make_login(by: str, mobile, functions, employee=None, full_name=None, manage
 		frappe.db.set_value("Employee", emp.name, updates)
 		# ERPNext keeps the Employee role only on a user linked to an Employee, so it is added after the link;
 		# subcontractors stay without it (no ERPNext desk)
-		if functions != ["Subcontractor"] and frappe.db.get_value("Employee", {"user_id": user.name}):
+		if functions != ["Subcontractor"] and not view_only and frappe.db.get_value("Employee", {"user_id": user.name}):
 			user.reload()
 			user.add_roles("Employee")
 

@@ -55,7 +55,10 @@ scheduler_events = {
 
 doc_events = {
 	"Notification Log": {"before_insert": "sk_app.mailbox.quiet_auto_assignment"},  # SK 23-Nov: no assignment mail flood
-	"*": {"after_insert": "sk_app.view_member.mark_on_behalf"},  # SK 14-Nov: records the CEO enters as a member carry the CEO mark
+	"*": {"after_insert": "sk_app.view_member.mark_on_behalf",  # SK 14-Nov: records the CEO enters as a member carry the CEO mark
+		# SK 8-Dec: a view-only login (Director review) writes no record, whatever the route
+		"before_insert": "sk_app.core.view_only.doc_guard", "validate": "sk_app.core.view_only.doc_guard", "on_trash": "sk_app.core.view_only.doc_guard",
+		"before_submit": "sk_app.core.view_only.doc_guard", "before_cancel": "sk_app.core.view_only.doc_guard", "before_rename": "sk_app.core.view_only.doc_guard"},
 	"SK DSI Entry": {"before_insert": ["sk_app.permissions.stamp_user", "sk_app.dsi.stamp_function"]},  # SK 29-Oct: role for the monthly summary
 	"SK Work Log": {"before_insert": "sk_app.permissions.stamp_user"},
 	"SK Day Report": {"before_insert": "sk_app.permissions.stamp_user"},
@@ -158,3 +161,6 @@ after_migrate = "sk_app.install.after_migrate"
 
 # point 20: logging in opens the app at once; after that it locks after SK App Settings → lock minutes without use
 on_session_creation = "sk_app.applock.on_login"
+
+# SK 8-Dec: one lock in front of every save / upload / export for a view-only login (sk_app.core.view_only)
+before_request = ["sk_app.core.view_only.before_request"]

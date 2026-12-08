@@ -131,6 +131,16 @@ FUNCTIONS = {
 		"erpnext_roles": ["System Manager"],
 		"desk": "/app",
 	},
+	# SK 8-Dec: Director Sales & Marketing (Mr Rakesh Bhan) reviews all sales and marketing data, Cabin and Non-Cabin, and
+	# changes nothing (sk_app.core.view_only). No invoices, payments, purchase, store, production or HR screens.
+	"Sales Review": {
+		"label": {"English": "View only (Director review)", "Marathi": "फक्त पाहणे (डायरेक्टर आढावा)"},
+		"tiles": ["dash_sales", "dash_marketing", "dash_machine_shifting", "dash_job_work", "team_leads", "library", "problem"],
+		"live": True,
+		"erpnext_roles": ["SK Sales Reviewer"],
+		"desk": "/crm",
+		"view_only": True,
+	},
 	"Management": {
 		"label": {"English": "Management (CEO)", "Marathi": "व्यवस्थापन (CEO)"},
 		"tiles": [*DASH_TILES, "leadership", "questions", "round2", "view_member", "attendance", "lead_sources", "customers", "sales_owner", "complaints", "to_submit", "po_approvals", "sub_bills", "pay_approvals", "cabin_discounts", "cash_today", "segment_pnl", "advances", "team_reports", "logins", "calls", "mail", "my_day", "reminders", "day_report", "my_kpi", "dsi", "problem",
@@ -142,9 +152,14 @@ FUNCTIONS = {
 }
 
 
+VIEW_ONLY_FUNCTIONS = {f for f, spec in FUNCTIONS.items() if spec.get("view_only")}
+
+
 def home_for(function: str | None, has_team: bool = False) -> dict:
 	"""Home definition for a function; unknown or blank falls back to the common screens.
 	Anyone who manages a team also gets the Team Reports tile (daily Day Reports of their people)."""
+	if function in VIEW_ONLY_FUNCTIONS:  # SK 8-Dec: only its own reading tiles, no My Day / leave / team extras
+		return {"function": function, **FUNCTIONS[function]}
 	spec = FUNCTIONS.get(function or "")
 	if spec:
 		home = {"function": function, **spec}
@@ -207,6 +222,7 @@ MAIN_TILES = {
 	"AI": ["improvement_inbox", "erp_gaps", "app_users", "dept_visits"],
 	# the CEO's first screen = overview, approvals, team; the other dashboards and Leadership are in More (SK 26-Oct)
 	"Management": ["dash_overview", "po_approvals", "pay_approvals", "view_member"],
+	"Sales Review": ["dash_sales", "dash_marketing", "dash_machine_shifting", "team_leads"],
 }
 MAIN_COUNT = 4
 # main screen Rev 2 (SK 26-Oct): every main screen has the same common row, the Call / WhatsApp / Mail row and
@@ -235,6 +251,13 @@ def sections_for(functions: list[str], has_team: bool = False) -> dict:
 	My Day first and DSI / Day Report last as on the single-function Home."""
 	if not functions:
 		return {"sections": [], "shared": home_for(None, has_team)["tiles"]}
+	if VIEW_ONLY_FUNCTIONS & set(functions):
+		# SK 8-Dec view-only login: its reading tiles only; no Call / WhatsApp / Mail, My Day, DSI or Day Report rows
+		h = home_for(next(f for f in functions if f in VIEW_ONLY_FUNCTIONS))
+		main, more = split_main(h["function"], h["tiles"])
+		return {"sections": [{"function": h["function"], "label": h["label"], "tiles": h["tiles"], "main": main, "more": more,
+			"live": True, "desk": h["desk"]}], "shared": [], "main_shared": [], "main_common": [], "main_contact": [], "more_groups": [],
+			"view_only": True}
 	homes = [home_for(f, has_team) for f in functions]
 	sections, seen = [], set()
 	for h in homes:
