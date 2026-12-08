@@ -85,10 +85,49 @@ def approve_drawing(user: str, deal: str) -> dict:
 	return {"name": deal, "design_status": APPROVED}
 
 
-def on_deal_validate(doc, method=None):
-	"""(1) Drawing sent -> the deal is at the Drawing stage (never moved back from a later stage)."""
+# SK 8-Dec (approved): only Design says the drawing is sent; a new cabin deal that asks for a drawing goes to Design at once
+DRAWING_WORDS = ("drawing", "drwaing", "design", "layout", "plan", "3d", "ड्रॉइंग", "ड्रॉईंग", "नकाशा", "डिझाईन", "डिझाइन")
+SENT_TO_DESIGN = "Sent to Design"
+DESIGN_ONLY_MSG = ("Only Design can set 'Drawing Sent'. Please ask Design to send the drawing. / "
+	"'Drawing Sent' फक्त डिझाईन विभाग करू शकतो. कृपया डिझाईनला ड्रॉइंग पाठवायला सांगा.")
+
+
+def may_send_drawing(user: str | None = None) -> bool:
+	"""Design people, the Claude / design accounts, admins and system jobs."""
+	user = user or frappe.session.user
+	if not user or user == "Administrator" or user.startswith("claude") or "System Manager" in frappe.get_roles(user):
+		return True
+	from sk_app.logins import profile_functions
+
+	return "Design" in profile_functions(user)
+
+
+def asks_drawing(text: str | None) -> bool:
+	from sk_app.quote_pickup import needs_design
+
+	low = (text or "").lower()
+	return any(w in low for w in DRAWING_WORDS) or needs_design(text)
+
+
+def check_drawing_sender(doc, method=None):
+	"""CRM Deal validate, first of all: 'Drawing Sent' only by Design (SK 8-Dec), in SK App, Frappe CRM or ERPNext."""
 	field = _status_field()
-	if not field or doc.is_new() or not doc.has_value_changed(field) or doc.get(field) != SENT:
+	if field and not doc.is_new() and doc.has_value_changed(field) and doc.get(field) == SENT and not may_send_drawing():
+		frappe.throw(DESIGN_ONLY_MSG, frappe.PermissionError, title=_("Design only"))
+
+
+def on_deal_validate(doc, method=None):
+	"""(0) a new cabin deal that asks for a drawing starts at Design status 'Sent to Design'; only Design sets 'Drawing Sent'.
+	(1) Drawing sent -> the deal is at the Drawing stage (never moved back from a later stage)."""
+	field = _status_field()
+	if not field:
+		return
+	if doc.is_new():
+		if _is_cabin(doc.as_dict()) and (doc.get(field) or NOT_REQUIRED) == NOT_REQUIRED and not frappe.flags.sk_quote_in_hand \
+				and asks_drawing(" ".join(str(doc.get(f) or "") for f in ("sk_product", "custom_design_notes", "description"))):
+			doc.set(field, SENT_TO_DESIGN)
+		return
+	if not doc.has_value_changed(field) or doc.get(field) != SENT:
 		return
 	if _step(doc.status) in ("New", "Qualified", None) and frappe.db.exists("CRM Deal Status", doc.status or ""):
 		target = next((s for s in frappe.get_all("CRM Deal Status", order_by="position asc", pluck="name") if _step(s) == "Drawing"), None)
