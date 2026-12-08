@@ -301,6 +301,28 @@ def _ask_link(c, file_name: str, box: str):
 				"the app and make the lead / deal, so ERPNext makes the Quotation.").format(file_name, to)}).insert(ignore_permissions=True)
 
 
+def deal_for_quote(party_name: str | None, customer_name: str | None) -> str | None:
+	"""The customer's latest open deal (by ERPNext customer, else by company name)."""
+	won_lost = set(frappe.get_all("CRM Deal Status", filters={"type": ["in", ["Won", "Lost"]]}, pluck="name"))
+	meta = frappe.get_meta("CRM Deal")
+	filters = [{"erpnext_customer": party_name}] if meta.has_field("erpnext_customer") and party_name else []
+	filters += [{"organization": n} for n in {customer_name, party_name} if n]
+	for flt_ in filters:
+		for d in frappe.get_all("CRM Deal", filters=flt_, fields=["name", "status"], order_by="modified desc"):
+			if d.status not in won_lost:
+				return d.name
+	return None
+
+
+def link_on_save(doc, method=None):
+	"""Quotation validate (SK 8-Dec live: a quote made through SK Hub had no deal link, so the deal owner could not see it
+	in SK App): a quote without a deal goes onto its customer's open deal at once, not an hour later."""
+	if doc.meta.has_field("crm_deal") and not doc.get("crm_deal") and doc.quotation_to == "Customer" and doc.docstatus < 2:
+		deal = deal_for_quote(doc.party_name, doc.get("customer_name"))
+		if deal:
+			doc.crm_deal = deal
+
+
 def link_loose_quotations() -> int:
 	"""A draft Quotation made without a deal (e.g. Rothe Erde) goes onto its customer's latest open deal."""
 	won_lost = set(frappe.get_all("CRM Deal Status", filters={"type": ["in", ["Won", "Lost"]]}, pluck="name"))

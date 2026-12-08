@@ -109,8 +109,10 @@ def _erp_docs(deal: dict | None) -> dict:
 	if not deal:
 		return out
 	quotes = []
-	if frappe.has_permission("Quotation", "read") and frappe.get_meta("Quotation").has_field("crm_deal"):
-		quotes = frappe.get_list("Quotation", filters={"crm_deal": deal["name"], "docstatus": ["<", 2]},
+	# SK 8-Dec: every quote on the deal shows to whoever may open the deal (the caller checked that), whoever made it
+	# (SK Hub / Administrator / design); not limited by the quote's own maker
+	if frappe.get_meta("Quotation").has_field("crm_deal"):
+		quotes = frappe.get_all("Quotation", filters={"crm_deal": deal["name"], "docstatus": ["<", 2]},
 			fields=["name", "status", "grand_total", "net_total", "transaction_date", "docstatus"], order_by="creation desc")
 	out["quotations"] = [{**q, "pdf": _pdf("Quotation", q.name)} for q in quotes]
 	customer = deal.get("erpnext_customer")
