@@ -1808,8 +1808,7 @@
 		const bar = state.viewAs ? `<div class="sk-viewbar ${state.viewAs.work ? "work" : ""}"><span>${state.viewAs.work ? `✍️ ${t("working_as")} ${esc(state.viewAs.name)} · ${t("work_mark")}` : `👀 ${t("viewing")} ${esc(state.viewAs.name)} ${t("viewing_app")}`}</span>
 			${ceo ? `<button data-act="view-work">${state.viewAs.work ? "👀 " + t("view_only_short") : "✍️ " + t("work_as")}</button>` : ""}<button data-act="view-idea">💡</button><button data-act="view-exit">✕ ${t("exit_view")}</button></div>` : "";
 		document.body.classList.toggle("sk-readonly", RO());
-		const roBar = RO() ? `<div class="sk-viewbar sk-robar"><span>👁️ ${t("view_only_login")}</span></div>` : "";
-		return bar + roBar + `<header class="sk-head">
+		return bar + `<header class="sk-head">
 			${state.view !== "home" || nav.idx > 0 ? `<button class="sk-back" data-act="nav-back" title="${t("nav_back")}">‹</button>` : `<img src="/assets/sk_app/icons/icon-192.png" class="sk-logo" alt="SK">`}
 			<button class="sk-back sk-fwd" data-act="nav-fwd" title="${t("nav_fwd")}" ${nav.idx < nav.max ? "" : "disabled"}>›</button>
 			<div class="sk-title">${esc(title)}<small>${esc(whoAmI())}</small></div>
@@ -1962,7 +1961,7 @@
 	window.addEventListener("resize", fitHome);
 	const fnLabel = (l) => (l && (l[state.lang] || l.English)) || "";
 	const FN_ICON = { Sales: "💼", Marketing: "📣", Production: "🏭", Quality: "✅", Stores: "📦", Purchase: "🛒", Accounts: "💰", HR: "👥",
-		Subcontractor: "🔧", AI: "🤖", Management: "🏁", "Machine Shifting": "🏗️", Design: "📐", "IT / ERP": "💻", "Sales Review": "👁️" };
+		Subcontractor: "🔧", AI: "🤖", Management: "🏁", "Machine Shifting": "🏗️", Design: "📐", "IT / ERP": "💻", "Sales Review": "📊" };
 	const redCount = (m) => (m && typeof m === "object" ? (m.c === "red" ? Number(m.n) || 0 : 0) : Number(m) || 0);
 	// red count on More = red items on the icons that live inside it
 	function moreBadge(badge) {

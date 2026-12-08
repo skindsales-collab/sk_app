@@ -134,7 +134,9 @@ FUNCTIONS = {
 	# SK 8-Dec: Director Sales & Marketing (Mr Rakesh Bhan) reviews all sales and marketing data, Cabin and Non-Cabin, and
 	# changes nothing (sk_app.core.view_only). No invoices, payments, purchase, store, production or HR screens.
 	"Sales Review": {
-		"label": {"English": "View only (Director review)", "Marathi": "फक्त पाहणे (डायरेक्टर आढावा)"},
+		"label": {"English": "View only (Director review)", "Marathi": "फक्त पाहणे (डायरेक्टर आढावा)"},  # SK sees this on Logins
+		# SK 8-Dec: the words "View only" never show on his own screens; his header shows his role
+		"screen_label": {"English": "Director · Sales & Marketing", "Marathi": "डायरेक्टर · विक्री व मार्केटिंग"},
 		"tiles": ["dash_sales", "dash_marketing", "dash_machine_shifting", "dash_job_work", "team_leads", "library", "problem"],
 		"live": True,
 		"erpnext_roles": ["SK Sales Reviewer"],
@@ -159,7 +161,8 @@ def home_for(function: str | None, has_team: bool = False) -> dict:
 	"""Home definition for a function; unknown or blank falls back to the common screens.
 	Anyone who manages a team also gets the Team Reports tile (daily Day Reports of their people)."""
 	if function in VIEW_ONLY_FUNCTIONS:  # SK 8-Dec: only its own reading tiles, no My Day / leave / team extras
-		return {"function": function, **FUNCTIONS[function]}
+		spec = FUNCTIONS[function]
+		return {"function": function, **spec, "label": spec.get("screen_label") or spec["label"]}
 	spec = FUNCTIONS.get(function or "")
 	if spec:
 		home = {"function": function, **spec}
