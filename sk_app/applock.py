@@ -99,10 +99,14 @@ def _app_first(user: str | None) -> bool:
 
 
 def check():
-	"""Called by every app endpoint (sk_app.api._me)."""
+	"""Called by every app endpoint (sk_app.api._me). SK 8-Dec (live: a quote was made, then a second check in the same
+	request said "Locked" and the quote was lost): checked once per request, at its start; a request that passed goes on."""
+	if frappe.flags.get("sk_lock_ok"):
+		return
 	if is_locked():
 		frappe.throw(LOCKED, frappe.PermissionError, title=_("Locked"))
 	touch()
+	frappe.flags.sk_lock_ok = True
 
 
 def _unlock(user: str, event: str, device: str | None = None):
