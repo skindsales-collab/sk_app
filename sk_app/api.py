@@ -1935,6 +1935,23 @@ def lead_sources_check_now():
 	return lead_sources.scan()
 
 
+# SK 8-Dec approve (D): My Quotes - the salesperson's own quotations, newest first, with status, amount and the PDF
+@frappe.whitelist()
+def my_quotes():
+	from sk_app.crm import _pdf
+
+	user = _me().user
+	deals = frappe.get_all("CRM Deal", filters={"deal_owner": user}, pluck="name") if frappe.db.exists("DocType", "CRM Deal") else []
+	has_deal = frappe.get_meta("Quotation").has_field("crm_deal")
+	or_filters = {"owner": user}
+	if deals and has_deal:
+		or_filters["crm_deal"] = ["in", deals]
+	fields = ["name", "customer_name", "party_name", "transaction_date", "status", "docstatus", "net_total", "grand_total"] + (["crm_deal"] if has_deal else [])
+	rows = frappe.get_all("Quotation", filters={"docstatus": ["<", 2]}, or_filters=or_filters, fields=fields,
+		order_by="transaction_date desc, creation desc", limit_page_length=100)
+	return [{**r, "status": "Draft" if r.docstatus == 0 else r.status, "pdf": _pdf("Quotation", r.name)} for r in rows]
+
+
 # point 2: Cabin / Non-Cabin customers
 @frappe.whitelist()
 def customers(tab="mine", q=None, segment=None):
