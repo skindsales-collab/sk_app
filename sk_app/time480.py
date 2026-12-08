@@ -226,14 +226,31 @@ def events(user: str, day, employee: str | None = None) -> list[dict]:
 # ---------- people ----------
 
 def people() -> list[dict]:
-	"""Active SK App users linked to an Employee (SK: the 480 day is for staff, not suppliers)."""
+	"""Enabled SK App users whose Employee is Active and whose user is enabled (SK: the 480 day is for staff, not
+	suppliers; SK 8-Dec live: Aarti's Employee is 'Left', so she is out everywhere)."""
+	status = {r.name: r.status for r in frappe.get_all("Employee", fields=["name", "status"])}
 	by_user = {r.user_id: r.name for r in frappe.get_all("Employee", filters={"status": "Active", "user_id": ["is", "set"]}, fields=["name", "user_id"])}
+	enabled = set(frappe.get_all("User", filters={"enabled": 1}, pluck="name"))
 	out = []
 	for p in frappe.get_all("SK App User", filters={"enabled": 1}, fields=["user", "full_name", "employee", "home", "manager"], order_by="full_name asc"):
-		emp = p.employee or by_user.get(p.user)
-		if emp and p.user != "Administrator":
+		emp = p.employee if status.get(p.employee) == "Active" else by_user.get(p.user)
+		if emp and R.is_counted(status.get(emp), p.user in enabled, True, p.user):
 			out.append({**p, "employee": emp})
 	return out
+
+
+def counted_users() -> set:
+	return {p["user"] for p in people()}
+
+
+def drop_not_counted(day=None) -> int:
+	"""Rows of people no longer counted (Employee Left, user or app login disabled) are removed for the day."""
+	day = getdate(day or nowdate())
+	keep = counted_users()
+	gone = [r.name for r in frappe.get_all(DT, filters={"date": day}, fields=["name", "user"]) if r.user not in keep]
+	for name in gone:
+		frappe.delete_doc(DT, name, ignore_permissions=True, force=True)
+	return len(gone)
 
 
 def _thumbs(employee, day) -> tuple:
@@ -338,6 +355,12 @@ def run(day=None) -> dict:
 	day = getdate(day or nowdate())
 	frappe.flags.sk_std_minutes = None
 	done = failed = 0
+	try:
+		drop_not_counted(day)
+		frappe.db.commit()
+	except Exception:
+		frappe.db.rollback()
+		frappe.log_error(f"SK 480 drop rows {day}")
 	for p in people():
 		try:
 			compute(p["user"], day, person=p)
@@ -539,6 +562,8 @@ def _rows(doc_name) -> list[dict]:
 def my_time(user: str) -> dict:
 	"""My Day top card: Today X / 480, score, the plan with minutes, the day's activities, one-tap Work Book types."""
 	day = getdate()
+	if user not in counted_users():  # not an Active Employee: no ring, no row
+		return None
 	try:
 		res = compute(user, day)
 		frappe.db.commit()
@@ -681,8 +706,9 @@ def noon(now=None):
 	day = now.date()
 	if _is_holiday(day) or day.weekday() == 6:
 		return
+	keep = counted_users()
 	for r in frappe.get_all(DT, filters={"date": day, "noon_nudged": 0}, fields=["name", "user", "minutes_engaged"]):
-		if not R.noon_due(r.minutes_engaged, now.hour):
+		if r.user not in keep or not R.noon_due(r.minutes_engaged, now.hour):
 			continue
 		top = [x["title"] for x in _plan_rows(r.name, day) if not x["done"] and not x["moved_to"]][:3]
 		text = f"{NOON_MARK} {round(flt(r.minutes_engaged))} of 480 min by 12 noon. Do these first: " + ("; ".join(top) if top else "your My Day list")
@@ -856,9 +882,9 @@ def own_action(user) -> str:
 def mail_lines(day=None, users: list[str] | None = None) -> list[dict]:
 	"""People under 50% on the day with their AI action (for the night check's one mail)."""
 	day = getdate(day or add_days(nowdate(), -1))
-	f = {"date": day, "engagement_pct": ["<", 50]}
-	if users is not None:
-		f["user"] = ["in", users or [""]]
+	keep = counted_users()
+	users = [u for u in (users if users is not None else keep) if u in keep]
+	f = {"date": day, "engagement_pct": ["<", 50], "user": ["in", users or [""]]}
 	return [{"user": r.user, "name": r.person_name, "minutes": round(flt(r.minutes_engaged)), "score": cint(r.score), "ai": r.ai_action or ""}
 		for r in frappe.get_all(DT, filters=f, fields=["user", "person_name", "minutes_engaged", "score", "ai_action"], order_by="minutes_engaged asc")]
 

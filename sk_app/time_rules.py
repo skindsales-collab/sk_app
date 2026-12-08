@@ -79,6 +79,12 @@ WORK_TYPE_MR = {"Visit": "भेट", "Cold call": "कोल्ड कॉल", 
 	"Supplier call": "सप्लायर कॉल", "Stage photo": "टप्पा फोटो", "Other": "इतर"}
 
 
+def is_counted(employee_status: str | None, user_enabled, app_enabled, user: str = "") -> bool:
+	"""SK 8-Dec live check (Aarti, Employee 'Left'): only an Active Employee with an enabled user and SK App login
+	is in the 480-minute day (runs, plan, noon card, Time tab, 7 AM mail)."""
+	return employee_status == "Active" and bool(user_enabled) and bool(app_enabled) and user not in ("", "Administrator", "Guest")
+
+
 def roles_of(functions) -> list[str]:
 	out = []
 	for f in functions or []:

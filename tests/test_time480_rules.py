@@ -137,3 +137,11 @@ def test_ai_rule_7_top_pattern():
 	top = R.rule_top_pattern({"a": {"score": 70, "acts": {"Quotation": 90, "Call": 120, "Visit": 120, "DSI": 15}}, "b": {"score": 40, "acts": {}}})
 	assert top["user"] == "a" and top["acts"] == ["Call", "Visit", "Quotation"]
 	assert R.rule_top_pattern({"a": {"score": 70, "acts": {}}}) is None
+
+
+def test_only_active_employee_with_enabled_logins_is_counted():
+	# SK 8-Dec live: Aarti's Employee is 'Left' -> no row, no plan, no noon card, not on the Time tab or in the mail
+	assert R.is_counted("Active", 1, 1, "a@x")
+	assert not R.is_counted("Left", 1, 1, "a@x") and not R.is_counted("Inactive", 1, 1, "a@x") and not R.is_counted(None, 1, 1, "a@x")
+	assert not R.is_counted("Active", 0, 1, "a@x") and not R.is_counted("Active", 1, 0, "a@x")
+	assert not R.is_counted("Active", 1, 1, "Administrator")
