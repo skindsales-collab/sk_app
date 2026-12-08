@@ -223,6 +223,7 @@ button.sk-open { background: none; border: 0; }
 .sk-photo .sk-row { gap: 6px; }
 .sk-preview img { max-width: 100%; max-height: 180px; border-radius: 10px; margin-top: 6px; display: block; }
 .sk-preview .sk-row { align-items: center; margin-top: 4px; }
+.sk-preview .sk-multi { gap: 8px; margin-top: 6px; } .sk-preview .sk-multi img { max-height: 64px; max-width: 90px; margin: 0; display: inline-block; } /* ISS-41 several files */
 .sk-filechip { margin-top: 6px; padding: 8px 10px; background: #eef2f7; color: #1b2430; border-radius: 8px; font-size: 13px; }
 .sk-upnote { color: #556; flex: 1; }
 .sk-chrome { display: block; position: relative; z-index: 50; text-decoration: none; }

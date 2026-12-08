@@ -1002,9 +1002,9 @@
 	T.English.mic_network = "Voice needs internet. Check mobile data, or use the 🎤 on your phone keyboard (works offline for English).";
 	T.Marathi.mic_network = "आवाजासाठी इंटरनेट हवे. मोबाईल डेटा तपासा, किंवा कीबोर्डवरील 🎤 वापरा.";
 	Object.assign(T.English, { fl_workflow: "work flow", fl_loading: "live figures loading", fl_days: "days", fl_oldest: "oldest",
-		fl_on_time: "all on time", fl_work: "Work on it", fl_first: "Showing the first", show_more: "Show more", loading: "Loading…", fl_error: "Work flow could not load, AI team informed", ka_reason: "Why", tm_not_called: "leads not called after 24 h", tm_quotes_wait: "quotations waiting over 7 days", tm_behind: "most behind target", tm_due_today: "due by today", tm_all_leads: "All leads and deals", checked_submit: "Checked, submit", check_marked: "Read from the photo: check the coloured boxes (red = not sure), correct by typing or 🎤, then tap Checked, submit", convert_deal: "Convert to Deal", converted_ok: "Deal made ✓", no_gstin: "Customer has no GSTIN (unregistered / person)", optional: "optional" });
+		fl_on_time: "all on time", fl_work: "Work on it", fl_first: "Showing the first", show_more: "Show more", loading: "Loading…", many_files: "you can add many screenshots / PDFs", add_si: "Add Sales Invoice", add_si_dn: "Add Sales Invoice from dispatch", add_pi: "Add Purchase bill", own_only_view: "This is your own screen; it is not part of the member's app. Exit the view to open it", fl_error: "Work flow could not load, AI team informed", ka_reason: "Why", tm_not_called: "leads not called after 24 h", tm_quotes_wait: "quotations waiting over 7 days", tm_behind: "most behind target", tm_due_today: "due by today", tm_all_leads: "All leads and deals", checked_submit: "Checked, submit", check_marked: "Read from the photo: check the coloured boxes (red = not sure), correct by typing or 🎤, then tap Checked, submit", convert_deal: "Convert to Deal", converted_ok: "Deal made ✓", no_gstin: "Customer has no GSTIN (unregistered / person)", optional: "optional" });
 	Object.assign(T.Marathi, { fl_workflow: "कामाचा क्रम", fl_loading: "आकडे येत आहेत", fl_days: "दिवस", fl_oldest: "सर्वात जुने",
-		fl_on_time: "सर्व वेळेवर", fl_work: "काम करा", fl_first: "पहिले दाखवले", show_more: "आणखी दाखवा", loading: "येत आहे…", fl_error: "कामाचा क्रम उघडला नाही, AI टीमला कळवले", ka_reason: "कारण", tm_not_called: "24 तासांनंतरही कॉल न केलेले लीड", tm_quotes_wait: "7 दिवसांपेक्षा जास्त थांबलेली कोटेशन", tm_behind: "लक्ष्यापासून सर्वात मागे", tm_due_today: "आजपर्यंत अपेक्षित", tm_all_leads: "सर्व लीड व डील", checked_submit: "तपासले, सबमिट करा", check_marked: "फोटोवरून वाचले: रंगीत बॉक्स तपासा (लाल = खात्री नाही), टाइप किंवा 🎤 ने दुरुस्त करा, मग तपासले, सबमिट करा दाबा", convert_deal: "डील बनवा", converted_ok: "डील तयार ✓", no_gstin: "ग्राहकाकडे GSTIN नाही (नोंदणी नसलेला / व्यक्ती)", optional: "ऐच्छिक" });
+		fl_on_time: "सर्व वेळेवर", fl_work: "काम करा", fl_first: "पहिले दाखवले", show_more: "आणखी दाखवा", loading: "येत आहे…", many_files: "अनेक स्क्रीनशॉट / PDF जोडू शकता", add_si: "सेल्स इनव्हॉइस जोडा", add_si_dn: "डिस्पॅचवरून सेल्स इनव्हॉइस जोडा", add_pi: "खरेदी बिल जोडा", own_only_view: "ही तुमची स्वतःची स्क्रीन आहे; सदस्याच्या ॲपमध्ये नाही. ती उघडण्यासाठी व्ह्यू बंद करा", fl_error: "कामाचा क्रम उघडला नाही, AI टीमला कळवले", ka_reason: "कारण", tm_not_called: "24 तासांनंतरही कॉल न केलेले लीड", tm_quotes_wait: "7 दिवसांपेक्षा जास्त थांबलेली कोटेशन", tm_behind: "लक्ष्यापासून सर्वात मागे", tm_due_today: "आजपर्यंत अपेक्षित", tm_all_leads: "सर्व लीड व डील", checked_submit: "तपासले, सबमिट करा", check_marked: "फोटोवरून वाचले: रंगीत बॉक्स तपासा (लाल = खात्री नाही), टाइप किंवा 🎤 ने दुरुस्त करा, मग तपासले, सबमिट करा दाबा", convert_deal: "डील बनवा", converted_ok: "डील तयार ✓", no_gstin: "ग्राहकाकडे GSTIN नाही (नोंदणी नसलेला / व्यक्ती)", optional: "ऐच्छिक" });
 	Object.assign(T.English, { lk_locked: "Locked", lk_touch: "Touch finger or look at the phone", lk_open_face: "Open with face / finger",
 		lk_ask_ceo: "Not working or new phone? Ask the CEO to reset it.", lk_pin: "Your PIN (the one you log in with)", lk_open: "Open", lk_relogin: "Forgot PIN? Log in again", lk_use_pin: "Use PIN instead",
 		lk_no_key: "Face / finger did not work on this phone: open with your PIN, then set it up again.",
@@ -1749,7 +1749,7 @@
 		const screen = screenName();
 		const el = sheet(`<h3 class="sk-h">❓ ${t("hp_title")}</h3><p class="sk-note">${t("hp_screen")}: <b>${esc(screen)}</b></p>
 			${formField("hp-q", t("hp_q"), true)}<div id="hp-similar"></div>
-			${photoField("hp-shot", "📸 " + t("hp_shot"))}<p class="sk-note">${t("hp_shot_tip")}</p>
+			${photoField("hp-shot", "📸 " + t("hp_shot"), false, true)}<p class="sk-note">${t("hp_shot_tip")}</p>
 			<button class="sk-btn ok wide" data-act="hp-send" data-screen="${esc(screen)}">✓ ${t("hp_send")}</button>
 			<button class="sk-btn wide" data-act="close-sheet">${t("back")}</button>`);
 		similarFaq(el, "hp-q", "hp-similar");
@@ -1889,6 +1889,7 @@
 	}
 	function renderHome() {
 		const h = state.home;
+		if (!h) { root.innerHTML = header("SK App") + `<main><p class="sk-note">${t("loading")}</p></main>`; return; } // ISS-31: Home data still coming
 		const fn = h.home;
 		// point 15: red = late or must-do not done, amber = due today, blue = new, green ✓ = all done today
 		const badge = homeBadges();
@@ -1994,9 +1995,10 @@
 	const redCount = (m) => (m && typeof m === "object" ? (m.c === "red" ? Number(m.n) || 0 : 0) : Number(m) || 0);
 	// red count on More = red items on the icons that live inside it
 	function moreBadge(badge) {
-		const h = state.home, inside = new Set();
+		const h = state.home || {}, inside = new Set();
+		if (!h.sections) return 0;
 		(h.sections.more_groups || []).forEach((g) => g.tiles.forEach((k) => inside.add(k)));
-		const sects = h.sections.sections.filter((x) => x.tiles.length);
+		const sects = (h.sections.sections || []).filter((x) => x.tiles.length);
 		if (sects.length === 1) (sects[0].more || []).forEach((k) => inside.add(k));
 		return [...inside].reduce((n, k) => n + redCount(badge[k]), 0);
 	}
@@ -2016,7 +2018,8 @@
 	let fnPage = null;
 	function renderFnPage(fn) {
 		fnPage = fn || fnPage;
-		const x = state.home.sections.sections.find((s) => s.function === fnPage);
+		// ISS-31 (8-Dec): the home data is not there yet (back button after a reload, View Member switch): go to Home
+		const x = (((state.home || {}).sections || {}).sections || []).find((s) => s.function === fnPage);
 		if (!x) return go("home");
 		state.view = "fnpage";
 		const badge = homeBadges();
@@ -2028,6 +2031,7 @@
 	}
 	// level 3 "More": the rest in groups, in the order of a working day
 	function renderMore() {
+		if (!state.home) return go("home"); // ISS-31: same guard as the function page
 		const h = state.home, badge = homeBadges();
 		const sects = h.sections ? h.sections.sections.filter((x) => x.tiles.length) : [];
 		const groups = [];
@@ -2150,7 +2154,8 @@
 			l.points.forEach((val, i) => { g += `<circle cx="${X(i)}" cy="${Y(val)}" r="3.5" class="sk-kdot k-${l.c}"/>`; });
 			// SK 21-Nov: every point's amount, the higher line above its dot and the lower below (two lines never hide each other)
 			l.points.forEach((val, i) => {
-				if (val == null || (v.lines.length === 1 && i !== n - 1)) return;
+				// ISS-06 (Swati): the amount on every green and orange dot; a long day view labels every 2nd dot (and the last) so none overlap
+				if (val == null || (n > 12 && i % 2 && i !== n - 1)) return;
 				const below = labelSide(allP, li, i) === "below";
 				const anchor = i === 0 ? "start" : i === n - 1 ? "end" : "middle";
 				const y = below ? Math.min(Y(val) + 13, H - B - 1) : Math.max(Y(val) - 6, 9);
@@ -2880,10 +2885,11 @@
 	// Every photo button (point 4): 📷 Camera · 🖼 Gallery / screenshot · 📄 PDF, a preview with ✕ / 🔄, the photo made
 	// small on the phone (about 300 KB, paper stays readable) and sent at once in the background, retrying by itself
 	const ANY_FILE = "image/*,application/pdf,.dwg,.dxf,.xlsx,.xls,.csv,.docx,.doc";
-	function photoField(id, label, anyFile) {
+	// ISS-41 (8-Dec, acc): multi = several screenshots / PDFs on one request; each pick adds to the list, each has its own ✕
+	function photoField(id, label, anyFile, multi) {
 		id = id || "f-photo";
-		return `<div class="sk-field sk-photo"><span>${esc(label || t("photo"))}</span>
-			<input id="${id}" type="file" class="sk-file" data-any="${anyFile ? 1 : 0}" accept="image/*,application/pdf" hidden>
+		return `<div class="sk-field sk-photo"><span>${esc(label || t("photo"))}${multi ? ` <small>(${t("many_files")})</small>` : ""}</span>
+			<input id="${id}" type="file" class="sk-file" data-any="${anyFile ? 1 : 0}" ${multi ? `data-multi="1" multiple` : ""} accept="image/*,application/pdf" hidden>
 			<div class="sk-row sk-wrap"><button type="button" class="sk-chip" data-pick="${id}" data-how="camera">📷 ${t("camera")}</button>
 			<button type="button" class="sk-chip" data-pick="${id}" data-how="gallery">🖼 ${t("gallery")}</button>
 			<button type="button" class="sk-chip" data-pick="${id}" data-how="file">📄 ${t("pdf_file")}</button></div>
@@ -2916,7 +2922,33 @@
 			}
 		}
 	}
+	function multiPicked(inp) {
+		const pv = document.getElementById(inp.id + "-pv");
+		inp._list = inp._list || [];
+		[...inp.files].forEach((f) => {
+			const item = { f, id: Math.random().toString(36).slice(2, 9) };
+			item.up = smallPhoto(f).then((small) => uploadRetry(small)).then((url) => { item.url = url; drawMulti(inp); return url; },
+				(e) => { item.err = e.message; drawMulti(inp); return null; });
+			inp._list.push(item);
+		});
+		inp.value = ""; // the same file can be picked again; the list keeps what was picked
+		if (pv) drawMulti(inp);
+	}
+	function drawMulti(inp) {
+		const pv = document.getElementById(inp.id + "-pv");
+		if (!pv) return;
+		pv.innerHTML = (inp._list || []).map((it) => `<div class="sk-row sk-multi">${it.f.type.startsWith("image/") ? `<img src="${it.src || (it.src = URL.createObjectURL(it.f))}" alt="">` : `<span class="sk-filechip">📄 ${esc(it.f.name)}</span>`}
+			<small class="sk-upnote">${it.err ? "⚠ " + esc(it.err) : it.url ? t("uploaded") : "⏳ " + t("uploading")}</small>
+			<button type="button" class="sk-chip bad" data-unmulti="${inp.id}" data-mid="${it.id}">✕</button></div>`).join("");
+	}
+	async function photoUrls(id) {
+		const f = document.getElementById(id);
+		if (!f) return [];
+		if (!f.dataset.multi) { const one = await photoUrl(id); return one ? [one] : []; }
+		return (await Promise.all((f._list || []).map((it) => it.up))).filter(Boolean);
+	}
 	function photoPicked(inp) {
+		if (inp.dataset.multi) return multiPicked(inp);
 		const pv = document.getElementById(inp.id + "-pv");
 		const f = inp.files[0];
 		inp._up = null;
@@ -4385,6 +4417,10 @@
 			const col = CH_COL[s.c] || s.c, pts = s.values.map((v, i) => [X(i), Y(v), v]);
 			g += `<polyline points="${pts.map((p) => p[0] + "," + p[1]).join(" ")}" fill="none" stroke="${col}" stroke-width="2.4" stroke-linejoin="round"/>`;
 			const lp = pts[pts.length - 1];
+			// ISS-06 (horizontal): every dot with its value, on the same steps as the dates below (the last one bold)
+			pts.forEach((p, i) => { if (p === lp || !(i % step === 0)) return;
+				const below = series.length > 1 && labelSide(series.map((x) => x.values), si, i) === "below";
+				g += `<circle cx="${p[0]}" cy="${p[1]}" r="2.8" fill="${col}"/><text x="${p[0]}" y="${below ? p[1] + 12 : p[1] - 5}" font-size="9" text-anchor="middle" fill="${col}">${p[2]}</text>`; });
 			if (lp) g += `<circle cx="${lp[0]}" cy="${lp[1]}" r="4" fill="${col}"/><text x="${lp[0] + 6}" y="${lp[1] + (si ? 12 : -4)}" font-size="11" font-weight="700" fill="${col}">${lp[2]}</text>`;
 			if (si === 0 && pts.length > 2) {
 				const m = pts.length, sx = pts.reduce((a, _, i) => a + i, 0), sy = s.values.reduce((a, v) => a + v, 0), sxx = pts.reduce((a, _, i) => a + i * i, 0), sxy = s.values.reduce((a, v, i) => a + i * v, 0);
@@ -4502,7 +4538,7 @@
 		const form = dkTab !== "mine" ? "" : `${ready}<section class="sk-form">
 			<h3 class="sk-h">${t("dk_what")}</h3><div class="sk-chips" id="dk-kind">${d.kinds.map((k) => `<button class="sk-chip" data-ptype="${k}">${t("dk_" + k)}</button>`).join("")}</div>
 			<h3 class="sk-h">${t("dk_area")}</h3><div class="sk-chips" id="dk-area">${d.areas.map((a) => `<button class="sk-chip" data-ptype="${esc(a)}">${esc(a)}</button>`).join("")}</div>
-			${formField("dk-text", t("dk_text"), true)}<div id="dk-similar"></div>${photoField("dk-photo", "📸 " + t("hp_shot"))}
+			${formField("dk-text", t("dk_text"), true)}<div id="dk-similar"></div>${photoField("dk-photo", "📸 " + t("hp_shot"), false, true)}
 			<button class="sk-btn bad wide" data-act="dk-send">✓ ${t("dk_send")}</button></section><h3 class="sk-h">${t("dk_my")}</h3>`;
 		root.innerHTML = header(t("problem")) + `<main>
 			<div class="cal-tabs">${tab("mine", t("dk_mine"))}${d.staff || d.counts.solve ? tab("solve", t("dk_solve"), d.counts.solve) : ""}${d.ceo ? tab("ceo", t("dk_ceo"), d.counts.ceo) : ""}</div>
@@ -4576,7 +4612,7 @@
 				const kind = on("dk-kind");
 				if (!kind) { toast(t("dk_pick_kind"), true); return; }
 				if (!val("dk-text").trim()) { toast(t("dk_text"), true); return; }
-				const r = await call("desk_send", { kind, area: on("dk-area") || "Other", text: val("dk-text"), photo: await photoUrl("dk-photo") }, true);
+				const r = await call("desk_send", { kind, area: on("dk-area") || "Other", text: val("dk-text"), photos: JSON.stringify(await photoUrls("dk-photo")) }, true);
 				clearDraft();
 				await renderDesk();
 				return deskAnswer(r);
@@ -4803,10 +4839,13 @@
 					<div class="sk-item-title">👤 ${esc(p.full_name)}</div><div class="sk-item-meta">${p.functions.map(esc).join(", ")} · ${t("last_active")}: ${esc(p.last_active || t("never"))}</div></button></li>`).join("")}</ul></div>` : "";
 			}).join("")}</div></main>`;
 	}
+	// ISS-35/26 (8-Dec): a person picked on one app (team chip, KPI member) never goes to another member's app
+	function resetPicks() { teamPerson = ""; teamList = false; kaMember = null; kaData = null; }
 	async function enterView(user, name) {
 		state.own = { home: state.home, lang: state.lang };
 		state.viewAs = { user, name };
 		crmOpts = null; contacts = null;
+		resetPicks();
 		try {
 			state.view = "home";
 			state.home = await call("home");
@@ -4821,6 +4860,7 @@
 		document.body.classList.remove("sk-working");
 		state.home = state.own.home; state.lang = state.own.lang;
 		crmOpts = null; contacts = null;
+		resetPicks();
 		document.body.classList.remove("sk-viewing");
 		return go("view_member");
 	}
@@ -6734,7 +6774,13 @@
 		}
 		const settled = kind === "receivable" || kind === "payable" ? `<button class="sk-chip${finSettled ? " on" : ""}" data-finsettled="1">${finSettled ? "✓ " : ""}${t("show_settled")}</button>` : "";
 		const search = `<label class="sk-field"><span>🔍 ${t("search")} <b id="fin-q-n"></b></span><input id="fin-q" value="${esc(finQ)}"></label>`;
-		root.innerHTML = header(t(view)) + `<main>${tabs}${monthNav()}${search}${settled}${body}</main>`;
+		// ISS-13 (8-Dec, acc): "Add Sales Invoice" on the register. The app way follows the ERPNext flow (dispatch → invoice);
+		// a bill with no dispatch (service, machine shifting) opens the ERPNext form. Same on the purchase register.
+		const add = kind === "sales" ? `<div class="sk-row sk-wrap sk-gap"><button class="sk-btn go" data-fintab="work" data-view="${view}">🚛 + ${t("add_si_dn")}</button>
+				<a class="sk-btn" target="_blank" rel="noopener" href="/app/sales-invoice/new">+ ${t("add_si")} (ERPNext)</a></div>`
+			: kind === "purchase" ? `<div class="sk-row sk-wrap sk-gap"><button class="sk-btn go" data-go="photo_entry">📷 + ${t("add_pi")}</button>
+				<a class="sk-btn" target="_blank" rel="noopener" href="/app/purchase-invoice/new">+ ${t("add_pi")} (ERPNext)</a></div>` : "";
+		root.innerHTML = header(t(view)) + `<main>${tabs}${add}${monthNav()}${search}${settled}${body}</main>`;
 		root.querySelectorAll("main .sk-list > li").forEach((el) => {
 			const b = el.querySelector("[data-ledger]");
 			const r = b ? d.rows[Number(b.dataset.ledger)] : null;
@@ -6784,8 +6830,10 @@
 			<ul class="sk-list">${rows || empty()}</ul><button class="sk-btn wide" data-go="${esc(S.ledger ? S.ledger.view : "gateway")}">‹ ${t("back")}</button></main>`;
 	}
 	// SK 27-Oct: the team knows Tally, so Accounts opens like Gateway of Tally: Masters, Transactions, Utilities, Reports
+	const fyLabel = () => { const d = new Date(), y = d.getMonth() >= 3 ? d.getFullYear() : d.getFullYear() - 1; return `FY ${y}-${String(y + 1).slice(2)}`; };
 	async function renderGateway() {
-		const g = await call("tally_gateway");
+		// ISS-34 (8-Dec, acc): an empty reply drew "reading 'fy'"; the page now draws with what came, FY worked out here
+		const g = Object.assign({ sections: [], more: [], fy: fyLabel() }, (await call("tally_gateway")) || {});
 		const mr = state.lang === "Marathi";
 		const item = (it) => {
 			const label = `${esc(mr ? it.label_mr : it.label)}${it.keys ? `<em class="sk-gw-key">${esc(it.keys)}</em>` : ""}`;
@@ -7001,6 +7049,7 @@
 			state.viewAs ? Promise.resolve(null) : call("my_home_kpi", {}, false, true).catch(() => null), call("my_flow", { period: flowPeriod }).catch(() => null)]);
 		if (kd) { kpiData = kd; kpiAt = Date.now(); kpiWho = whoKey(); }
 		if (fd) { flowData = fd; flowAt = Date.now(); flowWho = whoKey(); }
+		if (d.person !== undefined) teamPerson = d.person || ""; // ISS-35/26: a person not in this team is dropped by the server
 		const dec = d.decide || {};
 		const cells = [
 			`<button class="sk-dec ${dec.not_called ? "bad" : "ok"}" data-tlist="1"><b>${dec.not_called || "✓"}</b><span>${t("tm_not_called")}</span></button>`,
@@ -7196,6 +7245,7 @@
 	});
 	try { history.replaceState({ sk: "home", idx: 0 }, "", location.pathname + location.search); } catch (e) { /* old browser */ }
 
+	const OWN_ONLY = new Set(["logins", "view_member"]);
 	async function go(view) {
 		navPush(view);
 		stopListening(); // a mic left on keeps listening into the old screen (point 4)
@@ -7214,6 +7264,13 @@
 				renderHome();
 				// red counts change as jobs are done and checks are saved: refresh them quietly
 				return call("home").then((h) => { if (!h || reloadIfNew(h)) return; state.home = h; if (state.view === "home" && !document.querySelector(".sk-sheet")) renderHome(); }).catch(() => {});
+			}
+			// ISS-32 (8-Dec, SK): the CEO's own screens (Logins, View Member) are not part of a member's app; the back button
+			// can reach them while viewing: say so plainly instead of the member's "Only the CEO" error
+			if (state.viewAs && OWN_ONLY.has(view)) {
+				root.innerHTML = header(t(view)) + `<main><p class="sk-note">${esc(t("own_only_view"))} (${esc(state.viewAs.name)})</p>
+					<button class="sk-btn wide" data-act="view-exit">✕ ${t("exit_view")}</button><button class="sk-btn wide" data-go="home">${t("back")}</button></main>`;
+				return;
 			}
 			const fn = LIVE_VIEWS[view];
 			return fn ? await fn() : renderSoon(view);
@@ -7377,6 +7434,7 @@
 				finMonth = `${d.getFullYear()}-${pad2(d.getMonth() + 1)}-01`;
 				return go(state.view);
 			}
+			if (el.dataset.unmulti) { const inp = document.getElementById(el.dataset.unmulti); inp._list = (inp._list || []).filter((x) => x.id !== el.dataset.mid); return drawMulti(inp); }
 			if (el.dataset.unpick) { const inp = document.getElementById(el.dataset.unpick); inp.value = ""; return photoPicked(inp); }
 			if (el.dataset.ltab) { leadTab = el.dataset.ltab; leadShown = 60; return renderLeads("my_leads", true); }
 			if (el.dataset.move) return moveSheet(el.dataset.move, el.dataset.title);
@@ -7601,7 +7659,7 @@
 				if (!val("hp-q").trim()) { toast(t("hp_q"), true); return; }
 				el.disabled = true;
 				try {
-					const r = await call("desk_send", { kind: "Question", area: "App / ERPNext", text: val("hp-q"), photo: await photoUrl("hp-shot"), screen: el.dataset.screen || screenName() }, true);
+					const r = await call("desk_send", { kind: "Question", area: "App / ERPNext", text: val("hp-q"), photos: JSON.stringify(await photoUrls("hp-shot")), screen: el.dataset.screen || screenName() }, true);
 					closeSheet(); deskAnswer(r);
 				} finally { el.disabled = false; }
 				return;

@@ -1684,8 +1684,8 @@ def team_follow_up(person=None, period=None):
 	if view_only.is_view_only(profile.user):  # SK 8-Dec: the Director review login has no leads of his own
 		people = people[1:]
 	allowed = {p["user"] for p in people}
-	if person and person not in allowed:
-		frappe.throw(_("{0} is not in your team").format(person), frappe.PermissionError)
+	if person and person not in allowed:  # ISS-35/26 (8-Dec): a person picked on another login / View Member is not an error
+		person = None
 	summary, rows = [], []
 	for p in people:
 		items = sales_screens.follow_up(p["user"], for_manager=p["user"] != profile.user)
@@ -1696,7 +1696,7 @@ def team_follow_up(person=None, period=None):
 			rows += [{**r, "owner": p["user"], "owner_name": p["full_name"]} for r in items]
 	far = "9999"  # SK 20-Nov: same order on every load (due, then title, then record number)
 	rows.sort(key=lambda r: (not r["overdue"], not r["new"], str(r.get("due") or far), (r.get("title") or "").lower(), r["name"]))
-	return {"people": summary, "rows": rows, **day_report.team_screen(profile.user, people)}
+	return {"people": summary, "rows": rows, "person": person or "", **day_report.team_screen(profile.user, people)}
 
 # ---------- Production + subcontractors (SK draft F03) ----------
 
@@ -2040,10 +2040,8 @@ def my_flow(period=None):
 def activity_today(member=None):
 	"""SK 27-Oct point 11: the salesperson's daily activity counters (a manager may read a team member's)."""
 	user = _me().user
-	if member and member != user:
-		if member not in {p.user for p in day_report._team(user)}:
-			frappe.throw(_("{0} is not in your team").format(member), frappe.PermissionError)
-		user = member
+	if member and member != user and member in {p.user for p in day_report._team(user)}:
+		user = member  # ISS-35/26 (8-Dec): someone not in the team reads the person's own counters, no error
 	return activities.today(user)
 
 
@@ -2191,9 +2189,10 @@ def desk_detail(name):
 
 
 @frappe.whitelist(methods=["POST"])
-def desk_send(kind, area, text, photo=None, screen=None):
+def desk_send(kind, area, text, photo=None, screen=None, photos=None):
 	# the ❓ box on ERPNext pages also sends here, and ERPNext has no lock screen to open the SK App lock (as training_ask)
-	return issue_desk.submit(_me(unlocked=False).user, kind, area, text, photo, screen)
+	# ISS-41 (8-Dec): photos = several screenshots / PDFs (JSON list); photo stays for the ERPNext ❓ box
+	return issue_desk.submit(_me(unlocked=False).user, kind, area, text, photo, screen, photos=_list(photos))
 
 
 @frappe.whitelist(methods=["POST"])

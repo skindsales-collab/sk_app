@@ -148,7 +148,11 @@ def _close_todos(issue: str, user: str | None = None):
 
 # ---------- the person ----------
 
-def submit(user: str, kind: str, area: str, text: str, photo: str | None = None, screen: str | None = None) -> dict:
+MAX_FILES = 10  # ISS-41: screenshots / PDFs on one request
+
+
+def submit(user: str, kind: str, area: str, text: str, photo: str | None = None, screen: str | None = None,
+		photos: list | None = None, instant: bool = True) -> dict:
 	"""Send: an ERPNext Issue at once, and a ToDo to the owner of the area. Claude drafts an answer for the owner."""
 	if kind not in KINDS:
 		frappe.throw(_("Please pick Problem, Question or Suggestion"))
@@ -166,20 +170,23 @@ def submit(user: str, kind: str, area: str, text: str, photo: str | None = None,
 		"sk_kind": kind, "sk_area": area, "sk_screen": (screen or "").strip()[:140] or None, "sk_function": mine[0] if mine else "All",
 		"sk_registered_by": user, "sk_concerned_function": function, "sk_concerned_user": owner,
 		"sk_fix_by": add_days(getdate(), REPLY_DAYS)}).insert(ignore_permissions=True)
-	attach(photo, "Issue", issue.name, user)
-	answer = _instant(user, issue, kind, text, mine)
+	urls = [u for u in dict.fromkeys([photo, *(photos if isinstance(photos, list) else [])]) if u and isinstance(u, str)][:MAX_FILES]
+	for url in urls:
+		attach(url, "Issue", issue.name, user)
+	answer = _instant(user, issue, kind, text, mine, skip=not instant)
 	if answer["state"] == "pending":
 		# SK 3-Dec: no task to an owner / Samir; Claude (ERP project) reads the open Issues and answers them in the Issue
 		frappe.enqueue("sk_app.issue_desk.ai_draft", queue="short", issue=issue.name, enqueue_after_commit=True)
 	return {"issue": issue.name, "owner": "Claude", "answer": answer}
 
 
-def _instant(user: str, issue, kind: str, text: str, functions: list) -> dict:
-	"""SK 8-Dec "instant only": answer at once from saved answers / the person's own live records (desk_answer)."""
+def _instant(user: str, issue, kind: str, text: str, functions: list, skip: bool = False) -> dict:
+	"""SK 8-Dec "instant only": answer at once from saved answers / the person's own live records (desk_answer).
+	skip: the saved answer already did not help (Not solved on a ready question): Claude answers it fresh."""
 	from sk_app.desk_answer import instant
 
 	try:
-		got = instant(user, kind, strip_html(text), functions, boss=is_ceo(user))
+		got = {"state": "pending"} if skip else instant(user, kind, strip_html(text), functions, boss=is_ceo(user))
 	except Exception:
 		frappe.log_error("SK desk instant answer")
 		got = {"state": "pending"}
@@ -663,7 +670,7 @@ def _ready_item(user: str, key: str) -> dict:
 def ready_not_solved(user: str, key: str) -> dict:
 	"""The saved answer did not help: the question goes to Claude as a normal question."""
 	item = _ready_item(user, key)
-	out = submit(user, "Question", item.get("area") or "Other", item["question"])
+	out = submit(user, "Question", item.get("area") or "Other", item["question"], instant=False)
 	_step(out["issue"], user, _("The ready answer (from {0}) did not solve it.").format(key))
 	return out
 

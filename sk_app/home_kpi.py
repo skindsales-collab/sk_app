@@ -543,7 +543,8 @@ def open_actions(user: str) -> int:
 
 def actions(user: str, member=None) -> dict:
 	member = member or user
-	_check(user, member)
+	if not _may_act_for(user, member):  # ISS-35/26 (8-Dec): a person picked earlier (another login / View Member) reads own list, no error
+		member = user
 	from sk_app.ai_actions import refresh_if_stale, split
 
 	refresh_if_stale(member)  # SK 27-Oct: the AI's actions for the day, made on the first look if the morning run missed
