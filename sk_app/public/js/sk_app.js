@@ -1160,7 +1160,7 @@
 		fp_fail: "पाठवता आले नाही. CEO ना कॉल करा.", fp_requests: "पिन विसरल्याच्या विनंत्या", fp_from: "कुठून:", fp_lock: "लॉक स्क्रीन", fp_login: "लॉगिन पान",
 		fp_check: "आधी खरंच हीच व्यक्ती आहे याची खात्री करा (कॉल करा).", fp_give: "नवीन पिन द्या", fp_no: "मंजूर नाही", fp_no_q: "नवीन पिन न देता ही विनंती बंद करायची?" });
 	// SK 9-Nov: the status list says "Deal Lost"; the stored value stays "Deal Loss" (live CRM), only the label changes
-	function stLabel(name) { return name === "Deal Loss" ? "Deal Lost" : name; }
+	function stLabel(name) { return name === "Deal Loss" ? "Deal Lost" : name === "Demo/Making" ? "Drawing" : name; }  // SK 8-Dec: the stage is called Drawing
 	const t = (k) => (T[state.lang] || T.English)[k] || k;
 	const esc = (s) => String(s == null ? "" : s).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
 

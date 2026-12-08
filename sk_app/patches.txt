@@ -13,3 +13,4 @@ sk_app.patches.relink_won_deals_1dec
 sk_app.patches.merge_sources_statuses_1dec
 sk_app.patches.move_cold_junk_1dec
 sk_app.patches.add_sales_reviewer_role
+sk_app.patches.deal_stage_drawing_8dec
