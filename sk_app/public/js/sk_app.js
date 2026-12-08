@@ -1118,14 +1118,14 @@
 		dk_major: "needs CEO approval", dk_note: "Note (optional)", dk_save_type: "Save type", dk_reply_q: "Reply to the person (speak or type)",
 		dk_faq: "Add to the FAQ of this role", dk_solve_btn: "✅ Send reply and close", dk_wait_ceo: "Waiting for CEO approval before it can be closed.",
 		dk_approve: "✅ Approve", dk_reject: "✖ Reject", dk_hold: "⏸ Hold", dk_open_erp: "Open in ERPNext", dk_steps: "Steps",
-		sales_review: "Sales review", sr_other: "Other", sr_f_leads: "Leads received", sr_f_genuine: "Genuine (not junk)", sr_f_deals: "Deals opened", sr_f_quotes: "Quotations made", sr_f_orders: "Sales orders received",
+		sales_review: "Sales review", sr_other: "Other", sr_f_leads: "Leads received", sr_f_genuine: "Genuine (not junk)", sr_f_deals: "Deals opened", sr_f_quotes: "Quotations made", sr_f_orders: "Sales orders received", sr_f_draft_so: "Draft SO, not yet Won",
 		sr_draft: "quotations still draft", sr_l2o: "Genuine lead → order", sr_since_oct: "since 1-Oct", sr_fy: "this FY", sr_avg: "Average order", sr_thin: "Pipeline too thin", sr_expected: "Expected orders",
 		sr_normal: "Normal month (last 3 months average)", sr_normal_s: "normal month", sr_win: "Win", sr_reach: "reach a quote", sr_no_value: "open deals with no value", sr_so_value: "Order value",
 		sr_t_funnel: "Sales funnel (since 1-Oct, before GST)", sr_t_expected: "Expected orders, next 3 months", sr_t_per_day: "Leads per day (30 days) + 7-day average", sr_t_sources_month: "Leads this month by source",
 		sr_t_by_owner: "Leads by salesperson and status", sr_t_sources_all: "Where leads come from (all time)", sr_t_status: "Lead status split", sr_t_loss: "Deals lost (reason / person / segment)",
 		sr_t_team: "Team scorecard (this month vs target)", sr_t_waiting: "Open quotes waiting", sr_t_customers: "Top customers (this FY)", sr_t_suggest: "Today's suggestions",
 		sr_lost: "lost", sr_won: "won", sr_lost_n: "lost", sr_days: "days", sr_silent: "A-customers silent 90 days", sr_all: "Whole company", sr_team: "My team", sr_own: "My own",
-		sr_rules: "Live CRM + ERPNext · amounts before GST · Won = Sales Order date · call-list and marketing data are not leads · tap a box to see its list",
+		sr_rules: "Live CRM + ERPNext · amounts before GST · Won = submitted Sales Order, by its date (drafts shown apart) · call-list and marketing data are not leads · tap a box to see its list",
 		dk_move_old: "Move old open problems and questions here", dk_moved: "Moved", dk_ai_use: "Use AI draft",
 		dk_ans_title: "Claude's answer", dk_ans_wait: "Sent to Claude", dk_ans_outside: "Not your role", dk_ans_ok: "OK" });
 	Object.assign(T.Marathi, { dk_mine: "पाठवा / माझ्या विनंत्या", dk_solve: "सोडवायचे", dk_ceo: "CEO मंजुरी", dk_what: "हे काय आहे?",
@@ -1136,14 +1136,14 @@
 		dk_by: "उत्तर तारीख", dk_reply: "उत्तर", dk_solved: "✅ सुटले", dk_not_solved: "❌ सुटले नाही", dk_type: "उपायाचा प्रकार", msq_btn: "मशीन शिफ्टिंग कोटेशन", msq_why: "ग्राहकाने पाठवलेले जोडा आणि आपली किंमत लिहा. Claude त्यावरून पूर्ण कोटेशन (scope, अटी) बनवेल; सुमारे एका तासात Check and send येईल.", msq_rfq: "ग्राहकाचे RFQ / मेल / screenshot (sales@ वर आलेला मेल deal वर आधीच आहे)", msq_vendor: "Vendor चे कोटेशन (असल्यास)", msq_price: "आपली किंमत, lump sum, GST शिवाय (₹)", msq_note: "आणखी काही", msq_send: "कोटेशनसाठी पाठवा", msq_sent: "पाठवले: कोटेशन My Day वर Check and send म्हणून येईल", mq_more_opts: "इतर extras", mq_more: "अधिक (उंची, वाहतूक, सूट, बदललेली रक्कम)", mq_make: "कोटेशन बनवा", mq_done: "कोटेशन तयार", rdq_title: "नेहमी विचारले जाणारे – उत्तरासाठी टॅप करा", rdq_asked: "वेळा विचारले", rdq_remove: "हा तयार प्रश्न काढा", rdq_removed: "काढला", rdq_sent: "Claude कडे नवीन प्रश्न म्हणून पाठवला",
 		dk_major: "CEO मंजुरी लागेल", dk_note: "टीप (हवी तर)", dk_save_type: "प्रकार जतन करा", dk_reply_q: "त्या व्यक्तीला उत्तर (बोला किंवा लिहा)",
 		dk_faq: "या रोलच्या FAQ मध्ये जोडा", dk_solve_btn: "✅ उत्तर पाठवा आणि बंद करा", dk_wait_ceo: "बंद करण्याआधी CEO मंजुरीची वाट.",
-		sales_review: "विक्री आढावा", sr_other: "इतर", sr_f_leads: "आलेले लीड", sr_f_genuine: "खरे लीड (जंक नाही)", sr_f_deals: "उघडलेल्या डील", sr_f_quotes: "केलेली कोटेशन", sr_f_orders: "मिळालेल्या सेल्स ऑर्डर",
+		sales_review: "विक्री आढावा", sr_other: "इतर", sr_f_leads: "आलेले लीड", sr_f_genuine: "खरे लीड (जंक नाही)", sr_f_deals: "उघडलेल्या डील", sr_f_quotes: "केलेली कोटेशन", sr_f_orders: "मिळालेल्या सेल्स ऑर्डर", sr_f_draft_so: "ड्राफ्ट SO, अजून जिंकलेले नाही",
 		sr_draft: "कोटेशन अजून ड्राफ्ट", sr_l2o: "खरा लीड → ऑर्डर", sr_since_oct: "1-ऑक्टोबरपासून", sr_fy: "या आर्थिक वर्षात", sr_avg: "सरासरी ऑर्डर", sr_thin: "पाइपलाइन कमी", sr_expected: "अपेक्षित ऑर्डर",
 		sr_normal: "सामान्य महिना (मागील 3 महिन्यांची सरासरी)", sr_normal_s: "सामान्य महिना", sr_win: "जिंकणे", sr_reach: "कोटेशनपर्यंत", sr_no_value: "किंमत नसलेल्या उघड्या डील", sr_so_value: "ऑर्डर रक्कम",
 		sr_t_funnel: "विक्री फनेल (1-ऑक्टोबरपासून, GST आधी)", sr_t_expected: "पुढील 3 महिन्यांच्या अपेक्षित ऑर्डर", sr_t_per_day: "रोजचे लीड (30 दिवस) + 7 दिवस सरासरी", sr_t_sources_month: "या महिन्याचे लीड स्रोतानुसार",
 		sr_t_by_owner: "विक्रेता व स्थितीनुसार लीड", sr_t_sources_all: "लीड कुठून येतात (सर्व काळ)", sr_t_status: "लीड स्थिती", sr_t_loss: "गमावलेल्या डील (कारण / व्यक्ती / विभाग)",
 		sr_t_team: "टीम स्कोअरकार्ड (या महिन्याचे टार्गेट)", sr_t_waiting: "थांबलेली उघडी कोटेशन", sr_t_customers: "मोठे ग्राहक (या आर्थिक वर्षात)", sr_t_suggest: "आजच्या सूचना",
 		sr_lost: "गमावले", sr_won: "जिंकले", sr_lost_n: "गमावले", sr_days: "दिवस", sr_silent: "90 दिवस ऑर्डर नसलेले A-ग्राहक", sr_all: "संपूर्ण कंपनी", sr_team: "माझी टीम", sr_own: "माझे",
-		sr_rules: "थेट CRM + ERPNext · GST आधीची रक्कम · जिंकले = सेल्स ऑर्डर तारीख · कॉल-लिस्ट व मार्केटिंग डेटा लीड नाही · यादी पाहण्यासाठी बॉक्स दाबा",
+		sr_rules: "थेट CRM + ERPNext · GST आधीची रक्कम · जिंकले = सबमिट झालेली सेल्स ऑर्डर, तिच्या तारखेने (ड्राफ्ट वेगळे) · कॉल-लिस्ट व मार्केटिंग डेटा लीड नाही · यादी पाहण्यासाठी बॉक्स दाबा",
 		dk_approve: "✅ मंजूर", dk_reject: "✖ नामंजूर", dk_hold: "⏸ थांबवा", dk_open_erp: "ERPNext मध्ये उघडा", dk_steps: "टप्पे",
 		dk_move_old: "जुन्या उघड्या अडचणी व प्रश्न इथे आणा", dk_moved: "आणले", dk_ai_use: "AI मसुदा वापरा" , dk_ans_title: "Claude चे उत्तर", dk_ans_wait: "Claude कडे पाठवले", dk_ans_outside: "तुमचा रोल नाही", dk_ans_ok: "ठीक आहे" });
 	Object.assign(T.English, { to_submit: "Check & Submit", ds_why: "Drafts waiting for you. Tap Check, look at the numbers, then Submit.", ds_check: "Check",
@@ -4406,7 +4406,8 @@
 		const body = pc
 			? `<div class="sk-flow3d" style="--n:${st.length}">${cells.map(([s, i, val, keep]) => `<button class="sk-ar3 ${["b", "b", "a", "a", "g"][i]}" data-srlist="funnel:${s.key}">${ar3Svg(["b", "b", "a", "a", "g"][i], i === 0)}<b>${s.count}</b><span>${t("sr_f_" + s.key)}</span><em>${val}${val && keep ? " · " : ""}${keep}</em></button>`).join("")}</div>`
 			: `<div class="sk-funnel">${cells.map(([s, i, val, keep]) => `<button class="sk-fun" style="width:${100 - i * 13}%;background:${SR_COL[i]}" data-srlist="funnel:${s.key}"><b>${s.count}</b> ${t("sr_f_" + s.key)}${val ? ` · ${val}` : ""}${keep ? `<small>${keep}</small>` : ""}</button>`).join("")}</div>`;
-		return body + `<p class="sk-note">📝 ${f.draft.count} ${t("sr_draft")} (${srMoney(f.draft.value)}) · ${t("sr_l2o")}: <b>${f.lead_to_order ?? "–"}%</b> ${t("sr_since_oct")}, <b>${f.lead_to_order_fy ?? "–"}%</b> ${t("sr_fy")} · ${t("sr_avg")}: <b>${srMoney(f.avg_order)}</b></p>`;
+		const dso = f.draft_so && f.draft_so.count ? `<button class="sk-chip" style="border-color:#e07b00;color:#8a5300" data-srlist="funnel:draft_so">🟠 ${t("sr_f_draft_so")} (${f.draft_so.count} · ${srMoney(f.draft_so.value)})</button>` : "";
+		return body + dso + `<p class="sk-note">📝 ${f.draft.count} ${t("sr_draft")} (${srMoney(f.draft.value)}) · ${t("sr_l2o")}: <b>${f.lead_to_order ?? "–"}%</b> ${t("sr_since_oct")}, <b>${f.lead_to_order_fy ?? "–"}%</b> ${t("sr_fy")} · ${t("sr_avg")}: <b>${srMoney(f.avg_order)}</b></p>`;
 	}
 	function srExpected(e) {
 		const months = e.months.map((v, i) => `<div class="sk-srbox ${e.thin[i] ? "bad" : "ok"}"><span>${esc(e.month_names[i])}</span><b>${srMoney(v)}</b>${e.thin[i] ? `<small>⚠️ ${t("sr_thin")}</small>` : ""}</div>`).join("");

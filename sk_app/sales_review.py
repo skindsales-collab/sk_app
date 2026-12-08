@@ -97,7 +97,7 @@ def _quotes(segment, since=None):
 def _orders(segment, since, until=None):
 	f = {"docstatus": ["<", 2], **_erp_seg(segment), "transaction_date": ["between", [since, until or getdate()]]}
 	return frappe.get_all("Sales Order", filters=f, fields=["name", "customer", "customer_name", "base_net_total", "transaction_date",
-		"owner", "customer_group"], order_by="transaction_date desc", limit=0)
+		"owner", "customer_group", "docstatus"], order_by="transaction_date desc", limit=0)
 
 
 def _sales_people() -> list:
@@ -117,7 +117,8 @@ def _sales_head() -> str | None:
 
 
 def _so_owner_map(since, until=None) -> dict:
-	"""Sales Order → salesperson (Sales Team, else its creator), the same credit as My Score (kpi.user_sales_orders)."""
+	"""Sales Order → salesperson (Sales Team, else its creator), the same credit as My Score (kpi.user_sales_orders).
+	Used only to say WHO; whether an order counts (submitted only) is decided in _build."""
 	from sk_app.kpi import user_sales_orders
 
 	out = {}
@@ -151,10 +152,14 @@ def _build(sc: dict, segment: str) -> dict:
 
 	# orders: credited to a salesperson as in My Score; for one person / a team only their own orders count
 	so_owner = _so_owner_map(far)
-	all_orders = _orders(segment, far)
-	for o in all_orders:
+	got = _orders(segment, far)
+	for o in got:
 		o.by = so_owner.get(o.name) or o.owner
+	# SK rule (draft = not done; Won = submitted Sales Order, by its date): every won / order figure counts submitted
+	# orders only; a draft order is shown apart as "Draft SO, not yet Won"
+	all_orders = [o for o in got if o.docstatus == 1]
 	orders = [o for o in all_orders if users is None or o.by in users]
+	draft_so = [o for o in got if o.docstatus == 0 and (users is None or o.by in users) and getdate(o.transaction_date) >= start]
 	since_oct = [o for o in orders if getdate(o.transaction_date) >= start]
 
 	leads = _leads(start, users, segment)
@@ -190,10 +195,11 @@ def _build(sc: dict, segment: str) -> dict:
 		"draft": {"count": len(draft_f), "value": sum(flt(q.base_net_total) for q in draft_f)},
 		"lead_to_order": R.pct(len(since_oct), len(genuine)), "lead_to_order_fy": R.pct(len(fy_orders), fy_genuine),
 		"avg_order": so_value / len(since_oct) if since_oct else 0,
+		"draft_so": {"count": len(draft_so), "value": sum(flt(o.base_net_total) for o in draft_so)},
 		"rows": {"leads": [_lead_row(ld) for ld in leads], "genuine": [_lead_row(ld) for ld in genuine],
 			"deals": [_deal_row(d) for d in deals_oct],
 			"quotes": [_quote_row(q) for q in sent_f] + [_quote_row(q, draft=True) for q in draft_f],
-			"orders": [_order_row(o) for o in since_oct]}}
+			"orders": [_order_row(o) for o in since_oct], "draft_so": [_order_row(o, draft=True) for o in draft_so]}}
 
 	# expected orders, next 3 months
 	lost_oct = _deals(users, segment, {"status": "Lost", "modified": [">=", f"{start} 00:00:00"]})
@@ -299,8 +305,9 @@ def _quote_row(q, draft=False):
 		flt(q.base_net_total), "Quotation", q.name, "amber" if draft else None)
 
 
-def _order_row(o):
-	return _row(o.by, o.customer_name or o.customer, f"{o.name} · {o.transaction_date}", flt(o.base_net_total), "Sales Order", o.name)
+def _order_row(o, draft=False):
+	return _row(o.by, o.customer_name or o.customer, f"{o.name} · {o.transaction_date}" + (" · draft, not yet Won" if draft else ""),
+		flt(o.base_net_total), "Sales Order", o.name, "amber" if draft else None)
 
 
 def _pie(key, items, part, row) -> dict:
