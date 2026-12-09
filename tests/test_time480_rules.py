@@ -145,3 +145,60 @@ def test_only_active_employee_with_enabled_logins_is_counted():
 	assert not R.is_counted("Left", 1, 1, "a@x") and not R.is_counted("Inactive", 1, 1, "a@x") and not R.is_counted(None, 1, 1, "a@x")
 	assert not R.is_counted("Active", 0, 1, "a@x") and not R.is_counted("Active", 1, 0, "a@x")
 	assert not R.is_counted("Active", 1, 1, "Administrator")
+
+
+# ---- SK 9-Dec live: the 8:30 plan was 14 old "[No calls by noon]" ToDos (Rahul) instead of his leads ----
+
+def _rahul_items():
+	noon = [{"key": f"task:ToDo:t{d}", "title": "[No calls by noon] 0 calls logged by 12 noon. Call your new leads now",
+		"doctype": "ToDo", "name": f"t{d}", "minutes": 30, "overdue": True, "due": f"2026-11-{d:02d}", "system": True} for d in range(8, 22)]
+	leads = [{"key": f"lead_followup:CRM Lead:L{i}", "title": f"Lead {i}", "doctype": "CRM Lead", "name": f"L{i}", "minutes": 5}
+		for i in range(15)]
+	deals = [{"key": f"deal:CRM Deal:D{i}", "title": f"Deal {i}", "doctype": "CRM Deal", "name": f"D{i}", "minutes": 10, "value": 100000 * i}
+		for i in range(4)]
+	return noon + leads + deals
+
+
+def test_rahul_plan_shows_real_work_and_at_most_one_alert_line():
+	plan = R.fill_plan(_rahul_items())
+	titles = [p["title"] for p in plan]
+	assert sum(1 for t in titles if "No calls by noon" in t) <= 1
+	assert {f"Lead {i}" for i in range(15)} <= set(titles) and {f"Deal {i}" for i in range(4)} <= set(titles)
+	assert not any(p.get("alert") for p in plan)  # the noon alert is 0 minutes: not work, not in the plan
+	assert sum(p["minutes"] for p in plan) == 15 * 5 + 4 * 10  # no padding
+
+
+def test_samir_reminders_are_one_line_each_with_their_minutes_after_real_work():
+	items = [{"title": f"People in the app: {n} made, 2 still without login", "doctype": "ToDo", "name": f"p{n}", "minutes": 30, "overdue": True,
+		"due": f"2026-11-{28 + n}"} for n in range(3)]
+	items += [{"title": f"[Missed punch] 2026-11-{d}: 14 to check", "doctype": "ToDo", "name": f"m{d}", "minutes": 30, "overdue": True, "due": f"2026-11-{d}"}
+		for d in (24, 25, 26)]
+	items += [{"title": "📨 Resume to forward: Forward WhatsApp resumes", "doctype": "ToDo", "name": f"r{i}", "minutes": 30, "due": f"2026-12-0{i + 1}"} for i in range(3)]
+	items += [{"title": "Desk: printer", "doctype": "Issue", "name": "ISS-1", "minutes": 10}]
+	plan = R.fill_plan(items)
+	assert plan[0]["title"] == "Desk: printer"
+	by = {p["alert"]: p for p in plan if p.get("alert")}
+	assert set(by) == {"people_app", "missed_punch", "resume"}
+	assert (by["missed_punch"]["minutes"], by["resume"]["minutes"]) == (5, 15)
+	assert by["missed_punch"]["name"] == "m26" and "(3 open)" in by["missed_punch"]["title"]  # newest copy only
+
+
+def test_plan_still_fills_420_from_real_work():
+	items = _rahul_items() + [{"title": f"Quote {i}", "doctype": "Quotation", "name": f"Q{i}", "minutes": 30} for i in range(20)]
+	plan = R.fill_plan(items)
+	assert 415 <= sum(p["minutes"] for p in plan) <= 420 and not any("No calls" in p["title"] for p in plan)
+
+
+def test_system_todo_repeating_text_groups_but_a_persons_todo_stays():
+	items = [{"title": f"Check stock {d} Nov", "doctype": "ToDo", "name": f"s{d}", "minutes": 30, "system": True, "due": f"2026-11-{d}"} for d in (10, 11)]
+	items += [{"title": "Call Mr Patil about the drawing", "doctype": "ToDo", "name": "p1", "minutes": 30}]
+	real, alerts = R.group_alerts(items)
+	assert [r["name"] for r in real] == ["p1"] and len(alerts) == 1 and alerts[0]["name"] == "s11"
+
+
+def test_housekeeping_closes_older_copies_of_the_same_kind():
+	rows = [{"name": f"n{d}", "title": "[No calls by noon] 0 calls logged", "created": f"2026-11-{d:02d}"} for d in (8, 9, 21)]
+	rows += [{"name": "k1", "title": "[KPI] 🤖 AI · Short term · Close the gap [ai:gap]", "created": "2026-11-01"},
+		{"name": "k2", "title": "[KPI] 🤖 AI · Short term · Clear late [ai:late]", "created": "2026-11-02"},
+		{"name": "x1", "title": "Call Mr Patil", "created": "2026-11-01"}, {"name": "x2", "title": "Call Mr Patil", "created": "2026-11-02"}]
+	assert R.stale_copies(rows) == ["n8", "n9"]  # newest noon alert stays; AI actions and a person's ToDos untouched

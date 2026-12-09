@@ -166,11 +166,73 @@ def plan_sort_key(item: dict):
 		str(item.get("title") or ""))
 
 
+# SK 9-Dec live (8:30 plan of 9-Dec): repeating system alerts are reminders, not work. Each kind is ONE plan line (the
+# newest open copy) with its own minutes, after the real work; 0 minutes = not work, never in the plan.
+# (kind, title starts with / holds, minutes, close older copies)
+ALERTS = [
+	("no_calls", ("[No calls by noon]",), 0, True),
+	("noon480", ("[Under 120 min by noon]",), 0, True),
+	("missed_punch", ("[Missed punch]",), 5, True),
+	("people_app", ("People in the app",), 10, True),
+	("resume", ("📨 Resume to forward", "Resume to forward"), 15, True),
+	("kpi_ai", ("[KPI]",), 10, False),  # AI actions are kept / cancelled by ai_actions itself
+]
+ALERT_MINUTES = {k: m for k, _p, m, _h in ALERTS}
+
+
+def norm_title(title: str) -> str:
+	"""Same alert text whatever its date / count: digits out, spaces folded, lower case."""
+	import re
+
+	return re.sub(r"\s+", " ", re.sub(r"\d+", "#", (title or "").strip().lower()))[:60]
+
+
+def alert_kind(title: str, system_made: bool = False) -> str | None:
+	"""The alert kind of a work item title, or None for real work. A ToDo the scheduler made (no person gave it) is
+	grouped by its text, so the same daily reminder is one line."""
+	t = (title or "").strip()
+	for kind, pats, _m, _h in ALERTS:
+		if any(t.startswith(p) or p in t[:60] for p in pats):
+			return kind
+	return f"sys:{norm_title(t)}" if system_made else None
+
+
+def alert_minutes(kind: str) -> int:
+	return ALERT_MINUTES.get(kind, 5)
+
+
+def group_alerts(items: list[dict]) -> tuple[list[dict], list[dict]]:
+	"""(real work, one line per alert kind). Alerts keep only the newest copy (latest due / date) and take the kind's
+	minutes; a 0-minute kind (noon alerts) is dropped. A copy that repeats shows how many are open."""
+	real, groups = [], {}
+	for it in items:
+		kind = it.get("alert") or alert_kind(it.get("title"), bool(it.get("system")))
+		if not kind:
+			real.append(it)
+			continue
+		g = groups.setdefault(kind, [])
+		g.append(it)
+	alerts = []
+	for kind, copies in groups.items():
+		mins = alert_minutes(kind)
+		if mins <= 0:
+			continue
+		newest = max(copies, key=lambda i: (str(i.get("due") or ""), str(i.get("name") or "")))
+		title = newest.get("title") or ""
+		if len(copies) > 1:
+			title = f"{title} ({len(copies)} open)"
+		alerts.append({**newest, "title": title, "minutes": mins, "alert": kind, "carried": False, "overdue": False,
+			"key": f"alert:{kind}"[:140]})
+	return real, alerts
+
+
 def fill_plan(items: list[dict], cap: int = PLAN_MINUTES) -> list[dict]:
-	"""Sorted pending items, each with its standard minutes, filling `cap` minutes (60 of the 480 stay free).
-	Carried-over items (from earlier days) come first; an item too big for what is left is skipped for a smaller one."""
+	"""Real work first (carried-over items, then overdue -> customer due date -> money -> age), each with its standard
+	minutes, filling `cap` minutes (60 of the 480 stay free); then one line per alert kind if there is room.
+	An item too big for what is left is skipped for a smaller one; nothing is padded."""
+	real, alerts = group_alerts(items)
 	seen, out, used = set(), [], 0
-	ordered = sorted(items, key=lambda i: (0 if i.get("carried") else 1, plan_sort_key(i)))
+	ordered = sorted(real, key=lambda i: (0 if i.get("carried") else 1, plan_sort_key(i))) + alerts
 	for it in ordered:
 		k = (it.get("doctype") or "", it.get("name") or "", it.get("title") or "")
 		if k in seen:
@@ -182,6 +244,23 @@ def fill_plan(items: list[dict], cap: int = PLAN_MINUTES) -> list[dict]:
 		used += m
 		out.append({**it, "minutes": m})
 	return out
+
+
+def stale_copies(rows: list[dict]) -> list[str]:
+	"""Housekeeping: open alert ToDos of one person, [{name, title, system, created}] -> the names of older copies of
+	the same kind to cancel (the newest stays). AI actions are left to ai_actions."""
+	keep_flag = {k: h for k, _p, _m, h in ALERTS}
+	groups = {}
+	for r in rows:
+		kind = alert_kind(r.get("title"), bool(r.get("system")))
+		if not kind or not keep_flag.get(kind, kind.startswith("sys:")):
+			continue
+		groups.setdefault(kind, []).append(r)
+	out = []
+	for copies in groups.values():
+		copies.sort(key=lambda r: str(r.get("created") or ""))
+		out += [r["name"] for r in copies[:-1]]
+	return sorted(out)
 
 
 def days_late(first_planned: str, today: str) -> int:

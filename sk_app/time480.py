@@ -490,13 +490,39 @@ def pending_items(user: str, functions: list[str], today) -> list[dict]:
 	from sk_app import work
 
 	items = [_wi_to_plan(i, today) for i in _q(lambda: work.collect(user, functions[0] if functions else ""))]
+	# SK 9-Dec: a ToDo nobody gave (the scheduler made it) is a reminder; repeating ones become one plan line
+	todos = [i["name"] for i in items if i["doctype"] == "ToDo" and i["name"]]
+	system = set(frappe.get_all("ToDo", filters={"name": ["in", todos], "assigned_by": ["in", ["", "Administrator"]]}, pluck="name")) if todos else set()
+	system |= set(frappe.get_all("ToDo", filters={"name": ["in", todos], "assigned_by": ["is", "not set"]}, pluck="name")) if todos else set()
+	for i in items:
+		i["system"] = i["doctype"] == "ToDo" and i["name"] in system
 	return items + _role_items(user, functions, today)
+
+
+def tidy_alerts(user: str) -> int:
+	"""SK 9-Dec housekeeping: when the scheduler made a new daily alert of the same kind for the person, the older open
+	copies are closed (Cancelled, comment "replaced by today's"). Runs before each plan, so old November copies go too."""
+	rows = []
+	for t in frappe.get_all("ToDo", filters={"allocated_to": user, "status": "Open"},
+			fields=["name", "description", "assigned_by", "creation", "reference_name"], limit=0):
+		rows.append({"name": t.name, "title": frappe.utils.strip_html(t.description or ""), "created": str(t.creation),
+			"system": (t.assigned_by or "Administrator") == "Administrator" and not t.reference_name})
+	stale = R.stale_copies(rows)
+	for name in stale:
+		frappe.db.set_value("ToDo", name, "status", "Cancelled")
+		frappe.get_doc({"doctype": "Comment", "comment_type": "Comment", "reference_doctype": "ToDo", "reference_name": name,
+			"content": "Closed by SK App: replaced by today's copy of the same reminder / आजच्या नवीन सूचनेने बदलले"}).insert(ignore_permissions=True)
+	return len(stale)
 
 
 def make_plan(user: str, day=None, person: dict | None = None) -> str:
 	"""Today's plan: yesterday's leftovers first, then pending work sorted overdue -> due date -> money -> age, 420 min."""
 	day = getdate(day or nowdate())
 	functions = _functions(user)
+	try:
+		tidy_alerts(user)
+	except Exception:
+		frappe.log_error(f"SK 480 tidy alerts {user}")
 	items = pending_items(user, functions, day)
 	prev = frappe.get_all(DT, filters={"user": user, "date": ["<", day]}, fields=["name"], order_by="date desc", limit=1)
 	first = {}
@@ -506,6 +532,9 @@ def make_plan(user: str, day=None, person: dict | None = None) -> str:
 			first[it.item_key] = str(it.first_planned or day)
 			if it.ref_name and _closed(it.ref_doctype, it.ref_name):
 				continue
+			kind = it.item_key[6:] if (it.item_key or "").startswith("alert:") else R.alert_kind(it.title)
+			if kind or (it.ref_doctype == "ToDo" and not frappe.db.exists("ToDo", {"name": it.ref_name, "status": "Open"})):
+				continue  # SK 9-Dec: reminders are never carried over; today's newest copy comes in fresh
 			items.append({"key": it.item_key, "title": it.title, "doctype": it.ref_doctype or "", "name": it.ref_name or "", "minutes": it.minutes,
 				"overdue": True, "due": str(it.due or ""), "value": flt(it.value), "age": 0, "carried": True})
 	plan = R.fill_plan(items)
