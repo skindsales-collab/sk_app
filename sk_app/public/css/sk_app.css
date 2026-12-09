@@ -970,3 +970,11 @@ body.sk-pc .sk-srt.wide { grid-column: 1 / -1; }
 .sk-srp.bad b { color: #c62828; } .sk-srp.mid b { color: #e07b00; } .sk-srp.ok b { color: #2e7d32; }
 .sk-srp small { display: block; }
 .sk-srp small { color: var(--muted, #667); }
+/* SK 9-Dec desk follow-up: the request as a chat */
+.sk-dkchat { display: flex; flex-direction: column; gap: 6px; margin: 8px 0; }
+.sk-dkmsg { max-width: 88%; padding: 8px 10px; border-radius: 12px; white-space: pre-wrap; overflow-wrap: anywhere; }
+.sk-dkmsg small { display: block; color: var(--muted); font-size: 12px; margin-bottom: 2px; white-space: normal; }
+.sk-dkmsg.me { align-self: flex-end; background: #dcecf9; }
+.sk-dkmsg.cl { align-self: flex-start; background: var(--light); }
+.sk-dkmsg.cur { box-shadow: inset 3px 0 0 var(--green); }
+.sk-dkmsg.wait { opacity: .8; font-style: italic; }

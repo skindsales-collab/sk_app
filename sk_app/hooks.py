@@ -141,7 +141,7 @@ doc_events = {
 	"Bank Account": {"validate": "sk_app.masters.guard"},
 	"Account": {"validate": "sk_app.masters.guard"},
 	# SK 29-Oct: a desk request set to Resolved (app or ERPNext) sends the reply and joins the role's FAQ at once
-	"Issue": {"on_update": "sk_app.issue_desk.on_issue_update"},
+	"Issue": {"on_update": "sk_app.issue_desk.on_issue_update", "on_change": "sk_app.issue_desk.after_issue_change"},
 }
 
 # SK Hub's activity log only records what was done; it must never stop a wrong draft from being deleted (28-Oct)

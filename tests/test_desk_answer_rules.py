@@ -46,3 +46,45 @@ def test_live_intent():
 	assert r.live_intent("my quotes status") == "quotes"
 	assert r.live_intent("how to make quote") is None
 	assert r.live_intent("Phone no is showing in price") is None
+
+
+# ---- SK 9-Dec: exact tap steps for how / where questions (Swati ISS-2026-00049 / 00050) ----
+
+def test_swati_design_status_gets_the_deal_steps():
+	out = r.howto("Where is design status", ["Sales"])
+	assert out["key"] == "design_status" and "📐" in out["answer_en"] and "Design price" in out["answer_en"] and "Files" in out["answer_en"]
+	assert out["answer_mr"] and out["answer_mr"] != out["answer_en"]
+
+
+def test_swati_make_drawing_gets_the_design_flow():
+	out = r.howto("How I can make the drawing in app", ["Sales"])
+	assert out["key"] == "make_drawing"
+	for step in ("Customer requirement", "Update", "\"Drawing\"", "Files", "Make quotation"):
+		assert step in out["answer_en"]
+	assert r.howto("ड्रॉइंग कसे बनवू", ["Sales"])["key"] == "make_drawing"
+
+
+def test_steps_only_for_the_sales_side():
+	assert r.howto("Where is design status", ["Accounts"]) is None
+	assert r.howto("Where is design status", ["Accounts"], boss=True)["key"] == "design_status"
+	assert r.howto("How to raise an invoice", ["Sales"]) is None
+
+
+def test_how_question_with_a_weak_match_waits_for_claude():
+	items = [{"title": "Drawing must be approved first", "body": "drawing approved before quote in app", "fn": "Sales", "source": "x",
+		"answer_en": "drawing must be approved first", "answer_mr": ""}]
+	assert r.best("How I can make the drawing in app", items, ["Sales"])["state"] == "pending"  # 2 of 3 words: not sure enough
+	assert r.best("drawing approved app", items, ["Sales"])["state"] == "answered"  # not a how / where question: old rule
+	assert "1 hour" in r.PENDING[0] and "1 तास" in r.PENDING[1]
+
+
+def test_outside_answer_names_the_role_for_the_task():
+	items = [{"title": "bank statement reconcile tally lines", "body": "", "fn": "Accounts", "source": "x", "answer_en": "a", "answer_mr": ""}]
+	out = r.best("reconcile bank statement lines", items, ["Sales"])
+	assert out["state"] == "outside" and out["fn"] == "Accounts"
+
+
+def test_follow_up_uses_a_saved_answer_only_on_a_strong_match():
+	net = [item("Daily photo upload fails on site", "Check the mobile network and try again from Site jobs.", "All", "net")]
+	assert r.best("photo upload not working", net, ["Sales"])["state"] == "answered"
+	assert r.best("photo upload not working", net, ["Sales"], strict=True)["state"] == "pending"

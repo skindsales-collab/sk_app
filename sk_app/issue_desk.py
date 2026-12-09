@@ -180,16 +180,18 @@ def submit(user: str, kind: str, area: str, text: str, photo: str | None = None,
 	return {"issue": issue.name, "owner": "Claude", "answer": answer}
 
 
-def _instant(user: str, issue, kind: str, text: str, functions: list, skip: bool = False) -> dict:
+def _instant(user: str, issue, kind: str, text: str, functions: list, skip: bool = False, avoid: tuple = ()) -> dict:
 	"""SK 8-Dec "instant only": answer at once from saved answers / the person's own live records (desk_answer).
 	skip: the saved answer already did not help (Not solved on a ready question): Claude answers it fresh."""
 	from sk_app.desk_answer import instant
 
 	try:
-		got = {"state": "pending"} if skip else instant(user, kind, strip_html(text), functions, boss=is_ceo(user))
+		got = {"state": "pending"} if skip else instant(user, kind, strip_html(text), functions, boss=is_ceo(user), follow=bool(avoid))
 	except Exception:
 		frappe.log_error("SK desk instant answer")
 		got = {"state": "pending"}
+	if avoid and got["state"] == "answered" and (got.get("answer_en") or "").strip() and any((got["answer_en"] or "").strip() in a for a in avoid):
+		got = {"state": "pending"}  # a follow-up: the same saved answer did not help, so Claude answers it fresh
 	from sk_app.desk_answer_rules import PENDING
 
 	if got["state"] == "pending":
@@ -207,9 +209,94 @@ def _instant(user: str, issue, kind: str, text: str, functions: list, skip: bool
 	issue.flags.sk_instant = True  # the person reads it on screen now: no ToDo / mail for it, and no FAQ copy of a saved answer
 	issue.flags.sk_add_to_faq = False
 	issue.save(ignore_permissions=True)
+	if got["state"] == "outside":  # after the save: 'Resolved' closes the request's open tasks
+		_outside_task(user, issue, text, got.get("fn"))
 	if got.get("source"):
 		_step(issue.name, claude_user(), f"Instant answer from {got['source']}")
 	return got
+
+
+def _outside_task(user: str, issue, text: str, fn: str | None):
+	"""SK 9-Dec: a question outside the asker's role gets only the 'outside' reply, and the right person gets it as a task."""
+	from sk_app.core.people import users_with_function
+
+	if not fn or fn in ("All", ""):
+		return
+	to = next((u for u in users_with_function(fn) if u not in (user, "Administrator")), None)
+	if to:
+		_todo(to, "Issue", issue.name, f"{TAG} {frappe.utils.get_fullname(user)} asked (outside their role, {fn} topic): {strip_html(text)[:200]}"[:300])
+		_step(issue.name, claude_user(), f"Outside the asker's role: sent to {frappe.utils.get_fullname(to)}")
+
+
+# ---------- follow-up on the same request (SK 9-Dec) ----------
+FOLLOW_TAG, EARLIER_TAG = "[Follow-up]", "[Earlier reply]"
+
+
+def follow_up(user: str, name: str, text: str) -> dict:
+	"""The asker writes again under the reply: a conversation line on the same Issue; the request goes back to Claude
+	('Sent'), answered like a new question (instant answer, else the hourly Claude desk run), same role limits."""
+	issue = _get(user, name)
+	if issue.sk_registered_by != user:
+		frappe.throw(_("Only the person who sent it can write here"), frappe.PermissionError)
+	text = (text or "").strip()
+	if not text:
+		frappe.throw(_("Please speak or type your question"))
+	given = tuple(x["text"] for x in thread(issue) if x["who"] == "claude")
+	if strip_html(issue.resolution_details or "").strip():  # the reply so far stays in the conversation
+		frappe.get_doc({"doctype": "Comment", "comment_type": "Comment", "reference_doctype": "Issue", "reference_name": name,
+			"comment_email": claude_user(), "content": f"{EARLIER_TAG} {strip_html(issue.resolution_details).strip()}"}).insert(ignore_permissions=True)
+	frappe.get_doc({"doctype": "Comment", "comment_type": "Comment", "reference_doctype": "Issue", "reference_name": name,
+		"comment_email": user, "content": f"{FOLLOW_TAG} {text}"}).insert(ignore_permissions=True)
+	function, owner = owner_of(user, issue.sk_kind, issue.sk_area)
+	issue.update({"status": "Open", "sk_user_ok": None, "resolution_details": "", "sk_solution": None, "sk_fix_by": add_days(getdate(), REPLY_DAYS),
+		"sk_concerned_function": function, "sk_concerned_user": owner})
+	issue.save(ignore_permissions=True)
+	_close_todos(name, user)
+	for t in frappe.get_all("ToDo", filters={"reference_type": "Issue", "reference_name": name, "allocated_to": user, "status": "Open"}, pluck="name"):
+		frappe.db.set_value("ToDo", t, "status", "Closed")  # the old reply notice
+	_step(name, user, f"Follow-up: {text[:300]}")
+	answer = _instant(user, issue, issue.sk_kind, text, _functions(user), avoid=given)
+	if answer["state"] == "pending":
+		frappe.enqueue("sk_app.issue_desk.ai_draft", queue="short", issue=name, enqueue_after_commit=True)
+	return {"issue": name, "answer": answer}
+
+
+def _clean_claude(text: str) -> str:
+	body = text[len(CLAUDE_TAG):].strip()
+	if body.startswith(PERSONAL_TAG):
+		body = body[len(PERSONAL_TAG):].strip()
+	if body.startswith("[Not your role]"):
+		return NOT_YOUR_ROLE
+	return "\n".join(ln for ln in body.splitlines() if ln.strip() and not ln.strip().startswith((APP_TAG, TASK_TAG))).strip()
+
+
+def thread(issue) -> list[dict]:
+	"""The conversation, oldest first: question → reply → follow-up → reply ... Replies are the earlier answers, Claude's
+	answer comments (SK Hub) and, last, the current reply (resolution_details)."""
+	asker = frappe.utils.get_fullname(issue.sk_registered_by) if issue.sk_registered_by else ""
+	out = [{"who": "me", "name": asker, "when": str(issue.creation)[:16], "text": strip_html(issue.description or "").strip()}]
+	replies = []
+	for c in frappe.get_all("Comment", filters={"reference_doctype": "Issue", "reference_name": issue.name, "comment_type": "Comment"},
+			fields=["content", "creation", "owner"], order_by="creation asc"):
+		t = strip_html((c.content or "").replace("<br>", "\n").replace("</p>", "\n")).strip()
+		if t.startswith(FOLLOW_TAG):
+			out.append({"who": "me", "name": asker, "when": str(c.creation)[:16], "text": t[len(FOLLOW_TAG):].strip()})
+		elif t.startswith(EARLIER_TAG):
+			out.append({"who": "claude", "name": "Claude", "when": str(c.creation)[:16], "text": t[len(EARLIER_TAG):].strip()})
+			replies.append(out[-1]["text"])
+		elif t.startswith(CLAUDE_TAG) and _claude_author(c.owner):
+			body = _clean_claude(t)
+			if body:
+				out.append({"who": "claude", "name": "Claude", "when": str(c.creation)[:16], "text": body, "_c": True})
+	current = strip_html(issue.resolution_details or "").strip()
+	if current:
+		out.append({"who": "claude", "name": "Claude", "when": str(issue.modified)[:16], "text": current, "current": True})
+		replies.append(current)
+	# a Claude comment already shown as an earlier / current reply is not shown twice
+	out = [x for x in out if not (x.get("_c") and any(x["text"] in r for r in replies))]
+	for x in out:
+		x.pop("_c", None)
+	return out
 
 
 def _priority(level: str) -> str | None:
@@ -285,7 +372,7 @@ def detail(user: str, name: str) -> dict:
 	steps = frappe.get_all("Comment", filters={"reference_doctype": "Issue", "reference_name": name, "comment_type": "Info"},
 		fields=["content", "creation"], order_by="creation asc")
 	out = _row(issue, _names())
-	out.update({"files": files, "steps": [{"when": str(s.creation)[:16], "text": strip_html(s.content)} for s in steps],
+	out.update({"files": files, "steps": [{"when": str(s.creation)[:16], "text": strip_html(s.content)} for s in steps], "thread": thread(issue),
 		"is_solver": solver, "is_mine": issue.sk_registered_by == user, "is_ceo": is_ceo(user),
 		"ai": _draft_of(name) if (solver or is_ceo(user)) else None, "erp_url": f"/app/issue/{name}"})
 	return out
@@ -434,12 +521,21 @@ def on_issue_update(doc, method=None):
 		_step(doc.name, by, f"Solved: {reply[:300]}")
 		if doc.sk_registered_by:
 			if not doc.flags.sk_instant:
-				_tell(doc.sk_registered_by, by, f"Reply to your request {doc.name} (\"{strip_html(doc.subject)[:100]}\"): {reply}\n"
-					"Open Problem / Suggestion → My requests and tap Solved or Not solved.", doc.name)
+				# sent in after_issue_change: ERPNext's Issue.on_change closes every open ToDo of a Resolved Issue after this
+				doc.flags.sk_tell = (doc.sk_registered_by, by, f"Reply to your request {doc.name} (\"{strip_html(doc.subject)[:100]}\"): "
+					f"{reply}\nOpen Problem / Suggestion → My requests and tap Solved or Not solved.", doc.name)
 		add = doc.flags.sk_add_to_faq if doc.flags.sk_add_to_faq is not None else doc.sk_solution not in ("Not needed", "Data correction")
 		if add and faq_worthy(reply) and doc.sk_kind != "Suggestion" and not doc.sk_faq_item and doc.sk_ceo_approval != "Rejected":
 			doc.sk_faq_item = _faq(doc, reply)
 			frappe.db.set_value("Issue", doc.name, "sk_faq_item", doc.sk_faq_item, update_modified=False)
+
+
+def after_issue_change(doc, method=None):
+	"""Issue on_change (runs after ERPNext's own on_change, which closes the open ToDos of a Resolved Issue): the reply notice
+	is made here so it stays open in the person's My Day (SK 9-Dec)."""
+	tell, doc.flags.sk_tell = doc.flags.sk_tell, None
+	if tell:
+		_tell(*tell)
 
 
 def faq_worthy(text: str) -> bool:
@@ -570,7 +666,8 @@ def move_old(user: str) -> dict:
 
 def _claude_author(user: str) -> bool:
 	# only the Claude account (SK Hub signs in as Administrator) or a claude.* user, never any System Manager (SK 3-Dec check)
-	return user == "Administrator" or (user or "").startswith("claude.")
+	# SK 9-Dec: the Claude ERP account (claude-api@skind.tech) answers the desk too; never Samir / other System Managers
+	return user == "Administrator" or user in CLAUDE_ACCOUNTS or (user or "").startswith("claude.")
 
 
 def on_comment(doc, method=None):
@@ -614,9 +711,16 @@ def on_comment(doc, method=None):
 	issue.resolution_details = "\n".join(answer) or _("Solved.")
 	if not issue.sk_solution:
 		issue.sk_solution = "Answer only"
+	again = issue.status == "Resolved"  # Claude adds to a reply already given: on_issue_update sends nothing, so tell here
 	issue.status = "Resolved"
 	issue.flags.sk_by = doc.owner
 	issue.save(ignore_permissions=True)
+	if again and issue.sk_registered_by:
+		for t in frappe.get_all("ToDo", filters={"reference_type": "Issue", "reference_name": issue.name,
+				"allocated_to": issue.sk_registered_by, "status": "Open"}, pluck="name"):
+			frappe.db.set_value("ToDo", t, "status", "Closed")  # the older reply notice: only the newest stays
+		_tell(issue.sk_registered_by, doc.owner, f"Reply to your request {issue.name} (\"{strip_html(issue.subject)[:100]}\"): "
+			f"{strip_html(issue.resolution_details)}\nOpen Problem / Suggestion → My requests and tap Solved or Not solved.", issue.name)
 
 
 # ---------- ready questions (SK 3-Dec "approve"): a question asked twice or more from one role becomes a tap icon ----------

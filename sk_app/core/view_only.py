@@ -27,7 +27,7 @@ NO_RIGHTS = ("write", "create", "delete", "submit", "cancel", "amend", "export",
 # SK App calls a view-only person may still make: own PIN / face lock, language, screen timings and errors, training,
 # and the Problem / Suggestion desk (SK 8-Dec: "desk issue is OK to keep")
 SELF_METHODS = {"perf_log", "report_screen_error", "set_language", "set_pin", "lock_now", "unlock_pin", "face_options", "face_setup",
-	"face_unlock", "reset_face", "training_done", "training_ask", "desk_send", "desk_feedback", "desk_ready_not_solved", "add_work"}
+	"face_unlock", "reset_face", "training_done", "training_ask", "desk_send", "desk_feedback", "desk_follow_up", "desk_ready_not_solved", "add_work"}
 # SK App screens that look like reading screens (open to GET) but save something
 WRITE_GET_METHODS = {"save_el_points", "add_kpi_action", "finish_kpi_action", "view_as", "work_as", "site_checks", "replay_check"}
 # other apps' calls that only keep the screen working (list settings, notifications read, session)

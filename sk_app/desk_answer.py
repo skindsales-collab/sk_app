@@ -86,8 +86,9 @@ def _live(user: str, intent: str) -> dict | None:
 	return None
 
 
-def instant(user: str, kind: str, text: str, functions: list, boss: bool = False) -> dict:
-	"""{"state": answered | personal | outside | pending, "answer_en", "answer_mr", "source"}."""
+def instant(user: str, kind: str, text: str, functions: list, boss: bool = False, follow: bool = False) -> dict:
+	"""{"state": answered | personal | outside | pending, "answer_en", "answer_mr", "source"}.
+	follow: a follow-up under an earlier reply: a saved answer is used only on a strong match."""
 	if kind == "Suggestion":
 		return {"state": "pending", "answer_en": rules.PENDING[0], "answer_mr": rules.PENDING[1]}
 	intent = rules.live_intent(text)
@@ -99,5 +100,56 @@ def instant(user: str, kind: str, text: str, functions: list, boss: bool = False
 			got = None
 		if got:
 			return {"state": "personal", "answer_en": got["en"], "answer_mr": got["mr"], "source": f"live/{intent}"}
-	out = rules.best(text, _items(functions), functions, boss)
-	return {k: out.get(k) for k in ("state", "answer_en", "answer_mr", "source")}
+	steps = rules.howto(text, functions, boss)  # SK 9-Dec: exact tap steps first, with the asker's own record where it helps
+	if steps:
+		extra = _safe_record(user, text, steps["key"])
+		if extra:
+			steps = {**steps, "answer_en": f"{steps['answer_en']}\n\n{extra['en']}", "answer_mr": f"{steps['answer_mr']}\n\n{extra['mr']}"}
+		return {k: steps.get(k) for k in ("state", "answer_en", "answer_mr", "source")}
+	out = rules.best(text, _items(functions), functions, boss, strict=follow)
+	return {k: out.get(k) for k in ("state", "answer_en", "answer_mr", "source", "fn")}
+
+
+def _safe_record(user: str, text: str, key: str) -> dict | None:
+	try:
+		return _record(user, text, key)
+	except Exception:
+		frappe.log_error("SK desk instant record line")
+		return None
+
+
+def _record(user: str, text: str, key: str) -> dict | None:
+	"""The deal the question names (CRM-DEAL-2026-00190 / "deal 190"), else the asker's own open deals with a design step."""
+	if key not in ("design_status", "make_drawing") or not frappe.db.exists("DocType", "CRM Deal"):
+		return None
+	import re
+
+	from sk_app.deal_flow import _status_field as _design_field
+
+	field = _design_field()
+	if not field:
+		return None
+	names = []
+	m = re.search(r"CRM-DEAL-\d{4}-\d+", text or "", re.I) or re.search(r"\bdeal\s*(?:no\.?)?\s*(\d{1,5})\b", text or "", re.I)
+	if m:
+		name = m.group(0).upper() if m.group(0).upper().startswith("CRM-DEAL") else None
+		if not name:
+			name = frappe.db.get_value("CRM Deal", {"name": ["like", f"%-{int(m.group(1)):05d}"], "deal_owner": user}, "name")
+		if name and frappe.db.exists("CRM Deal", {"name": name, "deal_owner": user}):
+			names = [name]
+	if not names:
+		closed = frappe.get_all("CRM Deal Status", filters={"type": ["in", ["Won", "Lost"]]}, pluck="name")
+		names = frappe.get_all("CRM Deal", filters={"deal_owner": user, field: ["is", "set"], "status": ["not in", closed or [""]]},
+			pluck="name", order_by="modified desc", limit=3)
+	if not names:
+		return None
+	from sk_app.cabin_quote import design_value
+
+	en, mr = [], []
+	for n in names:
+		d = frappe.db.get_value("CRM Deal", n, ["organization", field], as_dict=True) or {}
+		price = design_value(n)
+		money = f" · Design price Rs {price:,.0f}" if price else ""
+		en.append(f"• {n} {d.get('organization') or ''}: Design: {d.get(field) or '-'}{money}")
+		mr.append(f"• {n} {d.get('organization') or ''}: Design: {d.get(field) or '-'}{money.replace('Design price', 'डिझाइन किंमत')}")
+	return {"en": "Your deals now:\n" + "\n".join(en), "mr": "तुमची डील आत्ता:\n" + "\n".join(mr)}

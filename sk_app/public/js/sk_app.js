@@ -1127,7 +1127,8 @@
 		sr_lost: "lost", sr_won: "won", sr_lost_n: "lost", sr_days: "days", sr_silent: "A-customers silent 90 days", sr_all: "Whole company", sr_team: "My team", sr_own: "My own",
 		sr_rules: "Live CRM + ERPNext · amounts before GST · Won = submitted Sales Order, by its date (drafts shown apart) · call-list and marketing data are not leads · tap a box to see its list",
 		dk_move_old: "Move old open problems and questions here", dk_moved: "Moved", dk_ai_use: "Use AI draft",
-		dk_ans_title: "Claude's answer", dk_ans_wait: "Sent to Claude", dk_ans_outside: "Not your role", dk_ans_ok: "OK" });
+		dk_ans_title: "Claude's answer", dk_ans_wait: "Sent to Claude", dk_ans_outside: "Not your role", dk_ans_ok: "OK",
+		dk_follow_q: "Still a question? Write or speak here", dk_follow_send: "Send", dk_current: "latest reply", dk_wait_hour: "Sent to Claude: reply here within 1 hour" });
 	Object.assign(T.Marathi, { dk_mine: "पाठवा / माझ्या विनंत्या", dk_solve: "सोडवायचे", dk_ceo: "CEO मंजुरी", dk_what: "हे काय आहे?",
 		dk_Problem: "🚩 माझ्या कामातील अडचण", dk_Question: "❓ हे कसे करायचे?", dk_Suggestion: "💡 सूचना", dk_area: "विभाग",
 		dk_text: "सांगा (बोला किंवा लिहा, मराठी किंवा इंग्रजी)", dk_send: "पाठवा", dk_sent: "पाठवले", dk_reply_in: "1 कामाच्या दिवसात उत्तर.",
@@ -1145,7 +1146,8 @@
 		sr_lost: "गमावले", sr_won: "जिंकले", sr_lost_n: "गमावले", sr_days: "दिवस", sr_silent: "90 दिवस ऑर्डर नसलेले A-ग्राहक", sr_all: "संपूर्ण कंपनी", sr_team: "माझी टीम", sr_own: "माझे",
 		sr_rules: "थेट CRM + ERPNext · GST आधीची रक्कम · जिंकले = सबमिट झालेली सेल्स ऑर्डर, तिच्या तारखेने (ड्राफ्ट वेगळे) · कॉल-लिस्ट व मार्केटिंग डेटा लीड नाही · यादी पाहण्यासाठी बॉक्स दाबा",
 		dk_approve: "✅ मंजूर", dk_reject: "✖ नामंजूर", dk_hold: "⏸ थांबवा", dk_open_erp: "ERPNext मध्ये उघडा", dk_steps: "टप्पे",
-		dk_move_old: "जुन्या उघड्या अडचणी व प्रश्न इथे आणा", dk_moved: "आणले", dk_ai_use: "AI मसुदा वापरा" , dk_ans_title: "Claude चे उत्तर", dk_ans_wait: "Claude कडे पाठवले", dk_ans_outside: "तुमचा रोल नाही", dk_ans_ok: "ठीक आहे" });
+		dk_move_old: "जुन्या उघड्या अडचणी व प्रश्न इथे आणा", dk_moved: "आणले", dk_ai_use: "AI मसुदा वापरा" , dk_ans_title: "Claude चे उत्तर", dk_ans_wait: "Claude कडे पाठवले", dk_ans_outside: "तुमचा रोल नाही", dk_ans_ok: "ठीक आहे",
+		dk_follow_q: "अजून प्रश्न आहे? इथे लिहा किंवा बोला", dk_follow_send: "पाठवा", dk_current: "नवीन उत्तर", dk_wait_hour: "Claude कडे पाठवले: 1 तासात इथे उत्तर" });
 	Object.assign(T.English, { to_submit: "Check & Submit", ds_why: "Drafts waiting for you. Tap Check, look at the numbers, then Submit.", ds_check: "Check",
 		ds_none: "Nothing waiting to submit ✓", ds_item: "Item", ds_old: "Old qty", ds_new: "Counted", ds_diff: "Difference", ds_qty: "Qty", ds_total: "Total",
 		ds_submit: "Submit in ERPNext", ds_sure: "Submit now? It cannot be changed after this.", ds_done: "submitted" });
@@ -1194,11 +1196,11 @@
 	// SK 8-Dec: view-only login (Director review): reading screens only; these few own calls still go (same list as the
 	// server's sk_app.core.view_only.SELF_METHODS, which refuses everything else anyway)
 	const RO_SELF = new Set(["perf_log", "report_screen_error", "set_language", "set_pin", "lock_now", "unlock_pin", "face_options", "face_setup",
-		"face_unlock", "reset_face", "training_done", "training_ask", "desk_send", "desk_feedback", "desk_ready_not_solved", "add_work"]);
+		"face_unlock", "reset_face", "training_done", "training_ask", "desk_send", "desk_feedback", "desk_follow_up", "desk_ready_not_solved", "add_work"]);
 	const RO = () => !!(state.home && state.home.view_only && !state.viewAs);
 	// buttons that only move around the screens (everything else is hidden / refused for a view-only login)
 	const RO_ACTS = new Set(["nav-back", "nav-fwd", "pcmode", "lang", "close-sheet", "cold-more", "mb-more", "mk-more",
-		"dk-send", "dk-rq", "dk-rq-no", "dk-ok", "lesson-done", "lib-copy", "pin-save", "face-setup", "face-skip"]);
+		"dk-send", "dk-rq", "dk-rq-no", "dk-ok", "dk-follow", "lesson-done", "lib-copy", "pin-save", "face-setup", "face-skip"]);
 
 	// SK 4-Nov layer 3 (Catalyst: two deals 17 s apart): a save is sent once. The button tapped for it is locked until
 	// ERPNext answers, a second tap on a locked button does nothing, and the same save already on its way is not sent again.
@@ -4554,12 +4556,13 @@
 		sheet(`<h3 class="sk-h">${DK_ICON[d.state] || ""} ${esc(d.subject)}</h3>
 			<p class="sk-item-meta">${esc(d.name)} · ${t("dk_st_" + d.state)} · ${esc(d.sk_area || "")}${d.sk_screen ? ` · ${t("hp_screen_l")}: ${esc(d.sk_screen)}` : ""}</p>
 			<p class="sk-item-meta">${t("dk_from")} ${esc(d.by)} · ${t("dk_with")} ${esc(d.owner_name)} · ${t("dk_by")} ${esc(d.sk_fix_by)}${d.sk_solution ? ` · ${esc(d.sk_solution)}` : ""}${d.sk_ceo_approval ? ` · CEO: ${esc(d.sk_ceo_approval)}` : ""}</p>
-			<div class="sk-libtext">${esc(d.description)}</div>
+			${deskThread(d)}
 			${d.files.map((f) => `<a class="sk-chip" href="${esc(f.file_url)}" target="_blank">📎 ${esc(f.file_name)}</a>`).join("")}
-			${d.resolution_details ? `<h3 class="sk-h">💬 ${t("dk_reply")}</h3><div class="sk-libtext">${esc(d.resolution_details)}</div>` : ""}
 			${d.steps.length ? `<details><summary>${t("dk_steps")} (${d.steps.length})</summary><ul class="sk-list">${d.steps.map((x) => `<li class="sk-item"><div><div class="sk-item-meta">${esc(x.when)}</div><div>${esc(x.text)}</div></div></li>`).join("")}</ul></details>` : ""}
 			${d.is_mine && d.status === "Resolved" ? `<div class="sk-contact sk-two"><button class="sk-btn ok" data-act="dk-ok" data-ok="1" data-name="${esc(d.name)}">${t("dk_solved")}</button>
 				<button class="sk-btn bad" data-act="dk-ok" data-ok="0" data-name="${esc(d.name)}">${t("dk_not_solved")}</button></div>` : ""}
+			${d.is_mine && d.status !== "Closed" ? `${formField("dk-follow", t("dk_follow_q"), true)}
+				<button class="sk-btn go wide" data-act="dk-follow" data-name="${esc(d.name)}">➤ ${t("dk_follow_send")}</button>` : ""}
 			${d.is_ceo && waiting ? `${formField("dk-cnote", t("dk_note"), true)}<div class="sk-contact">
 				<button class="sk-btn ok" data-act="dk-decide" data-dec="Approved" data-name="${esc(d.name)}">${t("dk_approve")}</button>
 				<button class="sk-btn bad" data-act="dk-decide" data-dec="Rejected" data-name="${esc(d.name)}">${t("dk_reject")}</button>
@@ -4575,6 +4578,16 @@
 			${d.is_solver || d.is_ceo ? `<a class="sk-btn wide" href="${esc(d.erp_url)}" target="_blank">${t("dk_open_erp")}</a>` : ""}
 			<button class="sk-btn wide" data-act="close-sheet">${t("back")}</button>`);
 		S.dkAi = ai;
+	}
+	// SK 9-Dec: the request as a chat, oldest first: question → reply → follow-up → reply; the last reply is the current one
+	function deskThread(d) {
+		const th = d.thread && d.thread.length ? d.thread : [{ who: "me", name: d.by, when: d.opening_date, text: d.description }];
+		const last = th[th.length - 1];
+		const wait = ["Open", "Replied", "On Hold"].includes(d.status) && last.who === "me";
+		return `<div class="sk-dkchat">${th.map((x) => `<div class="sk-dkmsg ${x.who === "me" ? "me" : "cl"} ${x.current ? "cur" : ""}">
+			<small>${x.who === "me" ? "🙋 " + esc(x.name || "") : "🤖 Claude"} · ${esc(x.when || "")}${x.current ? ` · ${t("dk_current")}` : ""}</small>
+			<div>${esc(x.text)}</div></div>`).join("")}
+			${wait ? `<div class="sk-dkmsg cl wait"><small>🤖 Claude</small><div>⏳ ${t("dk_wait_hour")}</div></div>` : ""}</div>`;
 	}
 	// SK 8-Dec "instant only": the answer shows big the moment the request is saved, with Solved / Not solved
 	function deskAnswer(r) {
@@ -4622,6 +4635,13 @@
 				closeSheet();
 				toast(act === "dk-rq-no" ? `✓ ${t("rdq_sent")}: ${r.issue}` : t("rdq_removed"));
 				return renderDesk();
+			}
+			if (act === "dk-follow") {  // SK 9-Dec: a follow-up on the same request, answered like a new question
+				if (!val("dk-follow").trim()) { toast(t("dk_follow_q"), true); return; }
+				const r = await call("desk_follow_up", { name, text: val("dk-follow") }, true);
+				clearDraft();
+				if (state.view === "problem") await renderDesk();
+				return deskSheet(r.issue);
 			}
 			if (act === "dk-ok") {
 				await call("desk_feedback", { name, ok: el.dataset.ok }, true);

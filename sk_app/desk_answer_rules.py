@@ -6,14 +6,56 @@ from __future__ import annotations
 
 from sk_app.ready_rules import words
 
-PENDING = ("Got it. Claude will reply here within a few minutes.",
-	"मिळाले. Claude काही मिनिटांत इथेच उत्तर देईल.")
+PENDING = ("Got it. Claude will reply here within 1 hour.",
+	"मिळाले. Claude 1 तासाच्या आत इथेच उत्तर देईल.")
 NOT_YOUR_ROLE = ("This question is outside of your role / profile.",
 	"हा प्रश्न तुमच्या रोल / प्रोफाइलच्या बाहेरचा आहे.")
 FOR_ALL = ("All", "", None)
 MIN_HITS = 2        # at least two real words in common
 MIN_COVER = 0.5     # and half of the question's words found in the saved answer
 OUTSIDE_COVER = 0.6  # a match in another role must be clearer before we say "outside your role"
+HOWTO_COVER = 0.75  # SK 9-Dec (ISS-2026-00049): a "how / where" question takes a saved text only on a clear match, else Claude
+HOW_WORDS = {"how", "where", "kasa", "kashi", "kase", "kuthe", "kuthay", "kaha", "kaise", "kidhar", "कसे", "कसा", "कशी", "कुठे"}
+SALES_SIDE = ("Sales", "Marketing", "Machine Shifting", "Design")
+
+# SK 9-Dec: exact tap steps for the asker's own screen (checked before the saved texts). Each word group needs one hit.
+HOWTO = (
+	{"key": "design_status", "fn": SALES_SIDE,
+		"groups": ({"design", "drawing", "डिझाइन", "ड्रॉइंग"}, {"status", "where", "kuthe", "kuthay", "kaha", "stage", "स्टेटस", "कुठे", "price"}),
+		"en": "Design status is on the deal itself:\n1. Open My Deals and tap the deal.\n2. Under the phone number, the 📐 line shows \"Design: <status>\" "
+			"and the Design price once Design has priced it.\n3. The drawing PDF from Design is under Files on the same deal.",
+		"mr": "डिझाइन स्टेटस डीलवरच दिसतो:\n1. My Deals उघडा आणि डीलवर टॅप करा.\n2. फोन नंबरखालील 📐 ओळीत \"Design: <स्टेटस>\" आणि डिझाइनने किंमत दिल्यावर "
+			"Design price दिसते.\n3. डिझाइनची ड्रॉइंग PDF त्याच डीलच्या Files मध्ये असते."},
+	{"key": "make_drawing", "fn": SALES_SIDE,
+		"groups": ({"drawing", "design", "layout", "ड्रॉइंग"}, {"make", "create", "prepare", "banvu", "banavu", "banav", "karu", "how", "kasa", "kashi",
+			"kase", "send", "बनवू", "बनवायचे", "कसे", "कशी"}),
+		"en": "Sales does not draw; Design makes the drawing from your deal:\n1. Open the deal → Customer requirement → Update: size, use, "
+			"doors / windows, AC, colour (RAL).\n2. Tap status \"Drawing\": the deal goes to Design.\n3. When Design is done, the drawing PDF appears "
+			"under Files and the 📐 Design line changes.\n4. Send it to the customer; after the customer says OK, add a note on the deal.\n"
+			"5. Tap Make quotation.",
+		"mr": "सेल्स ड्रॉइंग काढत नाही; डिझाइन तुमच्या डीलवरून ड्रॉइंग बनवते:\n1. डील उघडा → Customer requirement → Update: साईझ, वापर, "
+			"दारे / खिडक्या, AC, रंग (RAL).\n2. स्टेटस \"Drawing\" टॅप करा: डील डिझाइनकडे जाते.\n3. डिझाइनचे काम झाल्यावर ड्रॉइंग PDF Files मध्ये "
+			"येते आणि 📐 Design ओळ बदलते.\n4. ती ग्राहकाला पाठवा; ग्राहकाने OK दिल्यावर डीलवर नोट टाका.\n5. Make quotation टॅप करा."},
+)
+
+
+def _raw(question: str) -> set:
+	import re
+
+	return set(re.findall(r"[a-z0-9ऀ-ॿ]+", (question or "").lower()))
+
+
+def is_how(question: str) -> bool:
+	return bool(_raw(question) & HOW_WORDS)
+
+
+def howto(question: str, functions: list, boss: bool = False) -> dict | None:
+	"""The step-by-step answer for the asker's role, or None."""
+	w = _raw(question) | words(question)
+	for h in HOWTO:
+		if all(w & g for g in h["groups"]) and (boss or set(functions or []) & set(h["fn"])):
+			return {"state": "answered", "key": h["key"], "source": f"howto/{h['key']}", "answer_en": h["en"], "answer_mr": h["mr"]}
+	return None
 
 # Known Fact area → the function (role) it belongs to; "App rules" are build rules for Claude, never shown to staff
 FACT_AREA = {"Company": "All", "Sales": "Sales", "Finance": "Accounts", "Store": "Stores", "Purchase": "Purchase",
@@ -51,13 +93,15 @@ def in_role(fn, functions: list, boss: bool = False) -> bool:
 	return boss or fn in FOR_ALL or fn in (functions or [])
 
 
-def best(question: str, items: list, functions: list, boss: bool = False) -> dict:
+def best(question: str, items: list, functions: list, boss: bool = False, strict: bool = False) -> dict:
 	"""items: dicts with title, body, fn (function / role), source, answer_en, answer_mr.
 	Returns {"state": "answered", item...} / {"state": "outside"} / {"state": "pending"}."""
 	mine, other = None, None
+	# low confidence on a how / where question, or on a follow-up ("still not clear ..."): Claude replies instead
+	need = HOWTO_COVER if strict or is_how(question) else MIN_COVER
 	for it in items:
 		common, hits, cover = score(question, it.get("title") or "", it.get("body") or "")
-		if common < MIN_HITS or cover < MIN_COVER:
+		if common < MIN_HITS or cover < need:
 			continue
 		key = (cover, hits)
 		if in_role(it.get("fn"), functions, boss):
@@ -68,5 +112,5 @@ def best(question: str, items: list, functions: list, boss: bool = False) -> dic
 	if mine:
 		return {"state": "answered", **mine[1]}
 	if other:
-		return {"state": "outside", "source": other[1].get("source"), "answer_en": NOT_YOUR_ROLE[0], "answer_mr": NOT_YOUR_ROLE[1]}
+		return {"state": "outside", "source": other[1].get("source"), "fn": other[1].get("fn"), "answer_en": NOT_YOUR_ROLE[0], "answer_mr": NOT_YOUR_ROLE[1]}
 	return {"state": "pending", "answer_en": PENDING[0], "answer_mr": PENDING[1]}

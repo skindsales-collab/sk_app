@@ -2215,6 +2215,12 @@ def desk_feedback(name, ok):
 	return issue_desk.feedback(_me().user, name, ok)
 
 
+@frappe.whitelist(methods=["POST"])
+def desk_follow_up(name, text):
+	"""SK 9-Dec: the asker writes again under the reply; it goes back to Claude on the same request."""
+	return issue_desk.follow_up(_me(unlocked=False).user, name, text)
+
+
 @frappe.whitelist()
 def desk_ready():
 	return issue_desk.ready(_me().user)
