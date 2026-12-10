@@ -175,26 +175,52 @@ ALERTS = [
 	("missed_punch", ("[Missed punch]",), 5, True),
 	("people_app", ("People in the app",), 10, True),
 	("resume", ("📨 Resume to forward", "Resume to forward"), 15, True),
+	("import_gaps", ("Import gaps (source rows",), 5, True),
+	("pay_no_bill", ("payments are not against any bill",), 5, True),
+	("switch_gate", ("Switch gate ",), 5, False),  # one per module: never closed as a copy of another module's
 	("kpi_ai", ("[KPI]",), 10, False),  # AI actions are kept / cancelled by ai_actions itself
 ]
 ALERT_MINUTES = {k: m for k, _p, m, _h in ALERTS}
 
 
-def norm_title(title: str) -> str:
-	"""Same alert text whatever its date / count: digits out, spaces folded, lower case."""
-	import re
+# SK 10-Dec live (Samir's plan): a reply / decision to read is not 30 minutes of work: 2 minutes each, all on one line
+NOTICE = "notice"
+NOTICE_MINUTES = 2
+NOTICES = ("Reply to your request", "Your leave ", "Your request ISS-", "Good news: the change for your request",
+	"Answer to your question", 'Your question "', 'Done: "')
+SESSION_MINUTES = 15
 
-	return re.sub(r"\s+", " ", re.sub(r"\d+", "#", (title or "").strip().lower()))[:60]
+
+def is_notice(title: str) -> bool:
+	return (title or "").strip().startswith(NOTICES)
 
 
-def alert_kind(title: str, system_made: bool = False) -> str | None:
-	"""The alert kind of a work item title, or None for real work. A ToDo the scheduler made (no person gave it) is
-	grouped by its text, so the same daily reminder is one line."""
+def alert_kind(title: str) -> str | None:
+	"""The alert kind of a work item title, "notice" for a reply to read, or None for real work. Only the known texts count
+	(SK 10-Dec): a task a Claude / SK Hub session gives has the same owner (Administrator) as a scheduler alert."""
 	t = (title or "").strip()
+	if is_notice(t):
+		return NOTICE
 	for kind, pats, _m, _h in ALERTS:
 		if any(t.startswith(p) or p in t[:60] for p in pats):
 			return kind
-	return f"sys:{norm_title(t)}" if system_made else None
+	return None
+
+
+def text_minutes(text: str) -> int | None:
+	"""Standard minutes written in a task's text: "(20 min)", "[45 minutes]", "Time: 30 min", "Std 10 min".
+	"480-min tracking" or "120 min by noon" is not a time for the task."""
+	import re
+
+	m = re.search(r"[(\[]\s*(\d{1,3})\s*min(?:ute)?s?\.?\s*[)\]]|\b(?:std|time|standard|takes)\b(?:\s+(?:time|minutes))?\s*[:=]?\s*(\d{1,3})\s*min",
+		text or "", re.I)
+	n = int(m.group(1) or m.group(2)) if m else 0
+	return n if 1 <= n <= 240 else None
+
+
+def session_minutes(text: str) -> int:
+	"""A task given by a Claude / SK Hub session: the minutes in its text, else 15."""
+	return text_minutes(text) or SESSION_MINUTES
 
 
 def alert_minutes(kind: str) -> int:
@@ -203,27 +229,58 @@ def alert_minutes(kind: str) -> int:
 
 def group_alerts(items: list[dict]) -> tuple[list[dict], list[dict]]:
 	"""(real work, one line per alert kind). Alerts keep only the newest copy (latest due / date) and take the kind's
-	minutes; a 0-minute kind (noon alerts) is dropped. A copy that repeats shows how many are open."""
+	minutes; a 0-minute kind (noon alerts) is dropped. A copy that repeats shows how many are open.
+	Notices (replies to read) are one line "Replies / notices (N)", 2 minutes each, opening the newest."""
 	real, groups = [], {}
 	for it in items:
-		kind = it.get("alert") or alert_kind(it.get("title"), bool(it.get("system")))
+		kind = it.get("alert") or alert_kind(it.get("title"))
 		if not kind:
 			real.append(it)
 			continue
 		g = groups.setdefault(kind, [])
 		g.append(it)
 	alerts = []
-	for kind, copies in groups.items():
-		mins = alert_minutes(kind)
+	for kind, copies in sorted(groups.items(), key=lambda g: g[0] != NOTICE):
+		mins = NOTICE_MINUTES * len(copies) if kind == NOTICE else alert_minutes(kind)
 		if mins <= 0:
 			continue
 		newest = max(copies, key=lambda i: (str(i.get("due") or ""), str(i.get("name") or "")))
 		title = newest.get("title") or ""
-		if len(copies) > 1:
+		if kind == NOTICE:
+			title = f"Replies / notices ({len(copies)}) · उत्तरे / सूचना"
+		elif len(copies) > 1:
 			title = f"{title} ({len(copies)} open)"
 		alerts.append({**newest, "title": title, "minutes": mins, "alert": kind, "carried": False, "overdue": False,
 			"key": f"alert:{kind}"[:140]})
 	return real, alerts
+
+
+def one_per_record(items: list[dict]) -> list[dict]:
+	"""SK 10-Dec live (Rahul: the same deal as "🔥 hot" and as "deal"): one line per record. items come sorted, so the line
+	with the higher priority stays. A given task on the record takes that place, as it says what to do; two different
+	tasks on one record are two pieces of work and both stay. A carried-over line takes today's minutes."""
+	out, at = [], {}
+	for it in items:
+		title = (it.get("title") or "")[:140]
+		rec = (it.get("doctype") or "", it.get("name") or "")
+		if not rec[1]:
+			rec = ("", "", title)
+		task = str(it.get("key") or "").startswith("task:")
+		have = at.setdefault(rec, [])
+		same = next((i for i in have if (out[i].get("title") or "")[:140] == title), None)
+		if same is not None:
+			if out[same].get("carried") and not it.get("carried"):
+				out[same] = {**out[same], "minutes": it.get("minutes")}
+			continue
+		plain = next((i for i in have if not str(out[i].get("key") or "").startswith("task:")), None)
+		if have and not task:
+			continue
+		if plain is not None:
+			out[plain] = it
+			continue
+		have.append(len(out))
+		out.append(it)
+	return out
 
 
 def fill_plan(items: list[dict], cap: int = PLAN_MINUTES) -> list[dict]:
@@ -231,29 +288,25 @@ def fill_plan(items: list[dict], cap: int = PLAN_MINUTES) -> list[dict]:
 	minutes, filling `cap` minutes (60 of the 480 stay free); then one line per alert kind if there is room.
 	An item too big for what is left is skipped for a smaller one; nothing is padded."""
 	real, alerts = group_alerts(items)
-	seen, out, used = set(), [], 0
-	ordered = sorted(real, key=lambda i: (0 if i.get("carried") else 1, plan_sort_key(i))) + alerts
+	out, used = [], 0
+	ordered = one_per_record(sorted(real, key=lambda i: (0 if i.get("carried") else 1, plan_sort_key(i)))) + alerts
 	for it in ordered:
-		k = (it.get("doctype") or "", it.get("name") or "", it.get("title") or "")
-		if k in seen:
-			continue
 		m = max(1, int(it.get("minutes") or 5))
 		if used + m > cap:
 			continue
-		seen.add(k)
 		used += m
 		out.append({**it, "minutes": m})
 	return out
 
 
 def stale_copies(rows: list[dict]) -> list[str]:
-	"""Housekeeping: open alert ToDos of one person, [{name, title, system, created}] -> the names of older copies of
+	"""Housekeeping: open alert ToDos of one person, [{name, title, created}] -> the names of older copies of
 	the same kind to cancel (the newest stays). AI actions are left to ai_actions."""
 	keep_flag = {k: h for k, _p, _m, h in ALERTS}
 	groups = {}
 	for r in rows:
-		kind = alert_kind(r.get("title"), bool(r.get("system")))
-		if not kind or not keep_flag.get(kind, kind.startswith("sys:")):
+		kind = alert_kind(r.get("title"))
+		if not kind or not keep_flag.get(kind):  # notices and given tasks are never closed here
 			continue
 		groups.setdefault(kind, []).append(r)
 	out = []

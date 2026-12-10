@@ -488,14 +488,17 @@ def _role_items(user, functions, today) -> list[dict]:
 
 def pending_items(user: str, functions: list[str], today) -> list[dict]:
 	from sk_app import work
+	from sk_app.issue_desk import _claude_author
 
-	items = [_wi_to_plan(i, today) for i in _q(lambda: work.collect(user, functions[0] if functions else ""))]
-	# SK 9-Dec: a ToDo nobody gave (the scheduler made it) is a reminder; repeating ones become one plan line
-	todos = [i["name"] for i in items if i["doctype"] == "ToDo" and i["name"]]
-	system = set(frappe.get_all("ToDo", filters={"name": ["in", todos], "assigned_by": ["in", ["", "Administrator"]]}, pluck="name")) if todos else set()
-	system |= set(frappe.get_all("ToDo", filters={"name": ["in", todos], "assigned_by": ["is", "not set"]}, pluck="name")) if todos else set()
-	for i in items:
-		i["system"] = i["doctype"] == "ToDo" and i["name"] in system
+	found = _q(lambda: work.collect(user, functions[0] if functions else ""))
+	items = [_wi_to_plan(i, today) for i in found]
+	# SK 10-Dec: a task a Claude / SK Hub session gave is real work: the minutes in its text, else 15 (not the 30 default)
+	todos = [i.extra["todo"] for i in found if (i.extra or {}).get("todo")]
+	given = {t.name: t for t in frappe.get_all("ToDo", filters={"name": ["in", todos]}, fields=["name", "description", "owner", "assigned_by"])} if todos else {}
+	for wi, i in zip(found, items):
+		t = given.get((wi.extra or {}).get("todo"))
+		if t and _claude_author(t.owner) and (not t.assigned_by or _claude_author(t.assigned_by)):
+			i["minutes"] = R.session_minutes(frappe.utils.strip_html(t.description or ""))
 	return items + _role_items(user, functions, today)
 
 
@@ -504,9 +507,8 @@ def tidy_alerts(user: str) -> int:
 	copies are closed (Cancelled, comment "replaced by today's"). Runs before each plan, so old November copies go too."""
 	rows = []
 	for t in frappe.get_all("ToDo", filters={"allocated_to": user, "status": "Open"},
-			fields=["name", "description", "assigned_by", "creation", "reference_name"], limit=0):
-		rows.append({"name": t.name, "title": frappe.utils.strip_html(t.description or ""), "created": str(t.creation),
-			"system": (t.assigned_by or "Administrator") == "Administrator" and not t.reference_name})
+			fields=["name", "description", "creation"], limit=0):
+		rows.append({"name": t.name, "title": frappe.utils.strip_html(t.description or ""), "created": str(t.creation)})
 	stale = R.stale_copies(rows)
 	for name in stale:
 		frappe.db.set_value("ToDo", name, "status", "Cancelled")

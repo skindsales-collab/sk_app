@@ -189,8 +189,9 @@ def test_plan_still_fills_420_from_real_work():
 	assert 415 <= sum(p["minutes"] for p in plan) <= 420 and not any("No calls" in p["title"] for p in plan)
 
 
-def test_system_todo_repeating_text_groups_but_a_persons_todo_stays():
-	items = [{"title": f"Check stock {d} Nov", "doctype": "ToDo", "name": f"s{d}", "minutes": 30, "system": True, "due": f"2026-11-{d}"} for d in (10, 11)]
+def test_known_scheduler_alerts_group_but_a_given_task_stays():
+	items = [{"title": f"Import gaps (source rows not in ERPNext): Old CRM: {d}", "doctype": "ToDo", "name": f"s{d}", "minutes": 30, "due": f"2026-11-{d}"}
+		for d in (10, 11)]
 	items += [{"title": "Call Mr Patil about the drawing", "doctype": "ToDo", "name": "p1", "minutes": 30}]
 	real, alerts = R.group_alerts(items)
 	assert [r["name"] for r in real] == ["p1"] and len(alerts) == 1 and alerts[0]["name"] == "s11"
@@ -202,3 +203,60 @@ def test_housekeeping_closes_older_copies_of_the_same_kind():
 		{"name": "k2", "title": "[KPI] 🤖 AI · Short term · Clear late [ai:late]", "created": "2026-11-02"},
 		{"name": "x1", "title": "Call Mr Patil", "created": "2026-11-01"}, {"name": "x2", "title": "Call Mr Patil", "created": "2026-11-02"}]
 	assert R.stale_copies(rows) == ["n8", "n9"]  # newest noon alert stays; AI actions and a person's ToDos untouched
+
+
+# ---- SK 10-Dec live: notices, tasks from a Claude session, the same deal twice ----
+
+STEP0 = "[480-min tracking, Step 0 – SK approved 8-Dec] Put office thumb ID on Employee for: Samir, Rahul"
+
+
+def test_samir_replies_and_leave_are_one_reading_line_after_real_work():
+	items = [{"key": f"task:Issue:I{i}", "title": f'Reply to your request ISS-2026-0000{i} ("Question: x"): Ok', "doctype": "Issue", "name": f"I{i}",
+		"minutes": 30, "overdue": True, "due": f"2026-11-0{i}"} for i in (1, 2)]
+	items += [{"key": "task:Leave Application:L1", "title": "Your leave 2026-10-31 to 2026-10-31: Approved", "doctype": "Leave Application", "name": "L1",
+		"minutes": 30, "overdue": True, "due": "2026-10-31"}, {"key": "task:ToDo:t", "title": STEP0, "doctype": "ToDo", "name": "t", "minutes": 15},
+		{"key": "task:ToDo:m", "title": "[Missed punch] 2026-12-09: 12 to check", "doctype": "ToDo", "name": "m", "minutes": 30}]
+	plan = R.fill_plan(items)
+	assert [p["name"] for p in plan] == ["t", "I2", "m"]  # real work, the notices (newest opens), then alerts
+	assert plan[1]["title"].startswith("Replies / notices (3)") and plan[1]["minutes"] == 6
+
+
+def test_only_a_notice_text_is_a_notice():
+	assert R.is_notice("Your request ISS-2026-00001 needs a change (App change).")
+	for real in ("Write the reply to your request sheet", "Leave: Samir 2026-12-10 to 2026-12-11. HR approved, please approve.", STEP0):
+		assert R.alert_kind(real) is None
+
+
+def test_claude_session_task_is_real_work_with_text_minutes_else_15():
+	assert R.alert_kind(STEP0) is None
+	assert R.session_minutes(STEP0 + " Needed for the new 480-minute screen") == 15
+	assert R.session_minutes("Check 5 bills (20 min)") == 20 and R.session_minutes("Count rack A. Time: 45 min") == 45
+	assert R.session_minutes("Reach 120 min by noon") == 15 and R.session_minutes("x (480 min)") == 15
+
+
+def test_housekeeping_never_closes_notices_or_given_tasks():
+	rows = [{"name": f"{k}{i}", "title": t, "created": f"2026-12-0{i}"} for i in (1, 2) for k, t in
+		(("s", STEP0), ("r", "Reply to your request ISS-1: ok"), ("g", "Switch gate Home: records missing"))]
+	assert R.stale_copies(rows) == []
+
+
+def test_rahul_same_deal_is_one_line_with_the_higher_priority():
+	hot = {"key": "hot:CRM Deal:D1", "title": "🔥 ABC", "doctype": "CRM Deal", "name": "D1", "minutes": 10, "value": 500000}
+	deal = {"key": "deal:CRM Deal:D1", "title": "ABC · Cabin", "doctype": "CRM Deal", "name": "D1", "minutes": 10, "overdue": True, "due": "2026-12-01"}
+	assert [p["key"] for p in R.fill_plan([hot, deal])] == ["deal:CRM Deal:D1"]
+	assert [p["key"] for p in R.fill_plan([hot, {**deal, "overdue": False, "due": ""}])] == ["hot:CRM Deal:D1"]
+	assert [p["key"] for p in R.fill_plan([{**hot, "carried": True}, deal])] == ["hot:CRM Deal:D1"]
+
+
+def test_task_on_a_record_replaces_its_plain_line_and_two_tasks_both_stay():
+	deal = {"key": "deal:CRM Deal:D1", "title": "ABC", "doctype": "CRM Deal", "name": "D1", "minutes": 10, "overdue": True}
+	a = {"key": "task:CRM Deal:D1", "title": "⛔ [Quote] fill size", "doctype": "CRM Deal", "name": "D1", "minutes": 30}
+	b = {**a, "title": "Send the drawing"}
+	assert [p["title"] for p in R.fill_plan([deal, a])] == ["⛔ [Quote] fill size"]
+	assert {p["title"] for p in R.fill_plan([deal, a, b])} == {"⛔ [Quote] fill size", "Send the drawing"}
+
+
+def test_carried_task_takes_todays_minutes():
+	old = {"key": "task:Project:P1", "title": "[Pending] assign tasks", "doctype": "Project", "name": "P1", "minutes": 30, "carried": True}
+	plan = R.fill_plan([old, {**old, "minutes": 15, "carried": False}])
+	assert len(plan) == 1 and plan[0]["minutes"] == 15 and plan[0]["carried"]
