@@ -30,11 +30,11 @@ HOWTO = (
 		"groups": ({"drawing", "design", "layout", "ड्रॉइंग"}, {"make", "create", "prepare", "banvu", "banavu", "banav", "karu", "how", "kasa", "kashi",
 			"kase", "send", "बनवू", "बनवायचे", "कसे", "कशी"}),
 		"en": "Sales does not draw; Design makes the drawing from your deal:\n1. Open the deal → Customer requirement → Update: size, use, "
-			"doors / windows, AC, colour (RAL).\n2. Tap status \"Drawing\": the deal goes to Design.\n3. When Design is done, the drawing PDF appears "
+			"doors / windows, AC, colour (RAL).\n2. Tap 📐 Make drawing (on the lead after Qualified, or on the cabin deal): it goes to Design.\n3. When Design is done, the drawing PDF appears "
 			"under Files and the 📐 Design line changes.\n4. Send it to the customer; after the customer says OK, add a note on the deal.\n"
 			"5. Tap Make quotation.",
 		"mr": "सेल्स ड्रॉइंग काढत नाही; डिझाइन तुमच्या डीलवरून ड्रॉइंग बनवते:\n1. डील उघडा → Customer requirement → Update: साईझ, वापर, "
-			"दारे / खिडक्या, AC, रंग (RAL).\n2. स्टेटस \"Drawing\" टॅप करा: डील डिझाइनकडे जाते.\n3. डिझाइनचे काम झाल्यावर ड्रॉइंग PDF Files मध्ये "
+			"दारे / खिडक्या, AC, रंग (RAL).\n2. 📐 Make drawing टॅप करा (Qualified नंतर लीडवर, किंवा केबिन डीलवर): ते डिझाइनकडे जाते.\n3. डिझाइनचे काम झाल्यावर ड्रॉइंग PDF Files मध्ये "
 			"येते आणि 📐 Design ओळ बदलते.\n4. ती ग्राहकाला पाठवा; ग्राहकाने OK दिल्यावर डीलवर नोट टाका.\n5. Make quotation टॅप करा."},
 )
 

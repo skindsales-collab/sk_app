@@ -989,14 +989,14 @@
 		auto_blank: "leave blank: app fills", auto_gstin: "from GSTIN if blank", fl_late: "late", fl_month: "Present month", fl_cum: "Cumulative (from 1 Apr)", d_fix: "Fix", d_plan: "Plan", d_open: "Open", md_next: "next", md_late: "Late", md_today: "Today" });
 	Object.assign(T.Marathi, { k_trend: "कल", k_rising: "वाढत आहे", k_falling: "कमी होत आहे", k_actual: "प्रत्यक्ष", k_met: "लक्ष्य पूर्ण", k_missed: "लक्ष्य चुकले",
 		auto_blank: "रिकामे ठेवा: ॲप भरेल", auto_gstin: "रिकामे असल्यास GSTIN वरून", fl_late: "उशीर", fl_month: "चालू महिना", fl_cum: "एकूण (१ एप्रिल पासून)", d_fix: "पूर्ण करा", d_plan: "नियोजन", d_open: "उघडा", md_next: "पुढील", md_late: "उशीर", md_today: "आज" });
-	Object.assign(T.English, { send_design: "Send to design (AI drawing)", cust_interaction: "Customer interaction (calls and your notes)", system_notes: "System, design and mail updates", lead_send: "Qualified: send to design (cabin) / for quote (machine shifting)", design_sent: "Sent to design as deal", design_not_sent: "Not sent to design:" });
+	Object.assign(T.English, { send_design: "Send to design (AI drawing)", cust_interaction: "Customer interaction (calls and your notes)", system_notes: "System, design and mail updates", lead_send: "Make drawing: send to design (cabin) / for quote (machine shifting)", deal_send: "Make drawing: send to design", dr_change: "Make changes in drawing (send to Design)", design_sent: "Sent to design as deal", design_not_sent: "Not sent to design:" });
 	Object.assign(T.English, { qr_quote: "Quotation made from the rate card", qr_disc: "Discount waits for approval", qr_pdf: "Open quotation PDF",
 		qr_revise: "Change options / size: open the deal and tap Make quotation", qr_design: "Sent to design: the drawing and the quote price will come to you",
 		qr_ms: "Sent for quote: the quotation will come to you", qr_none: "Not sent for quote yet" });
 	Object.assign(T.Marathi, { qr_quote: "रेट कार्डवरून कोटेशन तयार", qr_disc: "डिस्काउंट मंजुरीसाठी थांबले आहे", qr_pdf: "कोटेशन PDF उघडा",
 		qr_revise: "पर्याय / साईज बदला: डील उघडा आणि Make quotation दाबा", qr_design: "डिझाईनला पाठवले: ड्रॉइंग व कोटेशनची किंमत तुम्हाला येईल",
 		qr_ms: "कोटेशनसाठी पाठवले: कोटेशन तुम्हाला येईल", qr_none: "अजून कोटेशनसाठी पाठवले नाही" });
-	Object.assign(T.Marathi, { send_design: "डिझाईनला पाठवा (AI ड्रॉइंग)", cust_interaction: "ग्राहक संवाद (कॉल आणि तुमच्या नोंदी)", system_notes: "सिस्टम, डिझाईन आणि मेल अपडेट", lead_send: "Qualified: डिझाईनला (केबिन) / कोटेशनसाठी (मशीन शिफ्टिंग) पाठवा", design_sent: "डिझाईनला डील म्हणून पाठवले", design_not_sent: "डिझाईनला पाठवले नाही:" });
+	Object.assign(T.Marathi, { send_design: "डिझाईनला पाठवा (AI ड्रॉइंग)", cust_interaction: "ग्राहक संवाद (कॉल आणि तुमच्या नोंदी)", system_notes: "सिस्टम, डिझाईन आणि मेल अपडेट", lead_send: "ड्रॉइंग बनवा: डिझाईनला (केबिन) / कोटेशनसाठी (मशीन शिफ्टिंग) पाठवा", deal_send: "ड्रॉइंग बनवा: डिझाईनला पाठवा", dr_change: "ड्रॉइंगमध्ये बदल करा (डिझाईनला पाठवा)", design_sent: "डिझाईनला डील म्हणून पाठवले", design_not_sent: "डिझाईनला पाठवले नाही:" });
 	T.English.mic_blocked = "Microphone / camera is blocked. Open Chrome → ⋮ → Settings → Site settings → Microphone (or Camera) → this site → Allow. Then come back and tap 🎤 again.";
 	T.Marathi.mic_blocked = "माईक / कॅमेरा बंद आहे. Chrome → ⋮ → Settings → Site settings → Microphone (किंवा Camera) → ही साईट → Allow. मग परत येऊन 🎤 दाबा.";
 	T.English.mic_network = "Voice needs internet. Check mobile data, or use the 🎤 on your phone keyboard (works offline for English).";
@@ -3537,8 +3537,9 @@
 				<button class="sk-btn ok wide" data-act="save-note">${t("add_note")}</button>
 				<button class="sk-btn wide sk-gap" data-act="reminder-new" data-doctype="${esc(doctype)}" data-name="${esc(name)}">⏰ + ${t("reminder")}</button></div>`}
 			${(d.products || []).length ? `<h3 class="sk-h">${t("products_for")}</h3>${productStrip(d.products)}` : ""}
-			${doctype === "CRM Lead" && doc.status && doc.status !== "New" ? `<button class="sk-btn go wide" data-act="lead-send" data-name="${esc(name)}">📐 ${t("lead_send")}</button>` : ""}
-			${doctype === "CRM Lead" && (!doc.status || doc.status === "New") ? `<p class="sk-note">${t("lead_next_call")}</p>` : ""}
+			${doctype === "CRM Lead" && !RO() && !doc.converted && ["", "Not Required"].includes(doc.design_status || "") ? `<button class="sk-btn go wide" data-act="fl-lead-send" data-name="${esc(name)}">📐 ${t("lead_send")}</button>` : ""}
+			${!RO() && !["", "Not Required", "Sent to Design"].includes(doc.design_status || "") ? `<button class="sk-btn wide sk-gap" data-act="correction" data-file="" data-fileid="">✏️ ${t("dr_change")}</button>` : ""}
+			${doctype === "CRM Deal" && !RO() && /cabin/i.test(doc.sk_segment || "cabin") && !/non/i.test(doc.sk_segment || "") && ["", "Not Required"].includes(doc.design_status || "") && !/won|lost|loss/i.test(doc.status || "") ? `<button class="sk-btn go wide sk-gap" data-act="fl-deal-send" data-name="${esc(name)}">📐 ${t("deal_send")}</button>` : ""}
 			${doctype === "CRM Deal" && d.quote_gate && d.quote_gate.can_approve_drawing ? `<button class="sk-btn go wide" data-act="drawing-ok" data-name="${esc(name)}">✅ ${t("df_approve")}</button>` : ""}
 			${doctype === "CRM Deal" && !quoteOk(d) ? missingCard(d) : ""}
 			${doctype === "CRM Deal" && quoteOk(d) ? makeQuoteBtn(d, doctype, name, t("fl_new_quote") + (oneEntry(d) ? "" : ": " + t("cq_title"))) : ""}
@@ -5832,11 +5833,17 @@
 			case "st-item": return itemSheet(S.items[i].item_code);
 			case "st-po": return receiveForm(i);
 			case "st-nopo": return receiveNoPo();
-			case "lead-send": { // SK 21-Nov: Qualified lead -> design (cabin) or quote (Non-Cabin), by the salesperson's tap only
+			case "fl-lead-send": { // SK 21-Nov: Qualified lead -> design (cabin) or quote (Non-Cabin), by the salesperson's tap only
 				el.disabled = true;
 				const r = await call("lead_to_design", { name: el.dataset.name }, true);
 				toast(r.sent ? `✓ ${t("design_sent")}: ${r.deal || ""}` : `${t("design_not_sent")} ${r.reason || ""}`, !r.sent);
 				if (r.deal) current = { doctype: "CRM Deal", name: r.deal };
+				return go("detail");
+			}
+			case "fl-deal-send": { // SK 12-Dec: "Make drawing" on a cabin deal that never went to design
+				el.disabled = true;
+				const r = await call("deal_to_design", { name: el.dataset.name }, true);
+				toast(r.sent ? `✓ ${t("design_sent")}: ${r.deal || ""}` : `${t("design_not_sent")} ${r.reason || ""}`, !r.sent);
 				return go("detail");
 			}
 			case "fl-quote": return quotationSheet(el.dataset.dt === "CRM Lead" ? null : el.dataset.name, el.dataset.dt === "CRM Lead" ? el.dataset.name : null);

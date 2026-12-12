@@ -683,6 +683,12 @@ def lead_to_design(name):
 
 
 @frappe.whitelist(methods=["POST"])
+def deal_to_design(name):
+	"""SK 12-Dec: "Make drawing" on a cabin deal that has not gone to design."""
+	return lead_w.deal_to_design(_me().user, name)
+
+
+@frappe.whitelist(methods=["POST"])
 def set_crm_status(doctype, name, status, lost_reason=None, lost_notes=None):
 	_me()
 	return lead_w.set_status(doctype, name, status, lost_reason, lost_notes)

@@ -122,6 +122,17 @@ def check_send_to_design(lead: str):
 	stop(_("Lead {0}: Send to design").format(lead), R.send_to_design(text), "send_to_design")
 
 
+def check_deal_to_design(deal: str):
+	"""SK 12-Dec ("make drawing option ... not coming"): the same Row 3 check when a deal is sent to design from the deal."""
+	meta = frappe.get_meta("CRM Deal")
+	d = frappe.db.get_value("CRM Deal", deal, ["lead"] + (["sk_product"] if meta.has_field("sk_product") else []), as_dict=True) or {}
+	refs = [("CRM Deal", deal)] + ([("CRM Lead", d.lead)] if d.get("lead") else [])
+	notes = " ".join(c for dt, n in refs for c in frappe.get_all("FCRM Note", filters={"reference_doctype": dt, "reference_docname": n},
+		pluck="content", limit=20)) if frappe.db.exists("DocType", "FCRM Note") else ""
+	text = " ".join(x for x in (d.get("sk_product"), frappe.utils.strip_html(notes or "")) if x)
+	stop(_("Deal {0}: Make drawing").format(deal), R.send_to_design(text), "send_to_design")
+
+
 def _submit(step: str, fn):
 	def hook(doc, method=None):
 		if not _skip():

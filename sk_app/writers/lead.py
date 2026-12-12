@@ -322,6 +322,35 @@ def send_to_design(user: str, lead: str) -> dict:
 				"reference_docname": deal}).insert(ignore_permissions=True)
 	return {"sent": True, "deal": deal, "status_set": status_set}
 
+# design statuses after which a deal may be sent to design again from the deal itself
+DESIGN_OPEN = ("", "Not Required")
+
+
+def deal_to_design(user: str, deal: str) -> dict:
+	"""SK 12-Dec ("make drawing option was given in SK App but it is not coming"): a cabin deal that never went to design
+	(made by Convert to deal, or marked Not Required) gets "Make drawing" on the deal itself: Design Status
+	"Sent to Design", after the same check of the requirement and size as from the lead."""
+	_check("CRM Deal", deal, "write")
+	doc = frappe.get_doc("CRM Deal", deal)
+	seg = doc.get("sk_segment")
+	if seg and main_of(sub_of(seg)) != CABIN:
+		return {"sent": False, "reason": _("Only Cabin enquiries go to design")}
+	field = _design_status_field("CRM Deal")
+	if not field:
+		return {"sent": False, "reason": _("Design status field not found")}
+	if (doc.get(field) or "") not in DESIGN_OPEN:
+		return {"sent": False, "reason": _("Already with Design: {0}").format(doc.get(field))}
+	from sk_app.step_gates import check_deal_to_design
+
+	check_deal_to_design(deal)
+	doc.set(field, SENT_STATUS)
+	doc.flags.ignore_permissions = True
+	doc.save()
+	frappe.get_doc({"doctype": "Comment", "comment_type": "Info", "reference_doctype": "CRM Deal", "reference_name": deal,
+		"content": f"Make drawing: sent to Design from SK App by {frappe.utils.get_fullname(user)}"}).insert(ignore_permissions=True)
+	return {"sent": True, "deal": deal}
+
+
 def request_correction(user: str, doctype: str, name: str, text: str | None = None, file: str | None = None,
 		photo: str | None = None) -> dict:
 	"""Salesperson's drawing correction from the phone: CRM comment (+ marked-up photo) and Design Status

@@ -59,7 +59,7 @@ def test_swati_design_status_gets_the_deal_steps():
 def test_swati_make_drawing_gets_the_design_flow():
 	out = r.howto("How I can make the drawing in app", ["Sales"])
 	assert out["key"] == "make_drawing"
-	for step in ("Customer requirement", "Update", "\"Drawing\"", "Files", "Make quotation"):
+	for step in ("Customer requirement", "Update", "Make drawing", "Files", "Make quotation"):
 		assert step in out["answer_en"]
 	assert r.howto("ड्रॉइंग कसे बनवू", ["Sales"])["key"] == "make_drawing"
 
