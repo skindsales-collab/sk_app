@@ -315,9 +315,9 @@ def my_leads():
 	now = now_datetime()
 	leads = rank_items(work.open_leads(profile.user), now)
 	deals = rank_items(work.open_deals(profile.user), now)
-	from sk_app.cold_calls import FIELD, has_field
+	from sk_app import cold_queue
 
-	cold = frappe.db.count("CRM Lead", {"lead_owner": profile.user, "converted": 0, FIELD: 1}) if has_field() else 0
+	cold = cold_queue.counts(profile.user)["left"]  # SK 12-Dec: today's cold calls (Marketing-list Contacts, never leads)
 	out = {"leads": [_item_dict(i) for i in leads], "deals": [_item_dict(i) for i in deals], "cold": cold}
 	_flag_repeats(out["leads"])
 	return out
@@ -1298,9 +1298,24 @@ def store_open_pos():
 
 @frappe.whitelist()
 def cold_calls(q=None):
-	from sk_app import cold_calls as cc
+	"""SK 12-Dec Approve Rev2: today's cold calls from the Marketing-list Contacts (never CRM Leads)."""
+	from sk_app import cold_queue
 
-	return cc.cold_list(_me().user, q)
+	return cold_queue.today_list(_me().user, q)
+
+
+@frappe.whitelist(methods=["POST"])
+def cold_result(contact, result, later=None, note=None):
+	from sk_app import cold_queue
+
+	return cold_queue.save(_me().user, contact, result, later, note)
+
+
+@frappe.whitelist()
+def cold_profile(contact):
+	from sk_app import cold_queue
+
+	return cold_queue.profile_text(_me().user, contact)
 
 
 @frappe.whitelist(methods=["POST"])

@@ -490,6 +490,18 @@ def morning() -> dict:
 					add([email], _("480-minute day: {0} of your team under 50%").format(len(mine)), time480.mail_html(mine, yday), 0, boss)
 	except Exception:
 		frappe.log_error("SK App morning mail: 480-minute section")
+	# 3c. SK 12-Dec Approve Rev2: yesterday's cold calls per caller (calls, interested, left), inside the same one mail
+	try:
+		from sk_app import cold_queue
+
+		yday = frappe.utils.add_days(nowdate(), -1)
+		cold = cold_queue.team_counts(yday)
+		if cold:
+			to = routes.get("summary") or [frappe.db.get_value("User", u, "email") for u in ceos]
+			add(to, _("Cold calls: {0} done, {1} interested").format(sum(r["done"] for r in cold), sum(r["interested"] for r in cold)),
+				cold_queue.mail_html(cold, yday), 0)
+	except Exception:
+		frappe.log_error("SK App morning mail: cold calling section")
 	# 4. the CEO's count summary
 	summary_to = routes.get("summary") or [frappe.db.get_value("User", u, "email") for u in ceos]
 	add(summary_to, _("Summary: {0} open items, {1} people").format(len(rows), len(by)), summary_html(by, new, fixed_by_user, names, rows), 0)

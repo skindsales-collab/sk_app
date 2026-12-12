@@ -29,7 +29,8 @@ scheduler_events = {
 	"hourly": ["sk_app.deal_quotes.sync", "sk_app.lead_follow.hourly", "sk_app.guide.hourly", "sk_app.day_report.auto_reports", "sk_app.activities.noon_nudge", "sk_app.mailbox.remind",
 		"sk_app.hiring.hourly",  # SK 17-Nov hiring: 48 h hand-over to HR, interview reminders, 6-month and 7-day clean-ups
 		"sk_app.old_crm_load.hourly",  # SK 6-Nov: old CRM leads SK uploads as a File are loaded once
-		"sk_app.time480.hourly"],  # SK 8-Dec 480-minute day: 9 AM - 8 PM count + 12 noon under-120 card
+		"sk_app.time480.hourly",
+		"sk_app.cold_queue.migrate_batch"],  # SK 12-Dec cold calling: batches loaded as "Cold call <date> <caller>"  # SK 8-Dec 480-minute day: 9 AM - 8 PM count + 12 noon under-120 card
 	# IndiaMART / JustDial / GeM mails to the team mailboxes become CRM leads (free route, point 14)
 	"cron": {"*/5 * * * *": ["sk_app.lead_sources.scan", "sk_app.mailbox.link_known", "sk_app.mailbox.route_suppliers", "sk_app.mailbox.auto_leads"],
 		# SK 27-Oct: the AI's actions to lift each graph, every morning before work
@@ -54,7 +55,9 @@ scheduler_events = {
 		# SK 14-Nov "approve": the night check of all data since 1-Apr, after the payment linking and login runs above
 		"55 23 * * *": ["sk_app.core.night_check.nightly"],
 		# SK 17-Nov hiring: 10 AM and 4 PM Mon-Sat, the HR owners forward the WhatsApp resumes to the HR Gmail
-		"0 10,16 * * 1-6": ["sk_app.hiring.resume_forward_reminder"]},
+		"0 10,16 * * 1-6": ["sk_app.hiring.resume_forward_reminder"],
+		# SK 12-Dec Approve Rev2: Monday 7 AM, next 200 cold calls per caller, 40 a day
+		"0 7 * * 1": ["sk_app.cold_queue.weekly_assign"]},
 }
 
 doc_events = {

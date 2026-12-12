@@ -17,6 +17,9 @@ OUTSIDE_COVER = 0.6  # a match in another role must be clearer before we say "ou
 HOWTO_COVER = 0.75  # SK 9-Dec (ISS-2026-00049): a "how / where" question takes a saved text only on a clear match, else Claude
 HOW_WORDS = {"how", "where", "kasa", "kashi", "kase", "kuthe", "kuthay", "kaha", "kaise", "kidhar", "कसे", "कसा", "कशी", "कुठे"}
 SALES_SIDE = ("Sales", "Marketing", "Machine Shifting", "Design")
+# SK 12-Dec Approve Rev2 (ISS-2026-00056 got "outside your role"): cold calling / marketing list is Sales work
+COLD_WORDS = {"cold", "calling", "marketing", "kold", "कोल्ड", "मार्केटिंग"}
+COLD_FNS = ("Sales", "Marketing", "Machine Shifting")
 
 # SK 9-Dec: exact tap steps for the asker's own screen (checked before the saved texts). Each word group needs one hit.
 HOWTO = (
@@ -36,6 +39,16 @@ HOWTO = (
 		"mr": "सेल्स ड्रॉइंग काढत नाही; डिझाइन तुमच्या डीलवरून ड्रॉइंग बनवते:\n1. डील उघडा → Customer requirement → Update: साईझ, वापर, "
 			"दारे / खिडक्या, AC, रंग (RAL).\n2. 📐 Make drawing टॅप करा (Qualified नंतर लीडवर, किंवा केबिन डीलवर): ते डिझाइनकडे जाते.\n3. डिझाइनचे काम झाल्यावर ड्रॉइंग PDF Files मध्ये "
 			"येते आणि 📐 Design ओळ बदलते.\n4. ती ग्राहकाला पाठवा; ग्राहकाने OK दिल्यावर डीलवर नोट टाका.\n5. Make quotation टॅप करा."},
+	{"key": "cold_calling", "fn": COLD_FNS,
+		"groups": ({"cold", "kold", "कोल्ड"}, {"call", "calls", "calling", "data", "list", "where", "kuthe", "how", "kasa", "कॉल", "डेटा", "कुठे"}),
+		"en": "Cold calling is in the app under My Leads → 🧊 Cold Calling (these are Marketing-list contacts, not leads):\n1. Every Monday "
+			"the app gives you that week's calls, 40 a day.\n2. Tap 📞 to call. After the call tap one result: Not picked / Not interested / "
+			"Call later (pick the date) / Interested.\n3. Not picked and Call later come back on their date by themselves.\n4. Interested opens "
+			"New Lead already filled: add the need (size, site, when) and save. Only then it becomes a lead.",
+		"mr": "कोल्ड कॉलिंग अ‍ॅपमध्ये My Leads → 🧊 Cold Calling मध्ये आहे (हे मार्केटिंग यादीतील कॉन्टॅक्ट आहेत, लीड नाहीत):\n1. दर सोमवारी "
+			"अ‍ॅप त्या आठवड्याचे कॉल देते, रोज 40.\n2. 📞 दाबून कॉल करा. कॉलनंतर एक निकाल दाबा: उचलला नाही / रस नाही / नंतर कॉल (तारीख निवडा) / "
+			"रस आहे.\n3. उचलला नाही आणि नंतर कॉल त्यांच्या तारखेला आपोआप परत येतात.\n4. रस आहे दाबल्यावर New Lead भरलेला उघडतो: गरज "
+			"(साईझ, साईट, कधी) लिहा आणि सेव्ह करा. तेव्हाच तो लीड बनतो."},
 )
 
 
@@ -97,6 +110,8 @@ def best(question: str, items: list, functions: list, boss: bool = False, strict
 	"""items: dicts with title, body, fn (function / role), source, answer_en, answer_mr.
 	Returns {"state": "answered", item...} / {"state": "outside"} / {"state": "pending"}."""
 	mine, other = None, None
+	# cold calling / marketing list asked by a sales-side person: always their own work, never "outside your role"
+	cold_q = bool(_raw(question) & COLD_WORDS) and bool(set(functions or []) & set(COLD_FNS))
 	# low confidence on a how / where question, or on a follow-up ("still not clear ..."): Claude replies instead
 	need = HOWTO_COVER if strict or is_how(question) else MIN_COVER
 	for it in items:
@@ -104,13 +119,13 @@ def best(question: str, items: list, functions: list, boss: bool = False, strict
 		if common < MIN_HITS or cover < need:
 			continue
 		key = (cover, hits)
-		if in_role(it.get("fn"), functions, boss):
+		if in_role(it.get("fn"), functions, boss) or (cold_q and it.get("fn") in SALES_SIDE):
 			if not mine or key > mine[0]:
 				mine = (key, it)
 		elif cover >= OUTSIDE_COVER and (not other or key > other[0]):
 			other = (key, it)
 	if mine:
 		return {"state": "answered", **mine[1]}
-	if other:
+	if other and not cold_q:
 		return {"state": "outside", "source": other[1].get("source"), "fn": other[1].get("fn"), "answer_en": NOT_YOUR_ROLE[0], "answer_mr": NOT_YOUR_ROLE[1]}
 	return {"state": "pending", "answer_en": PENDING[0], "answer_mr": PENDING[1]}

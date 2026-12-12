@@ -68,6 +68,8 @@ def _auto(user: str, day) -> dict:
 	span = ["between", [f"{day} 00:00:00", f"{day} 23:59:59"]]
 	out["quotes_sent"] = frappe.db.count("Quotation", {"owner": user, "creation": span, "docstatus": ["<", 2], "amended_from": ["is", "not set"]})
 	out["revised_quotes"] = frappe.db.count("Quotation", {"owner": user, "creation": span, "docstatus": ["<", 2], "amended_from": ["is", "set"]})
+	# SK 12-Dec: each result tapped on the Cold Calling screen counts (one Work Book "Cold call" entry on the Contact)
+	out["cold_calls"] = frappe.db.count("SK Work Log", {"user": user, "date": day, "work_type": "Cold call", "reference_doctype": "Contact"})
 	return out
 
 

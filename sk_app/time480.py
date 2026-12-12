@@ -429,13 +429,12 @@ def _role_items(user, functions, today) -> list[dict]:
 			add(_q(lambda: frappe.get_all("CRM Deal", filters={"deal_owner": user, "status": ["like", "%egotiation%"]},
 				fields=["name", "organization", "deal_value", "expected_closure_date", "creation"], limit=20)),
 				"hot", lambda r: f"🔥 {r.organization or r.name}", "CRM Deal", m("deal_stage", 10), "expected_closure_date", "deal_value")
-		from sk_app import cold_calls
+		from sk_app import cold_queue
 
-		cold = _q(lambda: cold_calls.cold_list(user))
-		fresh = [c for c in cold if not c.get("calls")][:20]
-		if fresh:
-			out.append({"key": f"cold:{today}", "title": f"🧊 Cold calls: {len(fresh)} from your list", "doctype": "", "name": "",
-				"minutes": len(fresh) * m("cold_call", 3), "overdue": False, "due": "", "value": 0, "age": 0})
+		left = _q(lambda: cold_queue.counts(user, today)["left"], 0)  # SK 12-Dec: today's calls from the Cold Calling screen
+		if left:
+			out.append({"key": f"cold:{today}", "title": f"🧊 Cold calls: {left} on your list today", "doctype": "", "name": "",
+				"minutes": left * m("cold_call", 3), "overdue": False, "due": "", "value": 0, "age": 0})
 	if "Purchase" in roles or "Machine Shifting" in functions:
 		add(_q(lambda: frappe.get_all("Purchase Order", filters={"owner": user, "docstatus": 1, "status": ["in", ["To Receive and Bill", "To Receive"]]},
 			fields=["name", "supplier", "schedule_date", "grand_total", "creation"], limit=20)),

@@ -88,3 +88,12 @@ def test_follow_up_uses_a_saved_answer_only_on_a_strong_match():
 	net = [item("Daily photo upload fails on site", "Check the mobile network and try again from Site jobs.", "All", "net")]
 	assert r.best("photo upload not working", net, ["Sales"])["state"] == "answered"
 	assert r.best("photo upload not working", net, ["Sales"], strict=True)["state"] == "pending"
+
+
+def test_cold_calling_is_sales_work():
+	out = r.howto("Where is the cold calling data in app", ["Sales"])
+	assert out["key"] == "cold_calling" and "Cold Calling" in out["answer_en"]
+	items = [{"title": "cold calling marketing list data upload", "body": "marketing team cold calling data list", "fn": "Marketing",
+		"source": "x", "answer_en": "a", "answer_mr": ""}]
+	assert r.best("cold calling marketing data list upload", items, ["Sales"])["state"] == "answered"
+	assert r.best("cold calling marketing data list upload", items, ["Accounts"])["state"] == "outside"
