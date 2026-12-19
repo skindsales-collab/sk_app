@@ -91,7 +91,9 @@ def instant(user: str, kind: str, text: str, functions: list, boss: bool = False
 	follow: a follow-up under an earlier reply: a saved answer is used only on a strong match."""
 	if kind == "Suggestion":
 		return {"state": "pending", "answer_en": rules.PENDING[0], "answer_mr": rules.PENDING[1]}
-	intent = rules.live_intent(text)
+	# SK 19-Dec (ISS-2026-00061): a Problem ("my quotation is not moving ...") is not a question about one's own
+	# counts; the live figures answer only a Question
+	intent = rules.live_intent(text) if kind == "Question" else None
 	if intent:
 		try:
 			got = _live(user, intent)

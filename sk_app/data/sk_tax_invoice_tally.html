@@ -108,7 +108,7 @@ its ERPNext address record, never SK Ind Tech's picture; mail info@skind.tech -#
 {%- endfor %}
 {%- set tterms = doc.terms or "" -%}
 {%- set fill = 290 - 14 * ns.lines - (18 if doc.rounding_adjustment else 0) - ((34 + 14 * ((frappe.utils.strip_html(tterms)|length) // 110 + tterms.count("<br") + tterms.count("</p>"))) if (tterms and dt_ != "Delivery Note") else 0) -%}
-<tr style="height:{{ [6, [fill, 40]|min]|max }}px"><td></td><td></td><td></td><td></td><td></td><td></td><td></td></tr>
+<tr style="height:{{ [6, fill]|max }}px"><td></td><td></td><td></td><td></td><td></td><td></td><td></td></tr>
 {%- for t in tax_rows|sort(attribute="o") %}{% if t.amt %}
 <tr><td></td><td class="r">{{ t.label }}{% if t.rate %} @ {{ "%g"|format(t.rate) }}%{% endif %}</td><td></td><td></td><td></td><td></td><td class="r">{{ inr(t.amt) }}</td></tr>
 {% endif %}{%- endfor %}

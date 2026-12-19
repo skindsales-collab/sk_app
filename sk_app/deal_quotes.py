@@ -346,10 +346,77 @@ def link_loose_quotations() -> int:
 	return n
 
 
+# ---------- SK 19-Dec (Swati ISS-2026-00061, HO-2026-021974): a submitted quote moves its deal to the Quotation stage ----------
+
+def _quote_stage() -> str | None:
+	"""The CRM Deal Status of the Quotation step ("Proposal/Quotation")."""
+	from sk_app.lead_status import step_of
+
+	for s in frappe.get_all("CRM Deal Status", fields=["name"], order_by="position asc"):
+		if step_of(s.name, deal=True) == "Quotation":
+			return s.name
+	return None
+
+
+EARLY_STEPS = ("New", "Qualified", "Drawing")
+
+
+def move_deal_to_quotation(deal: str, quote: str | None = None) -> bool:
+	"""A deal still before Quotation (Qualification / Drawing) goes to the Quotation stage. A later or closed stage
+	(Negotiation, Won, Lost) is never moved back."""
+	from sk_app.lead_status import is_closed, step_of
+
+	stage = _quote_stage()
+	status = frappe.db.get_value("CRM Deal", deal, "status")
+	if not stage or not status or status == stage or is_closed(status) or step_of(status, deal=True) not in EARLY_STEPS:
+		return False
+	doc = frappe.get_doc("CRM Deal", deal)
+	doc.status = stage
+	from sk_app.gates import status_missing
+
+	if status_missing("CRM Deal", doc, stage):  # the stage's own data check (gate) still decides; nothing is forced
+		return False
+	doc.flags.ignore_permissions = True
+	doc.save()
+	frappe.get_doc({"doctype": "Comment", "comment_type": "Info", "reference_doctype": "CRM Deal", "reference_name": deal,
+		"content": f"Stage {status} → {stage}: quotation {quote or ''} submitted (SK App)"}).insert(ignore_permissions=True)
+	return True
+
+
+def on_quote_submit(doc, method=None):
+	"""Quotation on_submit. Never stops the submit."""
+	deal = doc.get("crm_deal") if doc.meta.has_field("crm_deal") else None
+	if not deal or not frappe.db.exists("CRM Deal", deal):
+		return
+	try:
+		move_deal_to_quotation(deal, doc.name)
+	except Exception:
+		frappe.log_error(f"SK App deal {deal} to Quotation stage")
+
+
+def catch_up_stages() -> int:
+	"""Deals with a submitted quote that are still before the Quotation stage (before this fix)."""
+	if not _ready():
+		return 0
+	n = 0
+	for q in frappe.get_all("Quotation", filters={"docstatus": 1, "crm_deal": ["is", "set"]}, fields=["name", "crm_deal"],
+			order_by="creation desc", limit=0):
+		try:
+			if frappe.db.exists("CRM Deal", q.crm_deal) and move_deal_to_quotation(q.crm_deal, q.name):
+				n += 1
+		except Exception:
+			frappe.log_error(f"SK App deal {q.crm_deal} to Quotation stage")
+	return n
+
+
 def sync() -> int:
 	"""Hourly and on deploy: every deal with a quote file or a design quote value and no Quotation yet."""
 	if not _ready():
 		return 0
+	try:
+		catch_up_stages()
+	except Exception:
+		frappe.log_error("SK App deals to Quotation stage")
 	deals = {f.attached_to_name for f in frappe.get_all("File", filters={"attached_to_doctype": "CRM Deal", "file_name": ["like", "%quot%"]},
 		fields=["attached_to_name"], limit=0)}
 	for f in _fields():
