@@ -16,3 +16,4 @@ sk_app.patches.add_sales_reviewer_role
 sk_app.patches.deal_stage_drawing_8dec
 sk_app.patches.payment_zero_rows_8dec
 sk_app.patches.desk_to_claude_8dec
+sk_app.patches.rfq_mails_resort_23dec

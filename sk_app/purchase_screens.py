@@ -132,8 +132,10 @@ def badges(user: str, functions: list[str]) -> dict:
 	if "Management" in functions:
 		from sk_app.purchase_screens import req_badges
 
+		from sk_app.commission import badge as comm_badge
+
 		out["po_approvals"] = frappe.db.count("Purchase Order", {"docstatus": 0, "sk_needs_ceo": 1}) \
-			+ req_badges(user, functions).get("po_approvals", 0)
+			+ req_badges(user, functions).get("po_approvals", 0) + comm_badge(user)
 	return {k: v for k, v in out.items() if v}
 
 

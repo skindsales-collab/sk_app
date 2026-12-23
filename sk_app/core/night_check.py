@@ -502,6 +502,16 @@ def morning() -> dict:
 				cold_queue.mail_html(cold, yday), 0)
 	except Exception:
 		frappe.log_error("SK App morning mail: cold calling section")
+	# 3d. SK 23-Dec: agent commission lines (due, paid without order link, promises waiting for SK), same one mail
+	try:
+		from sk_app import commission
+
+		cl = commission.night_lines()
+		if cl:
+			to = routes.get("summary") or [frappe.db.get_value("User", u, "email") for u in ceos]
+			add(to, _("Agent commission: {0} lines").format(len(cl)), "<ul>" + "".join(f"<li>{frappe.utils.escape_html(x)}</li>" for x in cl) + "</ul>", 0)
+	except Exception:
+		frappe.log_error("SK App morning mail: commission section")
 	# 4. the CEO's count summary
 	summary_to = routes.get("summary") or [frappe.db.get_value("User", u, "email") for u in ceos]
 	add(summary_to, _("Summary: {0} open items, {1} people").format(len(rows), len(by)), summary_html(by, new, fixed_by_user, names, rows), 0)

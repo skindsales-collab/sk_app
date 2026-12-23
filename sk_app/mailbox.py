@@ -423,6 +423,20 @@ COMPLAINT_WORDS = ("complaint", "complain", "leak", "seepage", "damage", "broken
 	"still not", "no response")
 
 
+# SK 23-Dec (auto quote from mail, item 1): Continual's three RFQ mails were filed as Complaint because the mail asked us
+# to "Mention Warranty". A request for quotation, or a cabin size like 4 x 4 x 8, is an enquiry first; words such as
+# "urgent", "requirement" or "warranty" never turn an RFQ into a complaint.
+RFQ_WORDS = ("request for quotation", "request for quote", "rfq", "quotation for", "send quotation", "send your quotation",
+	"share your quotation", "share quotation", "best quotation", "competitive quotation", "kindly quote", "please quote",
+	"quote for", "best rate", "best price", "your best offer")
+SIZE_RE = re.compile(r"\b\d{1,3}(?:\.\d)?\s*(?:ft|feet|')?\s*[x×*]\s*\d{1,3}(?:\.\d)?\b", re.I)
+
+
+def is_rfq(subject: str | None, text: str | None) -> bool:
+	body = f"{subject or ''}\n{(text or '')[:3000]}".lower()
+	return any(w in body for w in RFQ_WORDS) or bool(SIZE_RE.search(body))
+
+
 def is_enquiry(sender: str | None, subject: str | None, text: str | None) -> bool:
 	return mail_kind(sender, subject, text) == "lead"
 
@@ -433,6 +447,8 @@ def mail_kind(sender: str | None, subject: str | None, text: str | None) -> str:
 	s, body = (sender or "").lower(), f"{subject or ''}\n{(text or '')[:3000]}".lower()
 	if not s or any(w in s for w in NOT_LEAD_SENDERS):
 		return "other"
+	if is_rfq(subject, text):
+		return "lead"
 	from sk_app import claude
 
 	kind = claude.mail_kind(subject or "", text or "")
@@ -471,61 +487,101 @@ def auto_leads() -> int:
 	box_of, made = _account_boxes(), 0
 	for r in _received(boxes, since=add_days(now_datetime(), -2), by="creation", fields=["sender", "sender_full_name", "subject", "text_content", "content"],
 			filters={"sk_mail_status": ["in", ["", None, "New"]], "communication_date": [">=", add_days(now_datetime(), -RECENT_DAYS)]}):
-		if r.reference_doctype in ("CRM Lead", "CRM Deal") or lead_sources.source_of(r.sender, r.subject) \
-				or _box_of(r, boxes, box_of) not in boxes:
-			continue  # on a lead already, a portal mail (lead_sources.scan), or moved to another team (supplier → Purchase)
-		from sk_app.lead_mail_rules import private_or_internal
-
-		sender = (r.sender or "").strip().lower()
-		if private_or_internal(sender, r.subject, boxes) or _staff_or_supplier(sender):
-			continue  # SK 23-Nov: our own, staff, supplier, salary / PF / password mails are never leads
-		text = lead_sources.mail_text(r.text_content, r.content)  # PR D: the part that holds the mail
-		kind = mail_kind(r.sender, r.subject, text)
-		if kind == "complaint" or (kind == "lead" and _customer_of(r.sender.strip().lower())):
-			# a complaint (or a mail from an existing customer) is never a lead: the team registers it in Complaints
-			_set(r.name, sk_mail_status="Complaint" if kind == "complaint" else "New")
-			if kind == "complaint":
-				box = _box_of(r, boxes, box_of)
-				_notify([p.user for p in people_of(box)], f"Customer complaint by mail ({box}): {r.subject or ''}", "Communication", r.name)
-			continue
-		if kind != "lead":
-			continue
-		try:
-			data = lead_sources.parse_mail(r.subject, text, "Email")
-			if "@skind.tech" in (data.get("email") or "").lower():
-				data["email"] = None  # our own address printed in the mail is not the customer's
-			# SK 23-Nov (live error every 4 min): a signature line "*E-mail :** x@y.com *" gave "** x@y.com *"; only the
-			# plain address is kept, else the sender's
-			found = re.findall(r"[\w.+-]+@[\w-]+\.[\w.-]+", data.get("email") or "")
-			data["email"] = (found[0].strip(".") if found else "") or r.sender.strip()
-			if any(w in data["email"].lower() for w in NOT_LEAD_SENDERS):
-				continue
-			# PR D (SK 15-Nov): "Purchase" from purchase@gurudattaforging.com is not a person; the company comes from the domain
-			from sk_app.lead_mail_rules import sender_name
-
-			person, company = sender_name(r.sender_full_name, r.sender, data.get("organization"))
-			data["first_name"] = person or data["first_name"] or company or "Enquiry"
-			data["organization"] = data.get("organization") or company
-			box = _box_of(r, boxes, box_of)
-			# SK 23-Nov checker: a mail lead always has a segment: the words of the mail first, else the box it came to
-			from sk_app.segments import sub_of
-
-			data["segment"] = sub_of(data.get("segment")) or lead_sources.segment_of(f"{r.subject or ''} {text}") or BOX_SEGMENT.get(box)
-			sks = frappe.get_cached_doc("SK App Settings")
-			owner = sks.get("lead_owner_noncabin") if box == "service@skind.tech" else sks.get("lead_owner_cabin") if box == "cabin@skind.tech" else None
-			# SK 27-Oct: "need to confirm that this is new lead": an existing lead / deal (any age) of the same e-mail gets
-			# the mail instead; a new one says it came by itself so the owner confirms it (else Junk Lead)
-			known = _known_today(data["email"].lower()) or _same_mail_lead(sender, r.subject)
-			if known:
-				_set(r.name, reference_doctype=known[0], reference_name=known[1], sk_mail_status="Taken", sk_taken_by=known[2])
-				continue
-			res = lead_sources.make_lead(data, "Email", owner=owner, note=f"Auto lead from mail to {box}: {r.subject or ''}\n"
-				"Please confirm: call the customer; if it is not a real new enquiry, set status Junk Lead.")
-			_set(r.name, reference_doctype="CRM Lead", reference_name=res["lead"], sk_mail_status="Lead made")
-			made += 1 if res["new"] else 0
-		except Exception:
-			frappe.log_error(f"SK App lead from mail {r.name}")
+		made += _lead_from(r, boxes, box_of)
 	return made
+
+
+def _lead_from(r, boxes, box_of) -> int:
+	"""One received mail -> CRM lead (or a link to the known lead / deal, or the Complaint box)."""
+	from sk_app import lead_sources
+
+	if r.reference_doctype in ("CRM Lead", "CRM Deal") or lead_sources.source_of(r.sender, r.subject) \
+			or _box_of(r, boxes, box_of) not in boxes:
+		return 0  # on a lead already, a portal mail (lead_sources.scan), or moved to another team (supplier → Purchase)
+	from sk_app.lead_mail_rules import private_or_internal
+
+	sender = (r.sender or "").strip().lower()
+	if private_or_internal(sender, r.subject, boxes) or _staff_or_supplier(sender):
+		return 0  # SK 23-Nov: our own, staff, supplier, salary / PF / password mails are never leads
+	text = lead_sources.mail_text(r.text_content, r.content)  # PR D: the part that holds the mail
+	kind = mail_kind(r.sender, r.subject, text)
+	customer = _customer_of(r.sender.strip().lower()) if kind == "lead" else None
+	if kind == "complaint" or (customer and not is_rfq(r.subject, text)):
+		# a complaint (or a mail from an existing customer) is never a lead: the team registers it in Complaints
+		_set(r.name, sk_mail_status="Complaint" if kind == "complaint" else "New")
+		if kind == "complaint":
+			box = _box_of(r, boxes, box_of)
+			_notify([p.user for p in people_of(box)], f"Customer complaint by mail ({box}): {r.subject or ''}", "Communication", r.name)
+		return 0
+	if kind != "lead":
+		return 0
+	try:
+		data = lead_sources.parse_mail(r.subject, text, "Email")
+		if "@skind.tech" in (data.get("email") or "").lower():
+			data["email"] = None  # our own address printed in the mail is not the customer's
+		# SK 23-Nov (live error every 4 min): a signature line "*E-mail :** x@y.com *" gave "** x@y.com *"; only the
+		# plain address is kept, else the sender's
+		found = re.findall(r"[\w.+-]+@[\w-]+\.[\w.-]+", data.get("email") or "")
+		data["email"] = (found[0].strip(".") if found else "") or r.sender.strip()
+		if any(w in data["email"].lower() for w in NOT_LEAD_SENDERS):
+			return 0
+		# PR D (SK 15-Nov): "Purchase" from purchase@gurudattaforging.com is not a person; the company comes from the domain
+		from sk_app.lead_mail_rules import sender_name
+
+		person, company = sender_name(r.sender_full_name, r.sender, data.get("organization"))
+		data["first_name"] = person or data["first_name"] or company or "Enquiry"
+		data["organization"] = data.get("organization") or company
+		box = _box_of(r, boxes, box_of)
+		# SK 23-Nov checker: a mail lead always has a segment: the words of the mail first, else the box it came to
+		from sk_app.segments import sub_of
+
+		data["segment"] = sub_of(data.get("segment")) or lead_sources.segment_of(f"{r.subject or ''} {text}") or BOX_SEGMENT.get(box)
+		sks = frappe.get_cached_doc("SK App Settings")
+		owner = sks.get("lead_owner_noncabin") if box == "service@skind.tech" else sks.get("lead_owner_cabin") if box == "cabin@skind.tech" else None
+		if customer:  # SK 23-Dec: an RFQ from an existing customer goes to that customer's own salesperson (Continual -> Swati)
+			from sk_app.sales_owner import deal_owner_of
+
+			owner = deal_owner_of(customer) or owner
+			data["organization"] = frappe.db.get_value("Customer", customer, "customer_name") or data.get("organization")
+		# SK 27-Oct: "need to confirm that this is new lead": an existing lead / deal (any age) of the same e-mail gets
+		# the mail instead; a new one says it came by itself so the owner confirms it (else Junk Lead)
+		known = _known_today(data["email"].lower()) or _same_mail_lead(sender, r.subject)
+		if known:
+			_set(r.name, reference_doctype=known[0], reference_name=known[1], sk_mail_status="Taken", sk_taken_by=known[2])
+			return 0
+		res = lead_sources.make_lead(data, "Email", owner=owner, note=f"Auto lead from mail to {box}: {r.subject or ''}\n"
+			"Please confirm: call the customer; if it is not a real new enquiry, set status Junk Lead.")
+		_set(r.name, reference_doctype="CRM Lead", reference_name=res["lead"], sk_mail_status="Lead made")
+		return 1 if res["new"] else 0
+	except Exception:
+		frappe.log_error(f"SK App lead from mail {r.name}")
+	return 0
+
+
+def resort_rfq(names=(), days: int = 30) -> int:
+	"""RFQ mails filed as Complaint (before the 23-Dec word fix): the named ones are read again into a lead; any other
+	recent one goes back to New for its team."""
+	boxes = [b for b in LEAD_BOXES if b in team_boxes()]
+	box_of, n = _account_boxes(), 0
+	fields = ["name", "sender", "sender_full_name", "subject", "text_content", "content", "reference_doctype", "email_account",
+		"recipients", "cc"]
+	fields = [f for f in fields if frappe.get_meta("Communication").has_field(f) or f in ("name",)]
+	if frappe.get_meta("Communication").has_field("sk_box"):
+		fields.append("sk_box")
+	rows = frappe.get_all("Communication", filters={"sk_mail_status": "Complaint", "sent_or_received": "Received",
+		"communication_date": [">=", add_days(now_datetime(), -days)]}, fields=fields, limit=0)
+	named = frappe.get_all("Communication", filters={"name": ["in", list(names) or [""]]}, fields=fields)
+	from sk_app import lead_sources
+
+	for r in {x.name: x for x in rows + named}.values():
+		text = lead_sources.mail_text(r.text_content, r.content)
+		if not is_rfq(r.subject, text):
+			continue
+		_set(r.name, sk_mail_status="New")
+		if r.name in names and boxes:
+			r.sk_mail_status = "New"
+			n += _lead_from(r, boxes, box_of)
+	return n
 
 
 SUPPLIER_WORDS = ("proforma", "pro forma", "our quotation", "our offer", "price list", "dispatched", "dispatch details", "e-way bill",

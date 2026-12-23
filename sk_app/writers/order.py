@@ -11,7 +11,7 @@ import frappe
 
 
 def order_received(user: str, quotation: str, delivery_date=None, po_no: str | None = None, po_photo: str | None = None,
-		order_date=None, po_date=None, customer_details: dict | None = None) -> dict:
+		order_date=None, po_date=None, customer_details: dict | None = None, commission: dict | None = None) -> dict:
 	"""Step 3 (Sales): the customer said yes = Deal Won (SK 28-Oct). Mandatory gate: order date, promised delivery
 	date and the customer's PO number or PO copy; the quotation must be complete. The Sales Order is made from the
 	quotation and submitted; the deal then shows Won. When the person may not submit orders it waits for the
@@ -62,16 +62,26 @@ def order_received(user: str, quotation: str, delivery_date=None, po_no: str | N
 		so.po_date = getdate(po_date)
 	if not frappe.has_permission("Sales Order", "create"):
 		frappe.throw(_("You may not make sales orders"), frappe.PermissionError)
+	comm_check = None
+	if commission is not None:  # SK 23-Dec: "Any commission?" is asked on every order from the app (essential-field gate)
+		from sk_app import commission as comm
+
+		so.run_method("calculate_taxes_and_totals")
+		comm_check = comm.apply_promise(so, commission, user)
 	store.insert_for(so, user)
 	if po_photo:
 		_attach_po(po_photo, so.name, user)
-	out = {"name": so.name, "grand_total": so.grand_total, "delivery_date": str(so.delivery_date), "submitted": False}
+	out = {"name": so.name, "grand_total": so.grand_total, "delivery_date": str(so.delivery_date), "submitted": False, "commission": comm_check}
 	if frappe.has_permission("Sales Order", "submit", so.name):
 		with store_screens.as_system():
 			so.flags.ignore_permissions = True
 			so.submit()
 		out["submitted"] = True
 		_won(deal, so)
+	if comm_check is not None:  # after ERPNext's own save / submit, which work out total_commission again
+		from sk_app import commission as comm
+
+		comm.after_order_saved(so.name)
 	return out
 
 def _won(deal: str | None, so) -> None:
@@ -99,6 +109,10 @@ def confirm_order(user: str, sales_order: str) -> dict:
 		with store_screens.as_system():
 			so.flags.ignore_permissions = True
 			so.submit()
+		if so.get("sk_commission") == "Yes":  # SK 23-Dec: the agreed fixed Rs stays as it was promised
+			from sk_app import commission as comm
+
+			comm.after_order_saved(so.name)
 	deals = {r.prevdoc_docname for r in so.items if r.get("prevdoc_docname")}
 	for q in deals:
 		_won(frappe.db.get_value("Quotation", q, "crm_deal") if frappe.get_meta("Quotation").has_field("crm_deal") else None, so)

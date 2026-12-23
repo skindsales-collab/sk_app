@@ -91,9 +91,11 @@ doc_events = {
 	"Customer": {"before_insert": "sk_app.segments.customer_group_from_deal", "validate": "sk_app.writers.customer.check_same_gstin", "after_insert": "sk_app.writers.customer.after_insert",
 		"on_update": ["sk_app.segments.on_customer_update", "sk_app.sales_owner.on_customer_save"]},
 	# SK 28-Oct: every order has its salesperson; income ledger and Non-Cabin sub-group cost centre from the customer
-	"Sales Order": {"before_validate": "sk_app.party_currency.warm", "validate": ["sk_app.sales_owner.fill_order_team", "sk_app.segment_accounts.set_segment", "sk_app.writers.taxes.on_validate"],
+	"Sales Partner": {"on_update": "sk_app.commission.on_partner_save"},  # SK 23-Dec: each agent gets a Supplier to book and pay
+	"Sales Order": {"before_validate": "sk_app.party_currency.warm", "validate": ["sk_app.sales_owner.fill_order_team", "sk_app.segment_accounts.set_segment", "sk_app.writers.taxes.on_validate", "sk_app.commission.lock"],
 		"on_update": "sk_app.writers.taxes.after_save",  # SK 6-Nov: GST filled by the app when the rows were left empty (New path)
 		"before_submit": ["sk_app.gates.check_sales_order", "sk_app.step_gates.check_own_gstin"],
+		"before_update_after_submit": "sk_app.commission.lock",  # SK 23-Dec: approved commission locked
 		"on_submit": ["sk_app.won_deals.on_submit", "sk_app.lead_time.on_sales_order_submit", "sk_app.bom_optional.tell_design", "sk_app.lead_follow.on_order_submit",
 			"sk_app.quote_learning.on_order_submit"]},  # SK 28-Oct: its lead / deal shows Won in the CRM at once
 	# SK 29-Oct (Shraddha): a tax invoice is submitted only with the buyer's Bill to address (Ship to defaults to it)

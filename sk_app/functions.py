@@ -18,7 +18,7 @@ FUNCTIONS = {
 		"label": {"English": "Sales", "Marathi": "विक्री"},
 		# point 17 (SK's mock-up 26-Oct): own icons in work order New Lead → My Leads → My Deals → Customers → Follow-up → Complaints
 		# SK 12-Dec Approve Rev2: Cold Calling icon back; it lists Marketing-list Contacts (never leads) given each Monday
-		"tiles": ["my_day", "to_submit", "new_lead", "my_leads", "cold_calls", "marketing_list", "my_deals", "my_quotes", "sales_review", "customers", "follow_up", "complaints", *CONTACT_TILES, "activities", "reminders", "library",
+		"tiles": ["my_day", "to_submit", "new_lead", "my_leads", "cold_calls", "marketing_list", "my_deals", "my_quotes", "commission", "sales_review", "customers", "follow_up", "complaints", *CONTACT_TILES, "activities", "reminders", "library",
 			"day_report", "my_kpi", "dsi", "problem", "training"],
 		"live": True,
 		# not Sales Manager: in Frappe CRM that role shows every lead of the company (SK 26-Oct: each salesperson sees
@@ -73,7 +73,7 @@ FUNCTIONS = {
 		# SK 27-Oct: the team knows Tally, so Accounts opens on the Accounts Gateway (Gateway of Tally sections and names)
 		# SK 27-Oct: every entry can start from a photo of the bill / e-invoice / voucher / payment proof (Photo entry)
 		# SK 2-Nov: Receive material (same flow as Store: against the PO; without a PO an urgent requisition to the CEO)
-		"tiles": ["my_day", "to_submit", "gateway", "photo_entry", "day_book", "cash_today", "to_collect", "to_pay", "bills_to_post", "receive", "invoices", "expenses", "dir_expenses",
+		"tiles": ["my_day", "to_submit", "gateway", "commission", "photo_entry", "day_book", "cash_today", "to_collect", "to_pay", "bills_to_post", "receive", "invoices", "expenses", "dir_expenses",
 			"segment_pnl", "month_close", "advances", "new_product", "complaints",
 			*CONTACT_TILES, *COMMON_TILES[1:]],
 		"live": True,
@@ -96,7 +96,7 @@ FUNCTIONS = {
 	"Machine Shifting": {
 		"label": {"English": "Machine Shifting", "Marathi": "मशीन शिफ्टिंग"},
 		# SK 28-Oct: Aditya sees the Non-Cabin P&L month by month (Month Wise Report, Non-Cabin only)
-		"tiles": COMMON_TILES + ["to_submit", "my_deals", "my_quotes", "sales_review", "service_jobs", "customers", "complaints", "site_checklist", "mail", "month_close"],
+		"tiles": COMMON_TILES + ["to_submit", "my_deals", "my_quotes", "commission", "sales_review", "service_jobs", "customers", "complaints", "site_checklist", "mail", "month_close"],
 		"live": False,
 		"erpnext_roles": ["Projects User", "Sales User"],
 		"desk": "/crm",
@@ -146,7 +146,7 @@ FUNCTIONS = {
 	},
 	"Management": {
 		"label": {"English": "Management (CEO)", "Marathi": "व्यवस्थापन (CEO)"},
-		"tiles": [*DASH_TILES, "sales_review", "leadership", "questions", "round2", "view_member", "attendance", "lead_sources", "customers", "sales_owner", "complaints", "to_submit", "po_approvals", "sub_bills", "pay_approvals", "cabin_discounts", "cash_today", "segment_pnl", "advances", "team_reports", "logins", "calls", "mail", "my_day", "reminders", "day_report", "my_kpi", "dsi", "problem",
+		"tiles": [*DASH_TILES, "sales_review", "leadership", "questions", "round2", "view_member", "attendance", "lead_sources", "customers", "sales_owner", "complaints", "to_submit", "po_approvals", "sub_bills", "pay_approvals", "cabin_discounts", "cash_today", "segment_pnl", "order_pnl", "commission", "advances", "team_reports", "logins", "calls", "mail", "my_day", "reminders", "day_report", "my_kpi", "dsi", "problem",
 			"library", "training"],
 		"live": False,
 		"erpnext_roles": ["System Manager", "Purchase Manager", "Purchase User"],  # SK approves big POs

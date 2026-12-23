@@ -60,6 +60,9 @@ def after_migrate():
 	from sk_app import ms_quote
 
 	_safe(ms_quote.ensure_setup, "machine shifting quote setup")  # SK 3-Dec
+	from sk_app import commission
+
+	_safe(commission.ensure_setup, "agent commission fields")  # SK 23-Dec
 	from sk_app.core.view_only import ensure_role as reviewer_role
 
 	_safe(reviewer_role, "view-only reviewer role")  # SK 8-Dec: SK Sales Reviewer stays read-only after every deploy

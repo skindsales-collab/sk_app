@@ -786,12 +786,28 @@
 	});
 	// change list point 2: Cabin / Non-Cabin customers
 	Object.assign(T.English, {
+		commission: "Commission", order_pnl: "Order P&L", cm_any: "Any commission?", cm_yes: "Yes", cm_no: "No", cm_agent: "Agent (added by Accounts)", cm_no_agent: "Agent not in the list? Ask Shraddha (Accounts) to add the agent first.",
+		cm_fixed: "Fixed Rs", cm_pct: "% of order (before GST)", cm_value: "Commission Rs or %", cm_condition: "When payable", cm_cond_default: "After customer payment, in proportion", cm_proof: "Photo / voice note of what was agreed",
+		cm_need_any: "Please answer: Any commission?", cm_check: "Profit check", cm_sale: "Sale (before GST)", cm_cost: "Cost", cm_overhead: "Overhead", cm_net: "Net profit", cm_red: "RED: profit below SK's minimum, SK decides", cm_ok_profit: "Profit OK",
+		cm_max: "Max commission allowed", cm_waiting: "Waiting for SK", cm_approved_lock: "Approved by SK (locked)", cm_rejected: "Rejected by SK", cm_promised: "Promised", cm_approved: "Approved", cm_paid: "Paid", cm_pending_je: "approved, not yet paid",
+		cm_received: "Customer paid", cm_due: "Due now", cm_tds: "TDS", cm_net_pay: "Net to pay", cm_claim: "Claim commission", cm_claim_amt: "Amount to claim (Rs, before TDS)", cm_claim_sent: "Claim sent to SK", cm_claims: "Claims",
+		cm_help: "Commission on your orders: SK approves the promise, then claim it when the customer has paid. The card shows if it is OK to pay.", cm_add_old: "Add commission to an old order", cm_none: "No order with commission yet",
+		cm_promises: "Commission promises", cm_claims_wait: "Commission claims", cm_change_amt: "Approve a different amount? (empty = as promised)", cm_cost_src: "cost from", cm_pnl_help: "Every order with an agent commission, RED first. Net = sale - cost - commission - overhead.",
+		cm_je: "Draft entry for Accounts", cm_save: "Save commission", cm_saved: "Commission saved: waiting for SK",
 		customers: "Customers", my_quotes: "My Quotes", mq_why: "Your quotations, newest first. Tap PDF to open.", mq_none: "No quotations yet", activities: "Today's activities", act_title: "Today's activities", act_auto: "from ERPNext", call_list: "Phone call list", call_list_why: "The app cannot read your phone's calls. Once a day, export the call history from your phone (CSV / Excel) and upload it here: every call to a lead or deal number is added to that lead.", call_list_up: "Upload call list", call_list_pick: "Pick the call list file first", call_list_done: "Calls added", call_list_already: "already there", call_list_other: "not a lead", new_joiner: "New joiner", nj_why: "Photo the joining form and PAN / Aadhaar: the boxes fill by themselves. Check each box, correct it, then save. It becomes an ERPNext Employee.", nj_form_photo: "Joining form", nj_id_photo: "PAN / Aadhaar card", nj_name: "Full name", nj_gender: "Gender", nj_dob: "Date of birth", nj_join: "Joining date", nj_address: "Current address", nj_emname: "Emergency contact name", nj_emmob: "Emergency number", nj_no_bank: "Bank details are not taken in the app.", nj_saved: "Employee made", sales_owner: "Customer → salesperson", so_why: "Pick who sells to each customer. Their sale from Tally then shows on that person's graph. Biggest customers first.", so_done: "customers given a salesperson", so_this_year: "this year", so_no_customer: "not a customer in ERPNext yet", tag_tally: "Tag from Tally (Cabin / Non-Cabin sales)", seg_not_set: "Segment not set", co_both: "Both companies", seg_all: "All", seg_cabin: "Cabin", seg_noncabin: "Non-Cabin",
 		pick_segment: "Please pick the segment (Cabin or Non-Cabin)", orders_word: "orders", tag_hint: "Tap the segment: the right team then sees this customer.",
 		seen_by_mgmt: "Customers without a segment are seen by Management only until tagged.",
 		"Cabin": "Cabin", "Non-Cabin": "Non-Cabin",
 	});
 	Object.assign(T.Marathi, {
+		commission: "कमिशन", order_pnl: "ऑर्डर नफा-तोटा", cm_any: "कमिशन आहे का?", cm_yes: "होय", cm_no: "नाही", cm_agent: "एजंट (लेखा विभागाने जोडलेला)", cm_no_agent: "एजंट यादीत नाही? आधी श्रद्धा (लेखा) यांना एजंट जोडायला सांगा.",
+		cm_fixed: "ठराविक रु.", cm_pct: "ऑर्डरचे % (GST आधी)", cm_value: "कमिशन रु. किंवा %", cm_condition: "कधी देय", cm_cond_default: "ग्राहकाने पैसे दिल्यावर, त्या प्रमाणात", cm_proof: "ठरलेल्या गोष्टीचा फोटो / आवाज नोंद",
+		cm_need_any: "कृपया उत्तर द्या: कमिशन आहे का?", cm_check: "नफा तपासणी", cm_sale: "विक्री (GST आधी)", cm_cost: "खर्च", cm_overhead: "ओव्हरहेड", cm_net: "निव्वळ नफा", cm_red: "लाल: नफा SK यांच्या किमानपेक्षा कमी, SK ठरवतील", cm_ok_profit: "नफा ठीक",
+		cm_max: "जास्तीत जास्त कमिशन", cm_waiting: "SK यांच्याकडे थांबले", cm_approved_lock: "SK यांनी मंजूर (लॉक)", cm_rejected: "SK यांनी नाकारले", cm_promised: "ठरलेले", cm_approved: "मंजूर", cm_paid: "दिले", cm_pending_je: "मंजूर, अजून दिले नाही",
+		cm_received: "ग्राहकाने दिले", cm_due: "आता देय", cm_tds: "TDS", cm_net_pay: "निव्वळ देय", cm_claim: "कमिशन मागणी", cm_claim_amt: "मागणी रक्कम (रु., TDS आधी)", cm_claim_sent: "मागणी SK यांना पाठवली", cm_claims: "मागण्या",
+		cm_help: "तुमच्या ऑर्डरवरील कमिशन: SK ठरलेले मंजूर करतात, ग्राहकाने पैसे दिल्यावर मागणी करा. कार्डवर देय योग्य आहे का ते दिसते.", cm_add_old: "जुन्या ऑर्डरला कमिशन जोडा", cm_none: "अजून कमिशन असलेली ऑर्डर नाही",
+		cm_promises: "कमिशन ठरलेले", cm_claims_wait: "कमिशन मागण्या", cm_change_amt: "वेगळी रक्कम मंजूर करायची? (रिकामे = ठरल्याप्रमाणे)", cm_cost_src: "खर्च:", cm_pnl_help: "एजंट कमिशन असलेल्या सर्व ऑर्डर, लाल आधी. निव्वळ = विक्री - खर्च - कमिशन - ओव्हरहेड.",
+		cm_je: "लेखा विभागासाठी ड्राफ्ट एंट्री", cm_save: "कमिशन जतन करा", cm_saved: "कमिशन जतन: SK यांच्याकडे थांबले",
 		customers: "ग्राहक", my_quotes: "माझी कोटेशन", mq_why: "तुमची कोटेशन, नवीन आधी. PDF दाबून उघडा.", mq_none: "अजून कोटेशन नाही", activities: "आजची कामे", act_title: "आजची कामे", act_auto: "ERPNext मधून", call_list: "फोनची कॉल यादी", call_list_why: "ॲप तुमच्या फोनचे कॉल वाचू शकत नाही. दिवसातून एकदा फोनमधून कॉल हिस्टरी (CSV / Excel) काढा व इथे अपलोड करा: लीडच्या नंबरवरील प्रत्येक कॉल त्या लीडवर जोडला जाईल.", call_list_up: "कॉल यादी अपलोड करा", call_list_pick: "आधी कॉल यादीची फाइल निवडा", call_list_done: "कॉल जोडले", call_list_already: "आधीच होते", call_list_other: "लीड नाही", new_joiner: "नवीन कर्मचारी", nj_why: "जॉइनिंग फॉर्म व PAN / आधारचा फोटो घ्या: बॉक्स आपोआप भरतील. प्रत्येक बॉक्स तपासा, दुरुस्त करा, मग जतन करा. ERPNext मध्ये Employee बनेल.", nj_form_photo: "जॉइनिंग फॉर्म", nj_id_photo: "PAN / आधार कार्ड", nj_name: "पूर्ण नाव", nj_gender: "लिंग", nj_dob: "जन्मतारीख", nj_join: "रुजू तारीख", nj_address: "सध्याचा पत्ता", nj_emname: "आपत्कालीन संपर्क नाव", nj_emmob: "आपत्कालीन नंबर", nj_no_bank: "बँक तपशील ॲपमध्ये घेत नाही.", nj_saved: "कर्मचारी तयार", sales_owner: "ग्राहक → विक्रेता", so_why: "प्रत्येक ग्राहक कोण सांभाळतो ते निवडा. त्याची Tally विक्री त्या व्यक्तीच्या ग्राफवर दिसेल. मोठे ग्राहक आधी.", so_done: "ग्राहकांना विक्रेता दिला", so_this_year: "या वर्षी", so_no_customer: "ERPNext मध्ये ग्राहक नाही", tag_tally: "Tally प्रमाणे विभाग लावा", seg_not_set: "विभाग ठरवलेला नाही", co_both: "दोन्ही कंपन्या", seg_all: "सर्व", seg_cabin: "केबिन", seg_noncabin: "नॉन-केबिन",
 		pick_segment: "कृपया विभाग निवडा (केबिन की नॉन-केबिन)", orders_word: "ऑर्डर", tag_hint: "विभागावर टॅप करा: योग्य टीमला हा ग्राहक दिसेल.",
 		seen_by_mgmt: "विभाग नसलेले ग्राहक टॅग होईपर्यंत फक्त व्यवस्थापनाला दिसतात.",
@@ -1075,7 +1091,7 @@
 		order_board: "🏗️", job_cards: "🛠️", my_jobs: "🛠️", need_material: "📦", progress_photos: "📸", ready_dispatch: "🚛", lead_time: "⏱️", non_conformance: "❗",
 		my_fixes: "🔧", inspect: "🔍", final_check: "🏁", el_points: "🔌",
 		improvement_inbox: "📥", dept_visits: "🏢", erp_gaps: "🧩", app_users: "👥", change_list: "📋", projects: "🗂️",
-		hiring: "🧑‍💼", round2: "🏆", interview: "🎙️", training_progress: "📈", erpnext_desk: "🖥️", lead_sources: "🧲", dir_expenses: "🧾", customers: "🏠", my_quotes: "📄", sales_owner: "🧑‍💼", new_joiner: "🪪", activities: "🎯", view_member: "👀", complaints: "🛠️", attendance: "🕘", leave_expense: "🌴",
+		hiring: "🧑‍💼", round2: "🏆", interview: "🎙️", training_progress: "📈", erpnext_desk: "🖥️", lead_sources: "🧲", dir_expenses: "🧾", customers: "🏠", my_quotes: "📄", commission: "🤝", order_pnl: "📊", sales_owner: "🧑‍💼", new_joiner: "🪪", activities: "🎯", view_member: "👀", complaints: "🛠️", attendance: "🕘", leave_expense: "🌴",
 		dash_overview: "🏁", dash_daily_review: "🗓️", dash_sales: "💼", dash_marketing: "📣", dash_machine_shifting: "🏗️", dash_job_work: "⚙️", dash_cr100: "🎯", dash_finance: "💰", dash_manufacturing: "🏭", dash_purchase: "🛒", dash_store: "📦", dash_quality: "✅", dash_hr: "👥", dash_ai: "🤖",
 		gateway: "🏛️", day_book: "📅", cabin_discounts: "🏷️", new_product: "🆕", photo_entry: "📷", cold_calls: "🧊", marketing_list: "📇",
 		cash_today: "💰", to_collect: "📥", to_pay: "📤", pay_approvals: "✅", bills_to_post: "🧾", invoices: "🧮", expenses: "💸", segment_pnl: "📊", month_close: "🗓️", advances: "🤝",
@@ -5647,7 +5663,7 @@
 	}
 
 	async function renderApprovals() {
-		[S.reqs, S.appr] = await Promise.all([call("req_to_approve").catch(() => []), call("buy_approvals")]);
+		[S.reqs, S.appr, S.cmAppr] = await Promise.all([call("req_to_approve").catch(() => []), call("buy_approvals"), call("comm_approvals").catch(() => ({ promises: [], claims: [] }))]);
 		const itemLine = (x, urgent) => `${esc(x.item_name || x.item_code)} · <b>${num(x.qty)} ${esc(x.uom || "")}</b> · ${t("rq_stock")} ${num(x.stock)}${x.min_order_qty ? ` · ${t("rq_moq")} ${num(x.min_order_qty)}` : ""}
 			${x.rate ? ` · ≈ ${money(x.amount)}` : ""}${x.last_rate ? `<br>${t("rq_last_rate")}: ${money(x.last_rate)}${x.last_supplier ? ` (${esc(x.last_supplier)})` : ""}` : urgent ? `<br>${t("rq_no_last")}` : ""}
 			${urgent ? (x.quotes || []).map((q, k) => `<br>${t("rq_quote")} ${k + 1}: ${money(q.rate)} · ${esc(q.supplier)}`).join("") || `<br>${t("rq_no_quote")}` : ""}`;
@@ -5664,8 +5680,168 @@
 		const pos = S.appr.map((p, i) => li(`<span class="chip2 red">📄 PO</span> ${esc(p.supplier_name)}`, `${esc(p.name)} · ${t("due")} ${esc(p.schedule_date || "")}<br>⚠ ${esc(p.why || t("rq_pos_help"))}`,
 			`<div class="sk-col"><b>${money(p.grand_total)}</b><a class="sk-chip" href="/app/purchase-order/${encodeURIComponent(p.name)}">PDF</a>
 			<button class="sk-chip on" data-act="pu-approve" data-i="${i}">✓ ${t("approve")}</button><button class="sk-chip bad" data-act="pu-reject" data-i="${i}">✗ ${t("reject")}</button></div>`)).join("");
+		const cm = S.cmAppr || { promises: [], claims: [] };
 		root.innerHTML = header(t("po_approvals")) + `<main><p class="sk-note">${t("rq_one_list")}</p>
-			<h3 class="sk-h">✅ ${t("rq_to_approve")} (${S.reqs.length + S.appr.length})</h3><ul class="sk-list">${(reqs + pos) || empty()}</ul></main>`;
+			<h3 class="sk-h">✅ ${t("rq_to_approve")} (${S.reqs.length + S.appr.length})</h3><ul class="sk-list">${(reqs + pos) || empty()}</ul>
+			${cm.promises.length ? `<h3 class="sk-h">🤝 ${t("cm_promises")} (${cm.promises.length})</h3><ul class="sk-list">${cm.promises.map(commPromiseLi).join("")}</ul>` : ""}
+			${cm.claims.length ? `<h3 class="sk-h">🤝 ${t("cm_claims_wait")} (${cm.claims.length})</h3><ul class="sk-list">${cm.claims.map(commClaimLi).join("")}</ul>` : ""}</main>`;
+	}
+
+	// ---------- SK 23-Dec: agent commission (promise on the order, SK approval, claim card, order P&L) ----------
+	const cmRs = (x) => "Rs " + Math.round(Number(x) || 0).toLocaleString("en-IN");
+	const RES_CLASS = { OK: "green", HOLD: "yel", RED_APPROVED: "red", RED_MAX: "red" };
+	function commBlock(p) {
+		const agents = (S.cmAgents || []).map((a) => `<option value="${esc(a.name)}">${esc(a.partner_name || a.name)}${a.sk_mobile ? " · " + esc(a.sk_mobile) : ""}</option>`).join("");
+		return `<div class="sk-card sk-gate" id="${p}-cm"><div class="sk-item-title">🤝 ${t("cm_any")} *</div>
+			<div class="sk-row sk-gap"><button type="button" class="sk-chip" data-act="pu-cm-any" data-p="${p}" data-v="No">${t("cm_no")}</button>
+			<button type="button" class="sk-chip" data-act="pu-cm-any" data-p="${p}" data-v="Yes">${t("cm_yes")}</button></div>
+			<input type="hidden" id="${p}-cm-any" value="">
+			<div id="${p}-cm-yes" style="display:none">
+				<label class="sk-field"><span>${t("cm_agent")} *</span><select id="${p}-cm-agent" class="sk-select"><option value=""></option>${agents}</select></label>
+				${agents ? "" : `<p class="sk-note">⚠ ${t("cm_no_agent")}</p>`}
+				<label class="sk-field"><span>${t("cm_value")} *</span><div class="sk-input-row"><select id="${p}-cm-basis" class="sk-select" style="max-width:9em"><option value="Fixed">${t("cm_fixed")}</option><option value="Percent">${t("cm_pct")}</option></select>${qtyBox(p + "-cm-value")}</div></label>
+				<label class="sk-field"><span>${t("cm_condition")} *</span><input id="${p}-cm-cond" value="${esc(t("cm_cond_default"))}"></label>
+				${photoField(p + "-cm-proof", "🎤📷 " + t("cm_proof") + " *", true)}
+				<button type="button" class="sk-btn wide" data-act="pu-cm-check" data-p="${p}">🧮 ${t("cm_check")}</button><div id="${p}-cm-res"></div>
+			</div></div>`;
+	}
+	function commCheckHtml(c) {
+		return `<p class="sk-note ${c.red ? "k-lead_new" : ""}">${t("cm_sale")} ${cmRs(c.sale)} · ${t("cm_cost")} ${cmRs(c.cost)}${c.cost_source ? ` <small>(${t("cm_cost_src")} ${esc(c.cost_source)})</small>` : ""}
+			· ${t("cm_overhead")} ${cmRs(c.overhead)} (${c.overhead_pct || ""}%) · 🤝 ${cmRs(c.commission)}<br><b>${t("cm_net")} ${cmRs(c.net)} (${c.net_pct}%)</b>
+			· ${t("cm_max")} ${cmRs(c.max)}<br>${c.red ? `<span class="chip2 red">🔴 ${t("cm_red")}</span>` : `<span class="chip2 green">🟢 ${t("cm_ok_profit")}</span>`}</p>`;
+	}
+	async function commRead(p) {
+		const any = val(p + "-cm-any");
+		if (!any) { toast(t("cm_need_any"), true); const b = document.getElementById(p + "-cm"); if (b) b.scrollIntoView({ block: "center" }); return null; }
+		if (any === "No") return { any: "No" };
+		const proofEl = document.getElementById(p + "-cm-proof");
+		if (!mustFill([[p + "-cm-agent", t("cm_agent")], [p + "-cm-value", t("cm_value"), Number(val(p + "-cm-value")) > 0], [p + "-cm-cond", t("cm_condition")],
+			[p + "-cm-proof", t("cm_proof"), !!(proofEl && proofEl.files[0])]])) return null;
+		return { any: "Yes", agent: val(p + "-cm-agent"), basis: val(p + "-cm-basis"), value: Number(val(p + "-cm-value")), condition: val(p + "-cm-cond"),
+			proof: await photoUrl(p + "-cm-proof") };
+	}
+	function commPromiseLi(r, i) {
+		return li(`${r.sk_comm_red ? `<span class="chip2 red">🔴 RED</span>` : `<span class="chip2 green">🟢</span>`} 🤝 ${esc(r.name)} · ${esc(r.customer_name || "")}`,
+			`${esc(r.sk_comm_agent || "")} · ${r.sk_comm_basis === "Percent" ? num(r.sk_comm_value) + "%" : t("cm_fixed")} = <b>${cmRs(r.sk_comm_amount)}</b> · ${esc(r.sk_comm_condition || "")}<br>
+			${t("cm_sale")} ${cmRs(r.base_net_total)} · ${t("cm_cost")} ${cmRs(r.cost)} <small>(${esc(r.cost_source || "")})</small> · ${t("cm_overhead")} ${cmRs(r.overhead)}<br>
+			<b>${t("cm_net")} ${cmRs(r.net_profit)} (${r.sk_comm_net_pct}%)</b> · ${t("cm_max")} ${cmRs(r.max_allowed)} · ${esc(r.by || "")}
+			${r.sk_comm_proof ? `<br><a class="sk-chip" target="_blank" href="${esc(r.sk_comm_proof)}">📎 ${t("cm_proof")}</a>` : ""}`,
+			`<div class="sk-col"><button class="sk-chip on" data-act="pu-cm-pok" data-i="${i}">✓ ${t("approve")}</button><button class="sk-chip bad" data-act="pu-cm-pno" data-i="${i}">✗ ${t("reject")}</button></div>`,
+			r.sk_comm_red ? "k-lead_new" : "");
+	}
+	function commCardHtml(c) {
+		const [en, mr] = c.result_text || ["", ""];
+		return `${t("cm_approved")} <b>${cmRs(c.approved)}</b> · ${t("cm_paid")} ${cmRs(c.paid)}${c.pending ? ` (+${cmRs(c.pending)} ${t("cm_pending_je")})` : ""}
+			· ${t("cm_received")} ${num(c.received_pct)}% · <b>${t("cm_due")} ${cmRs(c.due_now)}</b><br>
+			${t("cm_claim")} ${cmRs(c.claim)} · ${t("cm_tds")} ${c.tds_pct}% ${cmRs(c.tds)} · <b>${t("cm_net_pay")} ${cmRs(c.net_pay)}</b><br>
+			${t("cm_sale")} ${cmRs(c.sale)} · ${t("cm_cost")} ${cmRs(c.cost)} <small>(${esc(c.cost_source || "")})</small> · ${t("cm_overhead")} ${cmRs(c.overhead)} · <b>${t("cm_net")} ${cmRs(c.net_profit)} (${c.net_pct}%)</b>
+			<br><span class="chip2 ${RES_CLASS[c.result] || "navy"}">${esc(state.lang === "Marathi" ? mr : en)}</span>`;
+	}
+	function commClaimLi(r, i) {
+		const c = r.card;
+		return li(`🤝 ${esc(r.name)} · ${esc(r.sales_order)} · ${esc(c.customer || "")}`, `${esc(r.agent || "")} · ${esc(r.by || "")} · ${esc(r.creation)}${r.note ? ` · 📝 ${esc(r.note)}` : ""}<br>${commCardHtml(c)}`,
+			`<div class="sk-col"><button class="sk-chip on" data-act="pu-cm-cok" data-i="${i}">✓ ${t("approve")}</button><button class="sk-chip bad" data-act="pu-cm-cno" data-i="${i}">✗ ${t("reject")}</button></div>`,
+			c.result === "OK" ? "" : "k-lead_new");
+	}
+	const CM_ST = { "Waiting SK": ["yel", "cm_waiting"], Approved: ["green", "cm_approved_lock"], Rejected: ["red", "cm_rejected"] };
+	async function renderCommission() {
+		const d = S.cmData = await call("comm_orders");
+		if (!S.cmAgents) S.cmAgents = await call("comm_agents").catch(() => []);
+		const rows = d.orders.map((c, i) => {
+			const [cls, key] = CM_ST[c.status] || ["navy", "cm_waiting"];
+			return li(`🤝 ${esc(c.sales_order)} · ${esc(c.customer || "")} <span class="chip2 ${cls}">${t(key)}</span>`,
+				`${esc(c.agent || "")} · ${t("cm_promised")} ${cmRs(c.promised)} · ${esc(c.condition || "")}<br>${commCardHtml(c)}
+				${(c.claims || []).length ? `<br>${t("cm_claims")}: ${c.claims.map((x) => `${esc(x.name)} ${cmRs(x.claim_amount)} ${esc(x.status)}${x.journal_entry ? " · " + esc(x.journal_entry) : ""}`).join(", ")}` : ""}`,
+				c.status === "Approved" ? `<button class="sk-chip on" data-act="pu-cm-claim" data-i="${i}">💰 ${t("cm_claim")}</button>` : "", c.red || /^RED/.test(c.result) && c.status === "Approved" ? "k-lead_new" : "");
+		}).join("");
+		const old = d.open.length ? `<details class="sk-gap"><summary>➕ ${t("cm_add_old")} (${d.open.length})</summary><ul class="sk-list">${d.open.map((o, i) =>
+			li(`${esc(o.name)} · ${esc(o.customer_name || "")}`, `${cmRs(o.base_net_total)} · ${esc(o.transaction_date)}`, `<button class="sk-chip" data-act="pu-cm-old" data-i="${i}">🤝 ${t("commission")}</button>`)).join("")}</ul></details>` : "";
+		root.innerHTML = header(t("commission")) + `<main><p class="sk-note">${t("cm_help")}</p><ul class="sk-list">${rows || `<li class="sk-empty">${t("cm_none")}</li>`}</ul>${old}</main>`;
+	}
+	async function renderOrderPnl() {
+		const rows = await call("comm_ceo_list");
+		root.innerHTML = header(t("order_pnl")) + `<main><p class="sk-note">${t("cm_pnl_help")}</p><ul class="sk-list">${rows.map((r) => li(
+			`${r.red ? `<span class="chip2 red">🔴</span>` : r.due_now > 0 ? `<span class="chip2 yel">💰</span>` : `<span class="chip2 green">🟢</span>`} ${esc(r.sales_order)} · ${esc(r.customer || "")}`,
+			`${t("cm_sale")} ${cmRs(r.sale)} · ${t("cm_cost")} ${cmRs(r.cost)} <small>(${esc(r.cost_source)})</small> · ${t("cm_overhead")} ${cmRs(r.overhead)}<br>
+			🤝 ${esc(r.agent || "")}: ${t("cm_promised")} ${cmRs(r.promised)} · ${t("cm_approved")} ${cmRs(r.approved)} · ${t("cm_paid")} ${cmRs(r.paid)} · ${t("cm_due")} ${cmRs(r.due_now)} · ${t("cm_received")} ${num(r.received_pct)}%<br>
+			<b>${t("cm_net")} ${cmRs(r.net_profit)} (${r.net_pct}%)</b> · ${t("cm_max")} ${cmRs(r.max_allowed)}`,
+			`<a class="sk-chip" href="/app/sales-order/${encodeURIComponent(r.sales_order)}">ERP</a>`, r.red ? "k-lead_new" : "")).join("") || empty()}</ul></main>`;
+	}
+	async function commissionAct(act, el) {
+		const i = Number(el.dataset.i);
+		switch (act) {
+			case "pu-cm-any": {
+				const p = el.dataset.p, yes = el.dataset.v === "Yes";
+				document.getElementById(p + "-cm-any").value = el.dataset.v;
+				el.parentElement.querySelectorAll(".sk-chip").forEach((b) => b.classList.toggle("on", b === el));
+				document.getElementById(p + "-cm-yes").style.display = yes ? "" : "none";
+				return;
+			}
+			case "pu-cm-check": {
+				const p = el.dataset.p, out = document.getElementById(p + "-cm-res");
+				const args = { basis: val(p + "-cm-basis"), value: val(p + "-cm-value") || 0 };
+				const c = S.cmOrder ? await call("comm_card", { sales_order: S.cmOrder }).then((x) => ({ sale: x.sale, cost: x.cost, cost_source: x.cost_source, overhead: x.overhead,
+					commission: args.basis === "Percent" ? x.sale * Number(args.value) / 100 : Number(args.value), min_pct: x.min_pct }))
+					.then((x) => ({ ...x, net: x.sale - x.cost - x.overhead - x.commission })).then((x) => ({ ...x, net_pct: x.sale ? Math.round(x.net * 10000 / x.sale) / 100 : 0, red: x.sale ? x.net * 100 / x.sale < x.min_pct : false, max: x.sale - x.cost - x.overhead - x.sale * x.min_pct / 100 }))
+					: await call("comm_check_quote", { quotation: S.cmQuote, ...args });
+				if (out) out.innerHTML = commCheckHtml(c);
+				return;
+			}
+			case "pu-cm-old": {
+				const o = S.cmData.open[i];
+				S.cmOrder = o.name;
+				return sheet(`<h3 class="sk-h">🤝 ${esc(o.name)} · ${esc(o.customer_name || "")}</h3>${commBlock("co")}
+					<button class="sk-btn ok wide" data-act="pu-cm-old-save">${t("cm_save")}</button><button class="sk-btn wide" data-act="close-sheet">${t("back")}</button>`);
+			}
+			case "pu-cm-old-save": {
+				const comm = await commRead("co");
+				if (!comm) return;
+				el.disabled = true;
+				try { await call("comm_set", { sales_order: S.cmOrder, promise: JSON.stringify(comm) }, true); } finally { el.disabled = false; }
+				S.cmOrder = null; closeSheet(); toast(comm.any === "Yes" ? t("cm_saved") : t("saved"));
+				return go("commission");
+			}
+			case "pu-cm-claim": {
+				const c = S.cmData.orders[i];
+				S.cmClaim = c;
+				return sheet(`<h3 class="sk-h">💰 ${t("cm_claim")} · ${esc(c.sales_order)}</h3><p class="sk-note">${commCardHtml(c)}</p>
+					<label class="sk-field"><span>${t("cm_claim_amt")} *</span>${qtyBox("cmc-amt", c.due_now > 0 ? Math.round(c.due_now) : "")}</label>
+					${formField("cmc-note", t("g_reason") + ` (${t("optional")})`, true)}
+					<button class="sk-btn ok wide" data-act="pu-cm-claim-send">📤 ${t("cm_claim")}</button><button class="sk-btn wide" data-act="close-sheet">${t("back")}</button>`);
+			}
+			case "pu-cm-claim-send": {
+				if (!mustFill([["cmc-amt", t("cm_claim_amt"), Number(val("cmc-amt")) > 0]])) return;
+				el.disabled = true;
+				try { await call("comm_claim", { sales_order: S.cmClaim.sales_order, amount: val("cmc-amt"), note: val("cmc-note") || null }, true); } finally { el.disabled = false; }
+				closeSheet(); toast(`✓ ${t("cm_claim_sent")}`);
+				return go("commission");
+			}
+			case "pu-cm-pok": {
+				const r = S.cmAppr.promises[i];
+				const amt = window.prompt(t("cm_change_amt"), "");
+				if (amt === null) return;
+				el.disabled = true;
+				await call("comm_decide_promise", { sales_order: r.name, approve: 1, amount: amt || null }, true);
+				toast(`✓ ${t("approved")}`); return go("po_approvals");
+			}
+			case "pu-cm-pno": {
+				const why = window.prompt(t("reject_why"));
+				if (!why) return;
+				await call("comm_decide_promise", { sales_order: S.cmAppr.promises[i].name, approve: 0, note: why }, true);
+				toast(t("rejected")); return go("po_approvals");
+			}
+			case "pu-cm-cok": {
+				el.disabled = true;
+				const r = await call("comm_decide_claim", { claim: S.cmAppr.claims[i].name, approve: 1 }, true);
+				toast(`✓ ${t("approved")} · ${t("cm_je")}: ${r.journal_entry || ""}`); return go("po_approvals");
+			}
+			case "pu-cm-cno": {
+				const why = window.prompt(t("reject_why"));
+				if (!why) return;
+				await call("comm_decide_claim", { claim: S.cmAppr.claims[i].name, approve: 0, note: why }, true);
+				toast(t("rejected")); return go("po_approvals");
+			}
+		}
 	}
 
 	// ---------- Purchase requisition (SK 27-Oct): one form, Planned / Urgent, project / cabin; CEO approves; PO; receipt ----------
@@ -5837,6 +6013,7 @@
 	// taps on the Store / Purchase screens; returns true when handled
 	async function storeAct(act, el) {
 		if (act.startsWith("pu-rq-")) return requisitionAct(act, el);
+		if (act.startsWith("pu-cm-")) return commissionAct(act, el);
 		const i = Number(el.dataset.i);
 		const saved = (msg) => toast(msg || t("saved"));
 		switch (act) {
@@ -5937,11 +6114,14 @@
 					<label class="sk-field"><span>${t("g_pin")}</span><div class="sk-input-row"><input id="fo-pin" type="tel" maxlength="6"></div></label>
 					<label class="sk-field"><span>${t("g_state")} <small>(${t("auto_gstin")})</small></span><select id="fo-state" class="sk-select"><option value=""></option>${opts("gst_states", GST_STATES).map((x) => `<option>${esc(x)}</option>`).join("")}</select></label></div></div>`;
 				// SK 28-Oct mandatory gate: Deal Won needs order date, promised delivery date and the PO number or PO copy
+				S.cmQuote = el.dataset.name;
+				if (!S.cmAgents) S.cmAgents = await call("comm_agents").catch(() => []);
 				return sheet(`<h3 class="sk-h">✅ ${t("fl_order_received")}</h3><p class="sk-note">${esc(el.dataset.name)} · ${t("fl_order_why")}</p>${cust}
 					<label class="sk-field"><span>${t("g_order_date")} *</span><input id="fo-odate" type="date" value="${new Date().toISOString().slice(0, 10)}"></label>
 					<label class="sk-field"><span>${t("fl_delivery")} *</span><input id="fo-date" type="date"></label>
 					${formField("fo-po", t("fl_po_no") + " *")}<label class="sk-field"><span>${t("g_po_date")} *</span><input id="fo-podate" type="date"></label>
 					${photoField("fo-pophoto", "📷 " + t("g_po_photo"))}
+					${commBlock("fo")}
 					<button class="sk-btn ok wide" data-act="fl-order-save">${t("save")}</button><button class="sk-btn wide" data-act="close-sheet">${t("back")}</button>`);
 			}
 			case "fl-order-save": {
@@ -5951,6 +6131,8 @@
 				if (!mustFill([["fo-gstin", t("g_gstin"), !cw("gstin") || unreg || gstOk], ["fo-addr", t("g_addr"), !cw("address") || !!val("fo-addr")],
 					["fo-pin", t("g_pin"), !cw("address") || /^\d{6}$/.test(val("fo-pin"))],
 					["fo-state", t("g_state"), !cw("address") || !!val("fo-state") || gstOk || !(unreg || cw("gstin"))]])) return;
+				const comm = await commRead("fo");
+				if (!comm) return;
 				if (!mustFill([["fo-odate", t("g_order_date")], ["fo-date", t("fl_delivery")],
 					["fo-po", t("g_po_or_photo"), !!val("fo-po") || !!(poFile && poFile.files[0])],
 					["fo-podate", t("g_po_date"), !val("fo-po") || !!val("fo-podate") || !!(poFile && poFile.files[0])]])) return;
@@ -5959,7 +6141,8 @@
 					const r = await call("flow_order_received", { quotation: S.flQuote, delivery_date: val("fo-date"), po_no: val("fo-po"),
 						order_date: val("fo-odate"), po_date: val("fo-podate") || null, po_photo: await photoUrl("fo-pophoto"),
 						gstin: cw("gstin") && !unreg ? gst : null, unregistered: cw("gstin") && unreg ? 1 : 0,
-						address: cw("address") ? val("fo-addr") : null, pincode: cw("address") ? val("fo-pin") : null, state: cw("address") ? val("fo-state") || null : null }, true);
+						address: cw("address") ? val("fo-addr") : null, pincode: cw("address") ? val("fo-pin") : null, state: cw("address") ? val("fo-state") || null : null,
+						commission: JSON.stringify(comm) }, true);
 					closeSheet(); saved(r.submitted ? `${t("g_won")}: ${r.name}` : `${t("fl_so_saved")}: ${r.name}. ${t("g_wait_confirm")}`);
 				} finally { el.disabled = false; }
 				return go("detail");
@@ -7216,7 +7399,7 @@
 		logins: renderLogins, team_leads: renderTeamLeads, sales_review: renderSalesReview, sales_review_list: renderSrList, stock_check: renderStockCheck, receive: renderReceive, issue: renderIssue, store_requests: renderStoreRequests,
 		dispatch: renderDispatch, low_stock: renderLowStock, stock_count: renderStockCount, to_submit: renderToSubmit, new_item: renderNewItem,
 		buy_requests: renderBuyRequests, get_rates: renderGetRates, compare: renderCompare, po_follow_up: renderFollowUpPo,
-		suppliers: renderSuppliers, bills: renderBills, last_rates: renderLastRates, po_approvals: renderApprovals, questions: renderQuestions, sub_bills: () => renderSubBills("sub_bills"), my_bills: () => renderSubBills("my_bills"), service_jobs: renderServiceJobs, requisition: () => renderRequisition(),
+		suppliers: renderSuppliers, bills: renderBills, last_rates: renderLastRates, po_approvals: renderApprovals, commission: renderCommission, order_pnl: renderOrderPnl, questions: renderQuestions, sub_bills: () => renderSubBills("sub_bills"), my_bills: () => renderSubBills("my_bills"), service_jobs: renderServiceJobs, requisition: () => renderRequisition(),
 		order_board: renderOrderBoard, job_cards: () => renderJobs("job_cards"), my_jobs: () => renderJobs("my_jobs"), need_material: renderNeedMaterial,
 		progress_photos: renderProgressPhotos, ready_dispatch: renderReadyDispatch, lead_time: renderLeadTime, non_conformance: () => renderNcs("non_conformance"),
 		my_fixes: () => renderNcs("my_fixes"), inspect: () => renderInspect("inspect"), final_check: () => renderInspect("final_check"),

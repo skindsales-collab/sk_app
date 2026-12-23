@@ -1,0 +1,218 @@
+{
+ "doctype": "DocType",
+ "name": "SK Commission Claim",
+ "module": "SK App",
+ "custom": 0,
+ "engine": "InnoDB",
+ "creation": "2026-12-23 20:00:00.000000",
+ "modified": "2026-12-23 20:00:00.000000",
+ "owner": "Administrator",
+ "modified_by": "Administrator",
+ "naming_rule": "Expression",
+ "autoname": "format:COMM-{YYYY}-{#####}",
+ "sort_field": "creation",
+ "sort_order": "DESC",
+ "track_changes": 1,
+ "description": "SK 23-Dec: an agent commission claim on a Sales Order; SK approves in PO Approvals, then a draft Journal Entry is made for Accounts to pay.",
+ "field_order": [
+  "sales_order",
+  "agent",
+  "claim_amount",
+  "status",
+  "result",
+  "claimed_by",
+  "note",
+  "col_1",
+  "approved",
+  "paid",
+  "received_pct",
+  "due_now",
+  "max_allowed",
+  "tds",
+  "net_pay",
+  "net_profit",
+  "net_pct",
+  "sec_2",
+  "decided_by",
+  "decided_on",
+  "decision_note",
+  "journal_entry"
+ ],
+ "fields": [
+  {
+   "fieldname": "sales_order",
+   "fieldtype": "Link",
+   "label": "Sales order",
+   "options": "Sales Order",
+   "reqd": 1,
+   "in_list_view": 1,
+   "in_standard_filter": 1
+  },
+  {
+   "fieldname": "agent",
+   "fieldtype": "Link",
+   "label": "Agent",
+   "options": "Sales Partner",
+   "in_list_view": 1,
+   "in_standard_filter": 1
+  },
+  {
+   "fieldname": "claim_amount",
+   "fieldtype": "Currency",
+   "label": "Claimed (Rs, before TDS)",
+   "reqd": 1,
+   "in_list_view": 1
+  },
+  {
+   "fieldname": "status",
+   "fieldtype": "Select",
+   "label": "Status",
+   "options": "Waiting SK\nApproved\nRejected\nPaid",
+   "default": "Waiting SK",
+   "in_list_view": 1,
+   "in_standard_filter": 1
+  },
+  {
+   "fieldname": "result",
+   "fieldtype": "Data",
+   "label": "Check result",
+   "in_list_view": 1,
+   "read_only": 1
+  },
+  {
+   "fieldname": "claimed_by",
+   "fieldtype": "Link",
+   "label": "Claimed by",
+   "options": "User"
+  },
+  {
+   "fieldname": "note",
+   "fieldtype": "Small Text",
+   "label": "Note"
+  },
+  {
+   "fieldname": "col_1",
+   "fieldtype": "Column Break"
+  },
+  {
+   "fieldname": "approved",
+   "fieldtype": "Currency",
+   "label": "Commission approved on the order",
+   "read_only": 1
+  },
+  {
+   "fieldname": "paid",
+   "fieldtype": "Currency",
+   "label": "Already paid",
+   "read_only": 1
+  },
+  {
+   "fieldname": "received_pct",
+   "fieldtype": "Percent",
+   "label": "Customer money received %",
+   "read_only": 1
+  },
+  {
+   "fieldname": "due_now",
+   "fieldtype": "Currency",
+   "label": "Due now",
+   "read_only": 1
+  },
+  {
+   "fieldname": "max_allowed",
+   "fieldtype": "Currency",
+   "label": "Max commission allowed",
+   "read_only": 1
+  },
+  {
+   "fieldname": "tds",
+   "fieldtype": "Currency",
+   "label": "TDS",
+   "read_only": 1
+  },
+  {
+   "fieldname": "net_pay",
+   "fieldtype": "Currency",
+   "label": "Net to pay",
+   "read_only": 1
+  },
+  {
+   "fieldname": "net_profit",
+   "fieldtype": "Currency",
+   "label": "Order net profit after commission",
+   "read_only": 1
+  },
+  {
+   "fieldname": "net_pct",
+   "fieldtype": "Percent",
+   "label": "Net profit %",
+   "read_only": 1
+  },
+  {
+   "fieldname": "sec_2",
+   "fieldtype": "Section Break"
+  },
+  {
+   "fieldname": "decided_by",
+   "fieldtype": "Link",
+   "label": "Decided by",
+   "options": "User",
+   "read_only": 1
+  },
+  {
+   "fieldname": "decided_on",
+   "fieldtype": "Datetime",
+   "label": "Decided on",
+   "read_only": 1
+  },
+  {
+   "fieldname": "decision_note",
+   "fieldtype": "Small Text",
+   "label": "Decision note",
+   "read_only": 1
+  },
+  {
+   "fieldname": "journal_entry",
+   "fieldtype": "Link",
+   "label": "Draft Journal Entry (Shraddha pays)",
+   "options": "Journal Entry",
+   "read_only": 1
+  }
+ ],
+ "permissions": [
+  {
+   "role": "System Manager",
+   "read": 1,
+   "write": 1,
+   "create": 1,
+   "delete": 1,
+   "report": 1,
+   "export": 1
+  },
+  {
+   "role": "Accounts Manager",
+   "read": 1,
+   "report": 1,
+   "export": 1
+  },
+  {
+   "role": "Accounts User",
+   "read": 1,
+   "report": 1
+  },
+  {
+   "role": "Sales Manager",
+   "read": 1,
+   "report": 1
+  },
+  {
+   "role": "Sales User",
+   "read": 1
+  }
+ ],
+ "states": [],
+ "actions": [],
+ "links": [],
+ "index_web_pages_for_search": 0,
+ "title_field": "sales_order"
+}

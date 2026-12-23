@@ -2439,11 +2439,89 @@ def flow_make_quotation(deal=None, items=None, valid_days=15, note=None, lead=No
 
 @frappe.whitelist(methods=["POST"])
 def flow_order_received(quotation, delivery_date=None, po_no=None, po_photo=None, order_date=None, po_date=None,
-		gstin=None, unregistered=0, address=None, pincode=None, state=None):
+		gstin=None, unregistered=0, address=None, pincode=None, state=None, commission=None):
 	from sk_app import erp_flow
 
 	details = {"gstin": gstin, "unregistered": unregistered, "address": address, "pincode": pincode, "state": state}
-	return order_w.order_received(_me().user, quotation, delivery_date, po_no, po_photo, order_date, po_date, customer_details=details)
+	comm = frappe.parse_json(commission) if commission else None
+	return order_w.order_received(_me().user, quotation, delivery_date, po_no, po_photo, order_date, po_date, customer_details=details,
+		commission=comm)
+
+
+# ---------- SK 23-Dec: agent commission (record, check, claim, order P&L) ----------
+
+@frappe.whitelist()
+def comm_agents():
+	_me()
+	from sk_app import commission
+
+	return commission.agents()
+
+
+@frappe.whitelist()
+def comm_check_quote(quotation, basis=None, value=None):
+	_me()
+	from sk_app import commission
+
+	return commission.check_quote(quotation, basis, value)
+
+
+@frappe.whitelist(methods=["POST"])
+def comm_set(sales_order, promise):
+	from sk_app import commission
+
+	return commission.set_promise(_me().user, sales_order, frappe.parse_json(promise))
+
+
+@frappe.whitelist()
+def comm_orders():
+	from sk_app import commission
+
+	me = _me().user
+	return {"orders": commission.my_orders(me), "open": commission.open_orders(me)}
+
+
+@frappe.whitelist()
+def comm_card(sales_order, claim=None):
+	_me()
+	from sk_app import commission
+
+	return commission.card(sales_order, claim)
+
+
+@frappe.whitelist(methods=["POST"])
+def comm_claim(sales_order, amount, note=None):
+	from sk_app import commission
+
+	return commission.raise_claim(_me().user, sales_order, amount, note)
+
+
+@frappe.whitelist()
+def comm_approvals():
+	from sk_app import commission
+
+	return commission.approvals(_me().user)
+
+
+@frappe.whitelist(methods=["POST"])
+def comm_decide_promise(sales_order, approve, note=None, amount=None):
+	from sk_app import commission
+
+	return commission.decide_promise(_me().user, sales_order, approve, note, amount)
+
+
+@frappe.whitelist(methods=["POST"])
+def comm_decide_claim(claim, approve, note=None):
+	from sk_app import commission
+
+	return commission.decide_claim(_me().user, claim, approve, note)
+
+
+@frappe.whitelist()
+def comm_ceo_list():
+	from sk_app import commission
+
+	return commission.ceo_list(_me().user)
 
 
 @frappe.whitelist(methods=["POST"])

@@ -5,7 +5,7 @@
  "custom": 0,
  "engine": "InnoDB",
  "creation": "2026-10-25 08:30:00.000000",
- "modified": "2026-10-26 15:00:00.000000",
+ "modified": "2026-12-23 20:00:00.000000",
  "owner": "Administrator",
  "modified_by": "Administrator",
  "naming_rule": "",
@@ -61,7 +61,15 @@
   "half_day_below",
   "attendance_from_file",
   "lock_section",
-  "lock_minutes"
+  "lock_minutes",
+  "comm_section",
+  "comm_min_net_pct",
+  "comm_overhead_pct",
+  "comm_tds_pct",
+  "comm_col",
+  "comm_account_cabin",
+  "comm_account_noncabin",
+  "comm_tds_account"
  ],
  "fields": [
   {
@@ -364,6 +372,53 @@
    "label": "Lock after minutes without use",
    "default": "30",
    "description": "The app asks for face / finger (or the PIN until face / finger is set up) every time it opens and after this many minutes without use. 0 = no lock."
+  },
+  {
+   "fieldname": "comm_section",
+   "fieldtype": "Section Break",
+   "label": "Agent commission and order profit (SK 23-Dec)"
+  },
+  {
+   "fieldname": "comm_min_net_pct",
+   "fieldtype": "Percent",
+   "label": "Minimum net profit % after commission and overhead",
+   "default": "5",
+   "description": "Below this the commission is RED and needs SK's tap."
+  },
+  {
+   "fieldname": "comm_overhead_pct",
+   "fieldtype": "Percent",
+   "label": "Overhead % of sale",
+   "default": "18.4",
+   "description": "Factory + office overhead share (Nov-2026 cabin profit report)."
+  },
+  {
+   "fieldname": "comm_tds_pct",
+   "fieldtype": "Percent",
+   "label": "TDS % on commission",
+   "default": "2"
+  },
+  {
+   "fieldname": "comm_col",
+   "fieldtype": "Column Break"
+  },
+  {
+   "fieldname": "comm_account_cabin",
+   "fieldtype": "Link",
+   "options": "Account",
+   "label": "Commission account (Cabin)"
+  },
+  {
+   "fieldname": "comm_account_noncabin",
+   "fieldtype": "Link",
+   "options": "Account",
+   "label": "Commission account (Non-Cabin)"
+  },
+  {
+   "fieldname": "comm_tds_account",
+   "fieldtype": "Link",
+   "options": "Account",
+   "label": "TDS payable account"
   }
  ],
  "permissions": [
